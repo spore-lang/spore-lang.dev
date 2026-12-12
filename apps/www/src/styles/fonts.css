@@ -1,3 +1,29 @@
+/* Only the Latin UI and ASCII code subsets are needed here. Prefer local CJK
+   faces so that the homepage can paint without a blocking font stylesheet. */
+@font-face {
+  font-family: "Geist Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.2.8/files/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "Maple Mono Normal NF CN";
+  font-display: swap;
+  src: local("Maple Mono Normal NF CN"),
+    url("https://cdn.jsdelivr.net/npm/maplemono-normal-nf-cn@1.0.0/ac3712e5dff3ae1197b7bf7218a2d80e.woff2") format("woff2");
+  unicode-range: U+20-55, U+57-58, U+5B, U+5D, U+5F, U+6F, U+7B-7E;
+}
+
+@font-face {
+  font-family: "Maple Mono Normal NF CN";
+  font-display: swap;
+  src: local("Maple Mono Normal NF CN"),
+    url("https://cdn.jsdelivr.net/npm/maplemono-normal-nf-cn@1.0.0/7b0dec9e5816a14866b9374fd704b372.woff2") format("woff2");
+  unicode-range: U+56, U+59-5A, U+5C, U+5E, U+60-6E, U+70-7A;
+}
+
 :root {
   --font-ui:
     "Geist Variable",
