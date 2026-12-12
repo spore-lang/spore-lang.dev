@@ -30,10 +30,11 @@
     "versions:docs": "pnpm exec wrangler versions upload --config apps/docs/wrangler.jsonc",
     "versions:blog": "pnpm exec wrangler versions upload --config apps/blog/wrangler.jsonc",
     "check": "pnpm types && pnpm -r check",
+    "check:workers": "pnpm -r exec wrangler deploy --dry-run --config wrangler.jsonc",
     "check:www": "pnpm types:www && pnpm --dir apps/www check",
     "check:docs": "pnpm types:docs && pnpm --dir apps/docs check",
     "check:blog": "pnpm types:blog && pnpm --dir apps/blog check",
-    "ci": "pnpm check && pnpm build",
+    "ci": "pnpm check && pnpm build && pnpm check:workers",
     "pre-commit": "uvx prek@0.5.9 run --all-files",
     "pre-commit:install": "uvx prek@0.5.9 install --prepare-hooks",
     "pre-commit:uninstall": "uvx prek@0.5.9 uninstall"

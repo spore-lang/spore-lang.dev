@@ -45,3 +45,6 @@ jobs:
 
       - name: Build workspace sites
         run: pnpm build
+
+      - name: Check Cloudflare Worker bundles and static assets
+        run: pnpm check:workers
