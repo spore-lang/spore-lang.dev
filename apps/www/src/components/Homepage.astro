@@ -10,7 +10,8 @@ import {
 } from '../data/homepage-content';
 import CodeTour from './CodeTour.astro';
 import CopyButton from './CopyButton.astro';
-import ForestMotion from './ForestMotion.astro';
+import GrowProof from './GrowProof.astro';
+import LanguageDesign from './LanguageDesign.astro';
 
 interface Props {
   locale: HomepageLocale;
@@ -66,12 +67,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
         <a href="#top" aria-label="Spore"><img src="/favicon.svg" width="36" height="36" alt="" /></a>
         <a href={copy.docsUrl}>{copy.docs}</a>
         <a href="#tour">{copy.tour}</a>
-        <a class="proposals" href={evolutionRepo}>
-          {copy.proposals}
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M4 12 12 4M4.5 4H12v7.5" />
-          </svg>
-        </a>
+        <a class="design" href="#design">{copy.vision}</a>
         <a
           class="locale"
           href={homepagePathByLocale[alternate] + '?lang=' + alternate}
@@ -123,10 +119,11 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
             </div>
           </div>
         </div>
-        <ForestMotion locale={locale} />
+        <GrowProof locale={locale} />
       </div>
 
       <CodeTour locale={locale} />
+      <LanguageDesign locale={locale} />
     </main>
 
     <footer class="wrap">
@@ -216,10 +213,6 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     font-weight: 550;
   }
 
-  .proposals {
-    gap: 0.15rem;
-  }
-
   .locale {
     margin-left: auto;
   }
@@ -242,6 +235,8 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     background: #f5f6e8;
   }
 
+  picture { overflow: hidden; }
+
   picture, picture img {
     position: absolute;
     inset: 0;
@@ -262,7 +257,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   h1 img {
     display: block;
-    width: clamp(18rem, 29vw, 30rem);
+    width: clamp(15rem, 29vw, 30rem);
     height: auto;
   }
 
@@ -316,6 +311,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   .install {
+    position: relative;
     padding: 0.15rem 0.25rem 0.15rem 1.2rem;
     border: 1px solid #17382240;
     gap: 0.55rem;
@@ -331,6 +327,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   footer {
+    border-top: 1px solid var(--line);
     min-height: 8rem;
     font-size: 0.91rem;
   }
@@ -363,17 +360,17 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
       gap: clamp(0.6rem, 4vw, 1.5rem);
     }
 
-    .proposals, .github span, .github::before { display: none; }
+    .design, .github span, .github::before { display: none; }
     nav img { width: 1.8rem; height: auto; }
     .locale { gap: 0.25rem; }
 
     .hero {
-      padding-block: 3rem max(15rem, 56vw);
+      padding-block: 2.25rem calc(51vw + 10rem);
       min-height: 0;
       text-align: center;
     }
 
-    picture img { object-position: 50% bottom; }
+    picture img { top: auto; height: auto; aspect-ratio: 2 / 3; }
 
     h1 img {
       width: min(64vw, 19rem);
