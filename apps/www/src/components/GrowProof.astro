@@ -38,7 +38,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
       <!-- The code tour below provides the same four steps at the reader's pace. -->
       <div class="lines" aria-hidden="true">
         <code class="function"><b>fn</b> <em>grow</em>(n: Int) -&gt; Int</code>
-        <code class="function body">= <span class="change"><span><mark>{'@{}'}</mark>;</span><span><em>n + <span class="amount">1</span></em>;</span></span></code>
+        <code class="function body">{'{ '}<span class="change"><span><mark>{'@{}'}</mark>{' }'}</span><span><em>n + <span class="amount">1</span></em>{' }'}</span></span></code>
         <code class="goal"><em>grow(n)</em> <b>~=</b> n + 1</code>
         <code class="reduction"><span class="prefix"><em>refl</em>(</span><em class="term">n + <span class="amount">1</span></em><span class="closing">)</span><span class="rhs"><b>~=</b> <em>n + 1</em></span></code>
       </div>

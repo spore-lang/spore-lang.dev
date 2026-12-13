@@ -55,13 +55,15 @@ const results = {
         <CopyButton locale={locale} target="grow" label={copy.copyCode} />
       </figcaption>
       <div class="source">
-        <span class="numbers" aria-hidden="true">1<br/>2<br/>3<br/>4<br/>5<br/>6</span>
-        <pre><code id="grow"><span class="declaration"><b>fn</b> <em>grow</em>(n: <i>Int</i>) -&gt; <i>Int</i></span>
-    = <span class="missing body-hole">{'@{}'}</span><span class="body">n + <i class="original">1</i><i class="changed">2</i></span>;
+        <span class="numbers" aria-hidden="true">1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8</span>
+        <pre><code id="grow"><span class="declaration"><b>fn</b> <em>grow</em>(n: <i>Int</i>) -&gt; <i>Int</i></span> {'{'}
+    <span class="missing body-hole">{'@{}'}</span><span class="body">n + <i class="original">1</i><i class="changed">2</i></span>
+{'}'}
 
 <b>fn</b> <em>grows_by_one</em>(n: <i>Int</i>)
-    -&gt; (<span class="goal"><em>grow</em>(n) <b>~=</b> n + <i>1</i></span>)
-    = <span class="missing proof-hole">{'@{}'}</span><span class="witness"><em>refl</em>(n + <i>1</i>)</span>;</code></pre>
+    -&gt; (<span class="goal"><em>grow</em>(n) <b>~=</b> n + <i>1</i></span>) {'{'}
+    <span class="missing proof-hole">{'@{}'}</span><span class="witness"><em>refl</em>(n + <i>1</i>)</span>
+{'}'}</code></pre>
       </div>
       <div class="result" aria-live="polite">
         {growSteps.map(id => (

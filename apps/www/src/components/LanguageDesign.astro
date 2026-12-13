@@ -14,11 +14,12 @@ const examples = [
   },
   {
     title: copy.effects,
-    code: `fn two() -> Int = 2;
+    code: `fn two() -> Int { 2 }
 
 effect Ask { fn get() -> Int; }
-fn read() -[Ask]-> Int
-    = perform Ask.get();`,
+fn read() -[Ask]-> Int {
+    perform Ask.get()
+}`,
     text: copy.effectsDetail,
   },
   {
