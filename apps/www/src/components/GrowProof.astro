@@ -117,20 +117,8 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     bottom: 0;
     left: 55%;
     transform: translateX(-55%);
-    width: max(100%, 100cqh * 1942 / 809);
-    aspect-ratio: 1942 / 809;
-  }
-
-  /* Restore plain sky behind the new callout on both original backgrounds. */
-  .frame::before {
-    content: '';
-    position: absolute;
-    left: 62%;
-    top: 37.7%;
-    width: 5.5%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, #f5f5e7 70%, transparent);
+    width: max(100%, 100cqh * 1944 / 809);
+    aspect-ratio: 1944 / 809;
   }
 
   .speech {
@@ -265,8 +253,6 @@ const copy = homepageCopyByLocale[Astro.props.locale];
       left: 0;
       transform: none;
     }
-
-    .frame::before { left: 40.4%; top: 70.9%; width: 9%; }
 
     .speech {
       font-size: clamp(0.875rem, 3.8vw, 1rem);

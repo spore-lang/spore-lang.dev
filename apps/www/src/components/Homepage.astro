@@ -10,6 +10,7 @@ import {
 } from '../data/homepage-content';
 import CodeTour from './CodeTour.astro';
 import CopyButton from './CopyButton.astro';
+import Friends from './Friends.astro';
 import GrowProof from './GrowProof.astro';
 import LanguageDesign from './LanguageDesign.astro';
 
@@ -68,6 +69,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
         <a href={copy.docsUrl}>{copy.docs}</a>
         <a href="#tour">{copy.tour}</a>
         <a class="design" href="#design">{copy.vision}</a>
+        <a href="#friends">{copy.friends}</a>
         <a
           class="locale"
           href={homepagePathByLocale[alternate] + '?lang=' + alternate}
@@ -97,7 +99,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
           <img
             src="/clearing.webp"
             alt={copy.illustration}
-            width="1942"
+            width="1944"
             height="809"
             fetchpriority="high"
           />
@@ -124,6 +126,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
       <CodeTour locale={locale} />
       <LanguageDesign locale={locale} />
+      <Friends locale={locale} />
     </main>
 
     <footer class="wrap">
@@ -143,6 +146,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 <style>
   :root {
     --ink: #0f2e1f;
+    --ink-soft: #244032;
     --paper: #f6f6f1;
     --forest: #193227;
     --sprout: #d0e889;
@@ -173,6 +177,17 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     width: min(86%, 72rem);
     margin-inline: auto;
   }
+
+  main :global(h2) {
+    margin: 0;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    font-weight: 580;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  main :global(h2:lang(zh)) { letter-spacing: 0; }
 
   body, h1, p {
     margin: 0;
@@ -232,7 +247,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     align-items: center;
     min-height: max(30rem, 41.66vw);
     padding-block: 3rem max(7.5rem, 10vw);
-    background: #f5f6e8;
+    background: #f6f4e8;
   }
 
   picture { overflow: hidden; }
@@ -401,6 +416,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   @media (max-width: 23rem) {
+    nav { gap: 0.55rem; }
     .install span, code { font-size: 0.8rem; }
     .hero p { font-size: 1.08rem; }
     .hero p:lang(en) span { display: inline; }

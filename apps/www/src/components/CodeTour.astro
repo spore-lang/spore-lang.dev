@@ -1,6 +1,7 @@
 ---
 import { growSteps, homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
 import CopyButton from './CopyButton.astro';
+import InlineCode from './InlineCode.astro';
 
 interface Props {
   locale: HomepageLocale;
@@ -32,10 +33,10 @@ const results = {
         {growSteps.map(id => (
           <p id={id} class={id}>
             <span class:list={{ original: id === 'proof' }}>
-              {copy.steps[id].detail.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}
+              <InlineCode text={copy.steps[id].detail} />
             </span>
             {id === 'proof' && <span class="changed">
-              {copy.conflictDetail.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}
+              <InlineCode text={copy.conflictDetail} />
             </span>}
           </p>
         ))}
@@ -81,6 +82,22 @@ const results = {
   </div>
 </section>
 
+<script>
+  // Follow the story links with the same controls that drive the code and the forest.
+  const tour = document.getElementById('tour')!;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-tour]')) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const counterexample = link.dataset.tour === 'counterexample';
+      const step = counterexample ? 'proof' : 'signature';
+      tour.querySelector<HTMLInputElement>('.experiment input')!.checked = counterexample;
+      const input = tour.querySelector<HTMLInputElement>(`[name=step][value="${step}"]`)!;
+      input.checked = true;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+</script>
+
 <style>
   section {
     color: var(--paper);
@@ -93,19 +110,6 @@ const results = {
     grid-template-columns: 0.85fr 1.15fr;
     align-items: center;
     gap: clamp(2rem, 7vw, 7rem);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(2rem, 3.2vw, 3.125rem);
-    font-weight: 580;
-    letter-spacing: -0.035em;
-    line-height: 1.12;
-    text-wrap: balance;
-  }
-
-  h2:lang(zh) {
-    letter-spacing: 0;
   }
 
   fieldset {
@@ -143,7 +147,7 @@ const results = {
     opacity: 0;
   }
 
-  fieldset input:focus-visible + span, figure :global(:focus-visible) {
+  fieldset input:focus + span, figure :global(:focus-visible) {
     outline: 2px solid var(--sprout);
     outline-offset: 3px;
   }
@@ -168,10 +172,8 @@ const results = {
     visibility: hidden;
   }
 
-  .description code {
+  .description :global(code) {
     color: var(--paper);
-    font-size: 0.93em;
-    white-space: nowrap;
   }
 
   .note {

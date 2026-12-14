@@ -1,0 +1,15 @@
+---
+interface Props {
+  text: string;
+}
+---
+
+{Astro.props.text.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}
+
+<style>
+  code {
+    font: 550 0.93em var(--font-code);
+    white-space: nowrap;
+    font-variant-ligatures: none;
+  }
+</style>

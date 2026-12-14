@@ -1,4 +1,5 @@
 ---
+import InlineCode from './InlineCode.astro';
 import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
 
 interface Props {
@@ -8,21 +9,32 @@ interface Props {
 const copy = homepageCopyByLocale[Astro.props.locale];
 const examples = [
   {
+    id: 'refinement',
     title: copy.refinement,
-    code: 'static Count =\n    Int when (self >= 0);',
+    code: `static Count =
+    Int when (self >= 0);
+static empty: Count = 0;`,
     text: copy.refinementDetail,
   },
   {
+    id: 'effects',
     title: copy.effects,
     code: `fn two() -> Int { 2 }
 
 effect Ask { fn get() -> Int; }
 fn read() -[Ask]-> Int {
-    perform Ask.get()
+    Ask.get()
+}
+
+fn reply() -> Int {
+    handle { grow(read()) } {
+        Ask.get() => k => k(two())
+    }
 }`,
     text: copy.effectsDetail,
   },
   {
+    id: 'interpretation',
     title: copy.interpretation,
     code: `type Step {
     as type = Int;
@@ -41,11 +53,11 @@ static next: step = step(2);`,
     <p>{copy.visionIntro}</p>
   </div>
   <div>
-    {examples.map(({ title, code, text }, i) => (
+    {examples.map(({ id, title, code, text }, i) => (
       <details open={i === 0}>
         <summary>{title}</summary>
-        <code>{code}</code>
-        <p>{text}</p>
+        <code id={id}>{code}</code>
+        <p><InlineCode text={text} /></p>
       </details>
     ))}
   </div>
@@ -58,17 +70,6 @@ static next: step = step(2);`,
     gap: clamp(2rem, 7vw, 7rem);
     padding-block: clamp(3.25rem, 6vw, 6rem);
   }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(2rem, 3.2vw, 3.125rem);
-    font-weight: 580;
-    line-height: 1.18;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
-
-  h2:lang(zh) { letter-spacing: 0; }
 
   p {
     color: #435b4c;
@@ -107,6 +108,7 @@ static next: step = step(2);`,
 
   code {
     display: block;
+    scroll-margin-top: 8rem;
     color: #36632f;
     white-space: pre-wrap;
     font: 550 clamp(0.84rem, 4vw, 1rem)/1.5 var(--font-code);
