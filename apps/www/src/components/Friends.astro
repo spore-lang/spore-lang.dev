@@ -81,6 +81,7 @@ const copy = homepageCopyByLocale[locale];
   .lineup {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: max-content auto;
     margin-top: clamp(1.75rem, 3vw, 3rem);
   }
 
@@ -186,11 +187,12 @@ const copy = homepageCopyByLocale[locale];
   }
 
   @media (max-width: 38rem) {
-    label img { display: none; }
+    .lineup { margin-top: 1.35rem; }
+    label img { margin-bottom: 0.3rem; }
     label { min-height: 2.75rem; padding-block: 0.55rem 0.8rem; }
     .name { font-size: clamp(1rem, 4vw, 1.25rem); }
-    .story { margin-top: 1.5rem; }
-    .story img { display: block; width: min(51vw, 13rem); margin-bottom: 1.35rem; }
+    .story { margin-top: 1.1rem; }
+    .story img { display: block; width: clamp(9.5rem, 43vw, 12rem); margin-bottom: 0.85rem; }
   }
 
   @media (forced-colors: active) {

@@ -1,5 +1,6 @@
 ---
 import { growSteps, homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+import Orbit from './Orbit.astro';
 
 interface Props {
   locale: HomepageLocale;
@@ -28,11 +29,15 @@ const copy = homepageCopyByLocale[Astro.props.locale];
         {growSteps.map(step => <span class={step}>{copy.steps[step].caption}</span>)}
         <span class="conflict">{copy.conflict}</span>
       </div>
-      <button type="button" hidden data-pause={copy.pause} data-play={copy.play} data-replay={copy.replay}>
+      <button class="playback" type="button" hidden data-pause={copy.pause} data-play={copy.play}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path class="pause" fill="currentColor" d="M3 2h3v12H3zM10 2h3v12h-3z" />
           <path class="play" fill="currentColor" d="M3 2v12L14 8z" />
-          <path class="replay" fill="none" stroke="currentColor" stroke-width="2" d="M2 1v5h5M2 6a6 6 0 1 1 0 4" />
+        </svg>
+      </button>
+      <button class="replay" type="button" hidden aria-label={copy.replay}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" d="M2 1v5h5M2 6a6 6 0 1 1 0 4" />
         </svg>
       </button>
       <!-- The code tour below provides the same four steps at the reader's pace. -->
@@ -43,63 +48,81 @@ const copy = homepageCopyByLocale[Astro.props.locale];
         <code class="reduction"><span class="prefix"><em>refl</em>(</span><em class="term">n + <span class="amount">1</span></em><span class="closing">)</span><span class="rhs"><b>~=</b> <em>n + 1</em></span></code>
       </div>
     </div>
+    <Orbit />
   </div>
 </div>
 
 <script>
   import { growSteps } from '../data/homepage-content';
 
-  const speech = document.querySelector<HTMLElement>('.speech')!;
-  const control = speech.querySelector('button')!;
+  const frame = document.querySelector<HTMLElement>('.illustration .frame')!;
+  const speech = frame.querySelector<HTMLElement>('.speech')!;
+  const orbit = frame.querySelector<SVGSVGElement>('.orbit')!;
+  const control = speech.querySelector<HTMLButtonElement>('.playback')!;
+  const replay = speech.querySelector<HTMLButtonElement>('.replay')!;
   const tour = document.querySelector('#tour')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let step = 0;
   let paused = false;
   let visible = false;
-  let timer: number;
+  // A pausable clock preserves the remainder of a step when the scene leaves view.
+  const clock = new Animation(new KeyframeEffect(null, [], 3000), document.timeline);
 
-  function render() {
-    window.clearTimeout(timer);
-    const phase = reduced.matches && !paused ? 'proof' : growSteps[step];
-    const action = phase === 'proof' ? 'replay' : paused ? 'play' : 'pause';
-    const changed = tour.querySelector('[value=proof]:checked') && tour.querySelector('.experiment :checked');
-    speech.dataset.step = changed && phase === 'proof' ? 'conflict' : phase;
-    speech.querySelectorAll('.amount').forEach(el => { el.textContent = changed ? '2' : '1'; });
+  function syncPlayback() {
+    const running = visible && !paused && !reduced.matches && !document.hidden;
+    const action = paused ? 'play' : 'pause';
     control.dataset.action = action;
     control.ariaLabel = control.dataset[action]!;
-    control.hidden = reduced.matches;
-    if (action === 'pause' && visible && !document.hidden) {
-      timer = window.setTimeout(() => {
-        step++;
-        render();
-      }, 3000);
+    if (running && step < growSteps.length - 1) clock.play();
+    else if (clock.playState === 'running') clock.pause();
+    for (const animation of frame.getAnimations({ subtree: true })) {
+      // WebKit can keep a paused transition after the reader changes modes.
+      if (!frame.hasAttribute('data-animated')) animation.cancel();
+      else if (running && animation.playState === 'paused') animation.play();
+      else if (!running && animation.playState === 'running') animation.pause();
     }
   }
 
+  function show(index: number, manual = false) {
+    clock.cancel();
+    step = index;
+    paused = manual;
+    const phase = growSteps[step];
+    const changed = tour.querySelector('[value=proof]:checked') && tour.querySelector('.experiment :checked');
+    frame.toggleAttribute('data-animated', !manual && !reduced.matches);
+    speech.dataset.step = changed && phase === 'proof' ? 'conflict' : phase;
+    orbit.dataset.pose = changed && phase !== 'signature' ? 'conflict' : phase;
+    speech.querySelectorAll('.amount').forEach(el => { el.textContent = changed ? '2' : '1'; });
+    control.hidden = reduced.matches;
+    replay.hidden = reduced.matches || phase !== 'proof';
+    syncPlayback();
+  }
+
+  clock.onfinish = () => {
+    if (clock.playState === 'finished') show(step + 1);
+  };
   control.addEventListener('click', () => {
-    if (control.dataset.action === 'replay') step = 0;
-    paused = control.dataset.action === 'pause';
-    render();
+    paused = !paused;
+    frame.toggleAttribute('data-animated', true);
+    syncPlayback();
+  });
+  replay.addEventListener('click', () => {
+    control.focus({ preventScroll: true });
+    show(0);
   });
   // Follow a reader's choices, but never autoplay the code they might be copying.
   tour.addEventListener('change', () => {
     const choice = tour.querySelector<HTMLInputElement>('[name=step]:checked')!;
-    step = growSteps.findIndex(id => id === choice.value);
-    paused = true;
-    render();
+    show(growSteps.findIndex(id => id === choice.value), true);
   });
-  reduced.addEventListener('change', () => {
-    render();
-    if (reduced.matches) {
-      speech.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
-    }
-  });
-  document.addEventListener('visibilitychange', render);
+  const start = () => show(reduced.matches ? growSteps.length - 1 : 0);
+  reduced.addEventListener('change', () => paused ? show(step, true) : start());
+  document.addEventListener('visibilitychange', syncPlayback);
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= 0.8;
-    render();
+    syncPlayback();
   }, { threshold: 0.8 }).observe(speech);
-  render();
+  start();
 </script>
 
 <style>
@@ -171,21 +194,20 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     color: var(--olive);
   }
 
-  .caption span, button path { display: none; }
+  .caption span, .playback path { display: none; }
   [data-step=signature] .signature,
   [data-step=implementation] .implementation,
   [data-step=property] .property,
   [data-step=proof] .proof,
   [data-step=conflict] .conflict,
   [data-action=pause] .pause,
-  [data-action=play] .play,
-  [data-action=replay] .replay { display: block; }
+  [data-action=play] .play { display: block; }
 
   button {
     position: absolute;
     top: 0;
     right: 0;
-    width: 2.75rem;
+    width: 2.35rem;
     height: 2.75rem;
     background: none;
     border: none;
@@ -194,6 +216,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     color: var(--olive);
   }
 
+  .replay { right: 2.35rem; }
   button svg { display: block; margin: auto; }
   button:hover { color: var(--ink); }
   button:focus-visible { outline-offset: -4px; }
@@ -237,13 +260,13 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .stem, .leaf, .shine, code, .change > *, .reduction > * {
+    [data-animated] :is(.stem, .leaf, .shine, code, .change > *, .reduction > *) {
       transition: opacity 180ms, transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
-    [data-step=property] .reduction { transition-delay: 600ms; }
-    [data-step=proof] .term { transition-delay: 180ms; }
-    [data-step=proof] :is(.prefix, .closing, .shine) { transition-delay: 440ms; }
+    [data-animated] [data-step=property] .reduction { transition-delay: 600ms; }
+    [data-animated] [data-step=proof] .term { transition-delay: 180ms; }
+    [data-animated] [data-step=proof] :is(.prefix, .closing, .shine) { transition-delay: 440ms; }
   }
 
   @media (max-width: 47.99rem) {
@@ -256,11 +279,11 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 
     .speech {
       font-size: clamp(0.875rem, 3.8vw, 1rem);
-      bottom: calc(33.5% + 1.7rem);
+      bottom: calc(33.5% + 2.25rem);
       right: auto;
-      left: clamp(1.25rem, 52% - 11.5em, 35%);
+      left: max(1.25rem, 41% - 8em);
     }
 
-    .speech::before, .speech::after { margin-right: 12%; }
+    .speech::before, .speech::after { margin-right: 43%; }
   }
 </style>
