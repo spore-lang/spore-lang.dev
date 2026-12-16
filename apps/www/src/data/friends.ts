@@ -33,14 +33,14 @@ export const friends = [
     name: 'Orbit',
     example: 'signature',
     en: {
-      quote: 'Has anyone seen my seed?',
-      story: 'Orbit has searched the grass three times. The seed is still tucked between those two leaves. In code, Orbit leaves a little marker, `@{}`, so the next person can find the unfinished parts.',
+      quote: 'I’ll add one!',
+      story: 'Orbit slips a green seed into a leaf pocket and waves everyone over. The first envelope is empty. How many seeds go back? Orbit leaves a blank in the reply, just as `@{}` marks a gap in the code.',
       action: 'Find both holes in the code',
     },
     'zh-CN': {
       name: '小孢',
-      quote: '谁看见我的绿珠了？',
-      story: '小孢把草丛翻了三遍，绿珠还好端端地夹在头顶的两片叶子里。写程序时，它倒有个好习惯。没想好的地方留一个 `@{}`，下一位接手的朋友一眼就能找到。',
+      quote: '我来添一粒！',
+      story: '小孢把绿珠揣进叶兜，招呼大家过来。第一封来信是空的，该回寄几粒？它在回信上留了一格，就像代码里的 `@{}`，等伙伴们一起填上。',
       action: '找出代码里的两处空缺',
     },
   },
