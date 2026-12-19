@@ -1,12 +1,18 @@
 ---
-import "../styles/fonts.css";
+import '../styles/fonts.css';
 import {
-  browserLocaleRedirectScript,
+  evolutionRepo,
   homepageAlternateLinks,
   homepageCopyByLocale,
   homepagePathByLocale,
+  languageRepo,
+  type HomepageLocale,
 } from '../data/homepage-content';
-import type { HomepageLocale } from '../data/homepage-content';
+import CodeTour from './CodeTour.astro';
+import CopyButton from './CopyButton.astro';
+import Friends from './Friends.astro';
+import GrowProof from './GrowProof.astro';
+import LanguageDesign from './LanguageDesign.astro';
 
 interface Props {
   locale: HomepageLocale;
@@ -15,197 +21,415 @@ interface Props {
 
 const { locale, autoRedirect = false } = Astro.props;
 const copy = homepageCopyByLocale[locale];
-const canonicalUrl = `https://spore-lang.dev${homepagePathByLocale[locale]}`;
+const alternate = locale === 'en' ? 'zh-CN' : 'en';
+const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 ---
 
-<html lang={copy.lang}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{copy.pageTitle}</title>
     <meta name="description" content={copy.metaDescription} />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.2.8/wght.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/cn-fontsource-source-han-sans-sc-vf@1.0.10/font.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/maplemono-normal-nf-cn@1.0.0/regular.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/maplemono-normal-nf-cn@1.0.0/italic.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/latin-400.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/latin-400-italic.css"
-    />
+    <meta name="theme-color" content="#f6f6f1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
     {
       homepageAlternateLinks.map(({ hreflang, href }) => (
         <link rel="alternate" hreflang={hreflang} href={href} />
       ))
     }
-    {autoRedirect && <script is:inline>{browserLocaleRedirectScript}</script>}
+    <script is:inline define:vars={{ autoRedirect, locale }}>
+      const url = new URL(location.href);
+      const manual = url.searchParams.get('lang') === locale;
+      let preferred;
+      try {
+        if (manual) {
+          localStorage.setItem('spore-home-locale', locale);
+          url.searchParams.delete('lang');
+          history.replaceState(null, '', url);
+        }
+        preferred = localStorage.getItem('spore-home-locale');
+      } catch {
+        // The explicit language URL also works when storage is unavailable.
+      }
+      const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+      const useChinese = preferred ? preferred === 'zh-CN' : languages.some(lang => /^zh/i.test(lang));
+      if (autoRedirect && !manual && useChinese) {
+        url.pathname = '/zh/';
+        location.replace(url);
+      }
+    </script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
   </head>
-  <body>
+  <body id="top">
+    <header>
+      <nav class="wrap" aria-label={copy.nav}>
+        <a href="#top" aria-label="Spore"><img src="/favicon.svg" width="36" height="36" alt="" /></a>
+        <a href={copy.docsUrl}>{copy.docs}</a>
+        <a href="#tour">{copy.tour}</a>
+        <a class="design" href="#design">{copy.vision}</a>
+        <a href="#friends">{copy.friends}</a>
+        <a
+          class="locale"
+          href={homepagePathByLocale[alternate] + '?lang=' + alternate}
+          lang={alternate}
+          hreflang={alternate}
+        >
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+            <path d="M2.5 12h19" />
+          </svg>
+          {copy.language}
+        </a>
+        <a href={languageRepo} aria-label="GitHub" class="github">
+          <svg viewBox="0 0 16 16" width="21" height="21" aria-hidden="true">
+            <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.21-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.67 7.67 0 0 1 8 3.75c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49l-.01 2.3c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+    </header>
+
     <main>
-      <p class="eyebrow">{copy.eyebrow}</p>
-      <h1>{copy.title}</h1>
-      <p class="lead">{copy.lead}</p>
-      <div class="actions">
-        <a class="action primary" href={copy.primaryHref}>
-          {copy.primaryAction}
-        </a>
-        <a class="action" href={copy.secondaryHref}>
-          {copy.secondaryAction}
-        </a>
+      <div class="hero">
+        <picture>
+          <source media="(max-width: 47.99rem)" srcset="/clearing-mobile.webp" />
+          <img
+            src="/clearing.webp"
+            alt={copy.illustration}
+            width="1944"
+            height="809"
+            fetchpriority="high"
+          />
+        </picture>
+        <div class="wrap">
+          <h1><img src="/spore-wordmark.svg" width="4899" height="1295" alt="Spore" /></h1>
+          <p>{copy.lead} <span>{copy.emphasis}</span></p>
+          <div class="actions">
+            <a class="start" href={copy.docsUrl + 'getting-started/'}>
+              {copy.getStarted}
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <path d="M3 10h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+            <div class="install">
+              <span aria-hidden="true">$</span>
+              <code id="command">uv tool install spore-lang</code>
+              <CopyButton locale={locale} label={copy.copyCommand} target="command" />
+            </div>
+          </div>
+        </div>
+        <GrowProof locale={locale} />
       </div>
 
-      <section class="grid">
-        <article>
-          <h2>{copy.splitTitle}</h2>
-          <p>{copy.splitBody}</p>
-        </article>
-        <article>
-          <h2>{copy.livesTitle}</h2>
-          <p>{copy.livesBody}</p>
-        </article>
-        <article>
-          <h2>{copy.sisterTitle}</h2>
-          <p>{copy.sisterBody}</p>
-        </article>
-      </section>
-
-      <section class="links">
-        <a href="https://github.com/spore-lang/spore">github.com/spore-lang/spore</a>
-        <a href="https://github.com/spore-lang/spore-evolution">github.com/spore-lang/spore-evolution</a>
-        <a href={copy.docsLinkHref}>{copy.docsLinkLabel}</a>
-      </section>
+      <CodeTour locale={locale} />
+      <LanguageDesign locale={locale} />
+      <Friends locale={locale} />
     </main>
+
+    <footer class="wrap">
+      <a href="#top" aria-label={copy.home}>
+        <img src="/spore-wordmark.svg" width="106" height="28" alt="Spore" />
+      </a>
+      <span>{copy.alpha}</span>
+      <div class="resources">
+        <a href={languageRepo}>{copy.source}</a>
+        <a href={evolutionRepo}>{copy.proposals}</a>
+        <a href="https://pypi.org/project/spore-lang/">PyPI</a>
+      </div>
+    </footer>
   </body>
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: var(--font-ui);
-      background: #0a0f17;
-      color: #eef2ff;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at top, rgba(82, 140, 255, 0.18), transparent 35%),
-        linear-gradient(180deg, #0a0f17 0%, #0f172a 100%);
-    }
-
-    main {
-      width: min(1080px, calc(100% - 3rem));
-      margin: 0 auto;
-      padding: 5rem 0 6rem;
-    }
-
-    .eyebrow {
-      margin: 0 0 1rem;
-      color: #8fb3ff;
-      font-size: 0.95rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(3rem, 8vw, 6rem);
-      line-height: 0.92;
-    }
-
-    .lead {
-      max-width: 42rem;
-      margin: 1.25rem 0 0;
-      color: #d7def7;
-      font-size: 1.15rem;
-      line-height: 1.7;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 2rem 0 0;
-    }
-
-    .action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.85rem 1.1rem;
-      border: 1px solid rgba(143, 179, 255, 0.28);
-      border-radius: 999px;
-      color: #eef2ff;
-      text-decoration: none;
-      background: rgba(15, 23, 42, 0.72);
-    }
-
-    .action.primary {
-      background: linear-gradient(135deg, #5f7cff, #8c66ff);
-      border-color: transparent;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin: 3rem 0 0;
-    }
-
-    article {
-      padding: 1.25rem;
-      border: 1px solid rgba(143, 179, 255, 0.16);
-      border-radius: 1rem;
-      background: rgba(15, 23, 42, 0.74);
-      backdrop-filter: blur(14px);
-    }
-
-    h2 {
-      margin: 0 0 0.75rem;
-      font-size: 1.1rem;
-    }
-
-    article p,
-    .links a {
-      color: #c7d2fe;
-      line-height: 1.65;
-    }
-
-    .links {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin: 2rem 0 0;
-    }
-
-    .links a {
-      text-decoration: none;
-    }
-
-    .links a:hover,
-    .action:hover {
-      opacity: 0.92;
-    }
-  </style>
 </html>
+
+<style>
+  :root {
+    --ink: #0f2e1f;
+    --ink-soft: #244032;
+    --paper: #f6f6f1;
+    --forest: #193227;
+    --sprout: #d0e889;
+    --olive: #4f6c58;
+    --line: #d9ddd4;
+    color-scheme: light;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: var(--paper);
+    scrollbar-color: var(--olive) var(--paper);
+  }
+
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(::selection) {
+    color: var(--ink);
+    background: var(--sprout);
+  }
+
+  :global(:focus-visible) {
+    outline: 3px solid var(--olive);
+    outline-offset: 4px;
+  }
+
+  :global(.wrap) {
+    width: min(86%, 72rem);
+    margin-inline: auto;
+  }
+
+  main :global(h2) {
+    margin: 0;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    font-weight: 580;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  main :global(h2:lang(zh)) { letter-spacing: 0; }
+
+  body, h1, p {
+    margin: 0;
+  }
+
+  a {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+    min-height: 2.75rem;
+    transition: color 160ms, background-color 160ms;
+  }
+
+  a:hover {
+    color: var(--olive);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  header {
+    border-bottom: 1px solid var(--line);
+  }
+
+  nav, footer {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+    min-height: 4.5rem;
+    font-size: 0.95rem;
+    font-weight: 550;
+  }
+
+  .locale {
+    margin-left: auto;
+  }
+
+  .github::before {
+    content: '';
+    width: 1px;
+    height: 1.25rem;
+    margin-right: clamp(0.8rem, 2.5vw - 0.45rem, 1.8rem);
+    background: var(--line);
+  }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: max(30rem, 41.66vw);
+    padding-block: 3rem max(7.5rem, 10vw);
+    background: #f6f4e8;
+  }
+
+  picture { overflow: hidden; }
+
+  picture, picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    object-fit: cover;
+    object-position: 55% bottom;
+  }
+
+  picture::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 4%;
+    background: linear-gradient(transparent, var(--forest));
+  }
+
+  h1 img {
+    display: block;
+    width: clamp(15rem, 29vw, 30rem);
+    height: auto;
+  }
+
+  .hero p {
+    font-size: clamp(1.4rem, 2.05vw, 2rem);
+    line-height: 1.3;
+    margin-block: max(1.875rem, min(3.1vw, 3.2rem)) 1em;
+    max-width: 21em;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .hero p span {
+    display: block;
+  }
+
+  .hero p:lang(zh) {
+    max-width: 16em;
+    line-height: 1.48;
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+
+  .actions, .install {
+    display: flex;
+    align-items: center;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .start, .install {
+    min-height: 3.25rem;
+    border-radius: 100px;
+  }
+
+  .start {
+    padding: 0.75rem 1.5rem;
+    gap: 1rem;
+    font-weight: 580;
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .start:hover {
+    background: var(--olive);
+    color: var(--paper);
+  }
+
+  .install {
+    position: relative;
+    padding: 0.15rem 0.25rem 0.15rem 1.2rem;
+    border: 1px solid #17382240;
+    gap: 0.55rem;
+    background-color: #fbfbf88c;
+  }
+
+  .install span {
+    color: var(--olive);
+  }
+
+  .install span, code {
+    font: 0.93rem/1.4 var(--font-code);
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    min-height: 8rem;
+    font-size: 0.91rem;
+  }
+
+  .resources {
+    display: flex;
+    gap: inherit;
+  }
+
+  footer span {
+    margin-right: auto;
+    font-weight: 450;
+    color: var(--olive);
+  }
+
+  @media (min-width: 48rem) and (max-width: 64rem) {
+    .hero p { max-width: 18em; }
+    .actions { gap: 0.6rem; }
+    .start { padding-inline: 1rem; gap: 0.5rem; }
+    .install { padding-left: 0.8rem; gap: 0.3rem; }
+    .install span, code { font-size: 0.83rem; }
+  }
+
+  @media (max-width: 47.99rem) {
+    :global(.wrap) { width: calc(100% - 2.5rem); }
+
+    nav {
+      min-height: 3.75rem;
+      font-size: 0.875rem;
+      gap: clamp(0.6rem, 4vw, 1.5rem);
+    }
+
+    .design, .github span, .github::before { display: none; }
+    nav img { width: 1.8rem; height: auto; }
+    .locale { gap: 0.25rem; }
+
+    .hero {
+      padding-block: 2.25rem calc(51vw + 10rem);
+      min-height: 0;
+      text-align: center;
+    }
+
+    picture img { top: auto; height: auto; aspect-ratio: 2 / 3; }
+
+    h1 img {
+      width: min(64vw, 19rem);
+      margin-inline: auto;
+    }
+
+    .hero p, .hero p:lang(zh) {
+      margin: 1.95rem auto 1.25rem;
+      max-width: 18em;
+      font-size: clamp(1.18rem, 4.8vw, 1.45rem);
+      text-wrap: balance;
+    }
+
+    .hero p:lang(zh) { max-width: 15em; }
+    .actions { flex-direction: column; gap: 0.65rem; }
+    .start { min-height: 3rem; }
+    .install { min-height: 2.75rem; background: none; border: 0; padding: 0; gap: 0.35rem; }
+    .install span, code { font-size: 0.86rem; }
+
+    footer {
+      padding-block: 1.75rem;
+      gap: 0 1.3rem;
+      flex-wrap: wrap;
+    }
+
+    .resources { flex-basis: 100%; }
+    footer span { margin-right: 0; flex: 1; }
+  }
+
+  @media (max-width: 23rem) {
+    nav { gap: 0.55rem; }
+    .install span, code { font-size: 0.8rem; }
+    .hero p { font-size: 1.08rem; }
+    .hero p:lang(en) span { display: inline; }
+    .install { gap: 0.2rem; }
+    .locale svg { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root { scroll-behavior: smooth; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .start svg { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+      .start:hover svg { transform: translateX(3px); }
+    }
+  }
+</style>

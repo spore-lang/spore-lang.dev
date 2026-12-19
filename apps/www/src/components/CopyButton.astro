@@ -1,0 +1,94 @@
+---
+import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+
+interface Props {
+  locale: HomepageLocale;
+  target: string;
+  label: string;
+}
+
+const { locale, target, label } = Astro.props;
+const copy = homepageCopyByLocale[locale];
+---
+
+<button
+  type="button"
+  class="copy"
+  aria-label={label}
+  aria-describedby={target + '-status'}
+  title={label}
+  data-copy={target}
+  data-success={copy.copied}
+  data-error={copy.copyFailed}
+  hidden
+>
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <rect x="8" y="8" width="12" height="13" rx="2" />
+    <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2" />
+  </svg>
+</button>
+<span role="status" id={target + '-status'}></span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const source = document.getElementById(button.dataset.copy!);
+    const status = document.getElementById(button.dataset.copy + '-status');
+    if (!source || !status || !navigator.clipboard) return;
+
+    let timeout: number;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      window.clearTimeout(timeout);
+      try {
+        await navigator.clipboard.writeText(source.innerText);
+        status.textContent = button.dataset.success!;
+      } catch {
+        status.textContent = button.dataset.error!;
+      }
+      timeout = window.setTimeout(() => { status.textContent = ''; }, 2200);
+    });
+  });
+</script>
+
+<style>
+  .copy {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  svg {
+    display: block;
+    margin-inline: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  [role=status] {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 0.35rem);
+    right: 0;
+    width: max-content;
+  }
+
+  [role=status]:not(:empty) {
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.5rem;
+    background: var(--sprout);
+    color: var(--ink);
+    font: 550 0.875rem/1.3 var(--font-ui);
+  }
+</style>
