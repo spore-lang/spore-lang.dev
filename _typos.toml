@@ -6,6 +6,7 @@ extend-ignore-re = [
 ]
 
 [default.extend-words]
+arbitre = "arbitre"
 spore = "spore"
 sporec = "sporec"
 typeck = "typeck"
