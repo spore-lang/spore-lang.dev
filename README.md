@@ -27,64 +27,45 @@ Monorepo for the public Spore websites.
 - `pnpm check:blog` - run static checks for `apps/blog`.
 - `pnpm build` - build all sites in the workspace.
 - `pnpm build:blog` - build `apps/blog`.
-- `pnpm run ci` - run the local CI command set.
+- `pnpm check:workers` - check the built Worker bundles and static assets without publishing. Run `pnpm build` first.
+- `pnpm run ci` - run the workspace checks, build the sites and check the Worker bundles.
 - `pnpm pre-commit` - run all configured hooks with `prek`.
 - `pnpm pre-commit:install` - install local Git hooks.
 
 ## Deployment
 
-The deployment baseline is now **Cloudflare Workers + Static Assets**, with one Worker per app:
+Cloudflare Workers Builds connects this repository to three Workers. A push to `main` builds and deploys the sites whose watch paths match the change. Pull requests run validation in GitHub Actions. Branch previews are disabled.
 
-| App | Worker config | Custom domain | Build output |
+| Worker | Custom domains | Watch path | Build command |
 | --- | --- | --- | --- |
-| `apps/www` | `apps/www/wrangler.jsonc` | `spore-lang.dev` | `apps/www/dist` |
-| `apps/docs` | `apps/docs/wrangler.jsonc` | `docs.spore-lang.dev` | `apps/docs/dist` |
-| `apps/blog` | `apps/blog/wrangler.jsonc` | `blog.spore-lang.dev` | `apps/blog/dist` |
+| `spore-lang-www` | `spore-lang.dev`, `www.spore-lang.dev` | `apps/www/*` | `pnpm build:www` |
+| `spore-lang-docs` | `docs.spore-lang.dev` | `apps/docs/*` | `pnpm build:docs` |
+| `spore-lang-blog` | `blog.spore-lang.dev` | `apps/blog/*` | `pnpm build:blog` |
 
-Each Worker serves its Astro build output from a Static Assets binding named `ASSETS`, and each Worker is attached as the origin for its hostname via a custom domain route.
+All three Workers also watch `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` deploys the docs site alone. Updating the shared lockfile deploys all three sites.
 
-### Commands
+### Workers Builds settings
 
-- `pnpm types` - regenerate Worker binding/runtime types for all three apps.
-- `pnpm deploy:www` - build `apps/www` and deploy `spore-lang.dev`.
-- `pnpm deploy:docs` - build `apps/docs` and deploy `docs.spore-lang.dev`.
-- `pnpm deploy:blog` - build `apps/blog` and deploy `blog.spore-lang.dev`.
-- `pnpm deploy` - deploy all three Workers in sequence.
-- `pnpm versions:www` - upload a preview version for `spore-lang.dev`.
-- `pnpm versions:docs` - upload a preview version for `docs.spore-lang.dev`.
-- `pnpm versions:blog` - upload a preview version for `blog.spore-lang.dev`.
+Cloudflare stores the Git connection, watch paths and build commands for each Worker. To restore a connection, select the existing Worker in **Workers & Pages**, open **Settings → Builds** and connect `spore-lang/spore-lang.dev`. Use the repository root (`/`), production branch `main`, `NODE_VERSION=22` and the app's build command above. The root `package.json` pins pnpm. Keep the build token in Cloudflare.
 
-### CI / CD
+Set the deploy command to `pnpm exec wrangler deploy --config apps/<app>/wrangler.jsonc`, replacing `<app>` with `www`, `docs` or `blog`. Wrangler reads the app's Worker entry point, routes and `ASSETS` binding from this file and serves its `dist/` output. For a new connection, append `--dry-run` to the deploy command for the first build. Check the revision and assets in the build log before removing that flag.
 
-- `pnpm check` and `pnpm build` run once in workspace CI. Static CI runs the remaining local hooks, including Lychee, skipping only `pnpm-check`.
+### Validate or deploy locally
+
+Run `pnpm run ci` to check all three sites without Cloudflare credentials. The last step, `pnpm check:workers`, runs Wrangler with `--dry-run` on the existing build output. It checks packaging only. To verify a live release, compare the commit and version in the Worker's build history with its active deployment, then open the matching domain.
+
+Manual releases require an authenticated Wrangler session. From the repository root, use `pnpm run deploy:docs` to build and publish the docs site. Replace `docs` with `www` or `blog` for the other sites. Use `pnpm run deploy` to publish all three in sequence. The explicit `run` selects the project script because pnpm has a built-in `deploy` command.
+
+To upload a version without changing production traffic, build the app first. For example, run `pnpm build:docs` followed by `pnpm versions:docs`.
+
+### GitHub Actions
+
+- The `workspace` job runs `pnpm check`, `pnpm build` and `pnpm check:workers` once each. Static CI runs the remaining local hooks, including Lychee, skipping only `pnpm-check`.
 - CI runs on pushes to `main`, PRs targeting `main`, and merge groups targeting `main`. The PR branch filter applies to the event's base branch.
 - Link checks run through the existing Lychee hook in both static CI and local `prek`, with the same pinned hook version, file selection and exclusions. CI and local commands pin prek to `0.5.9`.
 - PR title and body validation runs as policy on PR updates, including edits, targeting `main`.
 - Workflow prefixes describe triggers: `ci-` for push/PR/merge-group validation, `ce-` for scheduled/manual evaluation, `cd-` for delivery, and `policy-`/`automation-` for their event-driven tasks. No coverage or Sonar job is configured in this repository.
 - `worker-configuration.d.ts` files are generated locally and ignored by Git.
-- GitHub Actions now handles validation only; production deployment is expected to run through Cloudflare Workers Builds / Git integration.
-- Manual local deployment still works through Wrangler (`pnpm deploy:*` / `pnpm versions:*`) and uses your local `wrangler login` session or shell environment.
-
-### Cloudflare Workers Builds setup
-
-For a Vercel-style GitHub App deployment flow, connect this repository to Cloudflare from **Workers & Pages** and create one Git-connected Worker per app.
-
-| Worker | Wrangler config | Root directory | Build command | Deploy command | Non-production branch deploy command |
-| --- | --- | --- | --- | --- | --- |
-| `spore-lang-www` | `apps/www/wrangler.jsonc` | `/` | `pnpm build:www` | `pnpm exec wrangler deploy --config apps/www/wrangler.jsonc` | `pnpm exec wrangler versions upload --config apps/www/wrangler.jsonc` |
-| `spore-lang-docs` | `apps/docs/wrangler.jsonc` | `/` | `pnpm build:docs` | `pnpm exec wrangler deploy --config apps/docs/wrangler.jsonc` | `pnpm exec wrangler versions upload --config apps/docs/wrangler.jsonc` |
-| `spore-lang-blog` | `apps/blog/wrangler.jsonc` | `/` | `pnpm build:blog` | `pnpm exec wrangler deploy --config apps/blog/wrangler.jsonc` | `pnpm exec wrangler versions upload --config apps/blog/wrangler.jsonc` |
-
-Recommended Cloudflare-side settings:
-
-- Connect the same GitHub repository to all three Workers.
-- Set the production branch to `main`.
-- Enable non-production branch builds if you want preview URLs and PR feedback from Cloudflare.
-- Add build watch paths per Worker so monorepo commits only rebuild the affected site:
-  - `www`: `apps/www/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`
-  - `docs`: `apps/docs/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`
-  - `blog`: `apps/blog/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`
-- Let Workers Builds manage its own build token unless you have a reason to pin a custom token in the Cloudflare dashboard.
 
 ### Fonts
 
