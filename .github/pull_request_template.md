@@ -1,11 +1,21 @@
-## Summary
+## 动机
 
-Describe the change in 2-5 bullets.
+<!-- 要解决什么站点内容、文档或展示问题？涉及 apps/www、apps/docs 还是 apps/blog？ -->
 
-## Validation
+## 解决方案
 
-List the commands, checks, or CI evidence that validate this PR.
+<!-- 具体改动了哪些页面、文案、样式或构建配置，以及对阅读体验、双语路由或站点结构的影响是什么？ -->
 
-## Notes
+### 页面截图
 
-Add any context that helps reviewers focus on the important details.
+<!-- 有页面视觉、排版或交互变化时，在这里附桌面/移动端截图（双语或暗色模式有差异时可并列展示）。无界面变化时可省略本小节。 -->
+
+<!-- pr-body:optional -->
+## 说明
+
+<!-- 内容来源、链接/重定向影响、双语同步状态、设计取舍或 PR stack 依赖。若无相关内容，可省略本节。 -->
+
+<!-- pr-body:optional -->
+## 后续工作
+
+<!-- 描述明确不在本 PR 内、但建议继续推进的站点或文档工作。若无后续工作，可省略。不要写当前 PR 的 Draft/CI/merge 状态。 -->
