@@ -1,9 +1,9 @@
 ---
 title: Spore 文档
-description: 从这里开始阅读 Spore 的文档、学习材料，以及通往源码仓库的入口。
+description: 用 Spore 编写程序、规格和证明，了解程序中的证明与语言模型的区别。
 template: splash
 hero:
-  tagline: Spore 项目的文档、上手材料与参考内容。
+  tagline: 用同一门语言编写程序、规格和证明。
   actions:
     - text: 开始使用
       link: /zh/getting-started/
@@ -16,12 +16,8 @@ sidebar:
   order: 1
 ---
 
-欢迎来到 Spore 的专属文档站。
+Spore 是一门依赖类型编程语言。在 [`grow.sp`](https://github.com/spore-lang/spore/blob/main/examples/grow.sp) 里，函数 `grow` 给整数加一。另一个函数 `grows_by_one` 的返回类型写出这个性质，函数体给出证明。两者都由 Spore 编译器检查，无需安装 Agda。
 
-这个站点是 Spore 公共网站体系中的文档部分，未来会逐步承载：
+按照「开始使用」里的步骤从源码检查证明，再把 `grow` 函数体里的 `n + 1` 改成 `n + 2`，看看编译器为什么拒绝原来的证明。
 
-- 上手与参考内容，
-- 交互式教程与 playground，
-- 经过审阅的站点内文档。
-
-品牌叙事与主页入口位于 [spore-lang.dev](https://spore-lang.dev)，而当前实现真相与提案流程仍分别以主语言仓库和 evolution 仓库为准。
+如果你关心语言规则本身，可以阅读 [Spore 规范](https://github.com/spore-lang/spore-spec)和[语义模型](https://github.com/spore-lang/spore-spec/tree/main/proofs)。语言设计者用 Agda 证明这些模型的性质。
