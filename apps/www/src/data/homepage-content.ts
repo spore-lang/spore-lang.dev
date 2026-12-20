@@ -20,9 +20,9 @@ export const homepageCopyByLocale = {
   en: {
     pageTitle: 'Spore programming language',
     metaDescription:
-      'Spore is a dependently typed programming language. Follow a function from its signature to a proof that it adds one to every integer.',
+      'Write programs, specifications, and proofs in Spore, a dependently typed language. See how the compiler checks that a function adds one to every integer.',
     lead: 'A dependently typed language',
-    emphasis: 'for programs and proofs.',
+    emphasis: 'for programs, specifications, and proofs.',
     illustration: 'In a sunny clearing, Orbit tosses a green seed from a leaf pocket. It sprouts in Orbit’s palm.',
     pause: 'Pause the animation',
     play: 'Resume the animation',
@@ -65,7 +65,7 @@ export const homepageCopyByLocale = {
     tryChange: 'Try n + 2',
     conflict: 'Proof mismatch',
     conflictDetail: 'The function still returns an `Int`, but the left side now reduces to `n + 2`. The two sides differ, so `refl(n + 1)` no longer proves the stated property.',
-    specNote: 'This example follows the language spec. The alpha CLI does not yet support this syntax.',
+    specNote: 'Both functions are written in Spore. The compiler built from source checks the proof directly. The PyPI release (0.0.3) predates this syntax.',
     vision: 'Language design',
     visionTitle: 'What can a type tell you?',
     visionIntro: 'Spore aims to make a program’s guarantees as explicit as its inputs and outputs. A dependent type can refer to a particular input and say how the result must relate to it.',
@@ -82,9 +82,9 @@ export const homepageCopyByLocale = {
   'zh-CN': {
     pageTitle: 'Spore 编程语言',
     metaDescription:
-      'Spore 是一门依赖类型编程语言。从函数签名出发，写出实现，再证明对每个整数，结果都比输入大一。',
+      '程序、规格和证明都用 Spore 写。通过一个整数加一的例子，看看这门依赖类型语言的编译器如何检查证明。',
     lead: '一门依赖类型编程语言。',
-    emphasis: '把程序和证明写在一起。',
+    emphasis: '程序、规格和证明都用 Spore 写。',
     illustration: '阳光洒进林间空地。小孢从腰间的叶兜里取出一颗绿珠，抛起又接住。掌心冒出了嫩芽。',
     pause: '暂停首屏动画',
     play: '继续首屏动画',
@@ -127,7 +127,7 @@ export const homepageCopyByLocale = {
     tryChange: '试试 n + 2',
     conflict: '证明不匹配',
     conflictDetail: '函数仍然返回 `Int`，但等式左边现在展开为 `n + 2`。两边不再相同，`refl(n + 1)` 也就无法证明原来的性质。',
-    specNote: '示例遵循语言规范，Alpha 版 CLI 尚不支持这段语法。',
+    specNote: '两个函数都用 Spore 写。用源码构建的 Spore 编译器就能检查这段证明。PyPI 上的 0.0.3 版还不支持这段语法。',
     vision: '语言设计',
     visionTitle: '类型能告诉我们什么？',
     visionIntro: 'Spore 的目标是让程序对结果的保证，像输入和输出一样明确。借助依赖类型，你可以在返回类型里直接引用输入，写出结果与它的关系。',
