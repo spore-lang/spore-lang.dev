@@ -3,10 +3,8 @@ import context from 'virtual:starlight/project-context';
 import config from 'virtual:starlight/user-config';
 import { Icon } from '@astrojs/starlight/components';
 
-const docsLocaleStorageKey = 'spore-docs-locale';
-
 function stripTrailingSlash(pathname: string) {
-  return pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname;
+  return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
 
 function localizedPathname(locale: string | undefined) {
@@ -86,7 +84,9 @@ const options = config.isMultilingual
   )
 }
 
-<script is:inline define:vars={{ docsLocaleStorageKey }}>
+<script>
+  const docsLocaleStorageKey = 'spore-docs-locale';
+
   class StarlightLanguageSelect extends HTMLElement {
     constructor() {
       super();
@@ -110,7 +110,7 @@ const options = config.isMultilingual
           if (!event.persisted) return;
 
           const markupSelectedIndex =
-            select.querySelector('option[selected]')?.index;
+            select.querySelector<HTMLOptionElement>('option[selected]')?.index;
 
           if (markupSelectedIndex !== select.selectedIndex) {
             select.selectedIndex = markupSelectedIndex ?? 0;

@@ -1,0 +1,122 @@
+---
+import InlineCode from './InlineCode.astro';
+import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const copy = homepageCopyByLocale[Astro.props.locale];
+const examples = [
+  {
+    id: 'refinement',
+    title: copy.refinement,
+    code: `static Count =
+    Int when (self >= 0);
+static empty: Count = 0;`,
+    text: copy.refinementDetail,
+  },
+  {
+    id: 'effects',
+    title: copy.effects,
+    code: `fn two() -> Int { 2 }
+
+effect Ask { fn get() -> Int; }
+fn read() -[Ask]-> Int {
+    Ask.get()
+}
+
+fn reply() -> Int {
+    handle { grow(read()) } {
+        Ask.get() => k => k(two())
+    }
+}`,
+    text: copy.effectsDetail,
+  },
+  {
+    id: 'interpretation',
+    title: copy.interpretation,
+    code: `type Step {
+    as type = Int;
+    as fn: Int -> Int = grow;
+}
+static step = Step {};
+static next: step = step(2);`,
+    text: copy.interpretationDetail,
+  },
+];
+---
+
+<section id="design" class="wrap" aria-labelledby="vision">
+  <div>
+    <h2 id="vision">{copy.visionTitle}</h2>
+    <p>{copy.visionIntro}</p>
+  </div>
+  <div>
+    {examples.map(({ id, title, code, text }, i) => (
+      <details open={i === 0}>
+        <summary>{title}</summary>
+        <code id={id}>{code}</code>
+        <p><InlineCode text={text} /></p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(2rem, 7vw, 7rem);
+    padding-block: clamp(3.25rem, 6vw, 6rem);
+  }
+
+  p {
+    color: #435b4c;
+    margin: 1.2rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  details { border-top: 1px solid var(--line); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  details p { margin-block: 0.55rem 1.5rem; }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    padding-block: 1.35rem;
+    font-size: clamp(1.1rem, 1.55vw, 1.375rem);
+    font-weight: 550;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::after {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    background: linear-gradient(var(--olive), var(--olive)) center / 100% 2px no-repeat,
+      linear-gradient(var(--olive), var(--olive)) center / 2px 100% no-repeat;
+  }
+
+  details[open] summary::after { background-size: 100% 2px, 0 0; }
+
+  code {
+    display: block;
+    scroll-margin-top: 8rem;
+    color: #36632f;
+    white-space: pre-wrap;
+    font: 550 clamp(0.84rem, 4vw, 1rem)/1.5 var(--font-code);
+    font-variant-ligatures: none;
+  }
+
+  @media (max-width: 55rem) {
+    section { grid-template-columns: 1fr; gap: 1.75rem; max-width: 38rem; }
+    p { font-size: 1rem; }
+  }
+</style>

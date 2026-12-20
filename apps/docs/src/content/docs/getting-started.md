@@ -1,19 +1,32 @@
 ---
 title: Getting Started
-description: Current entry points for learning and tracking the Spore project.
+description: Check a Spore proof from source and see why it fails when you change the function body.
 sidebar:
   order: 2
 ---
 
+## Build from source
+
+To check the proof from the [homepage](https://spore-lang.dev/), use the compiler on the main branch. You need Git and Rust 1.95 or later. You don’t need Agda.
+
+```bash
+git clone https://github.com/spore-lang/spore.git
+cd spore
+cargo run --locked -p spore -- check examples/grow.sp
+cargo run --locked -p spore -- run examples/grow.sp
+```
+
+`check` verifies the whole file, including the proof in `grows_by_one`. `run` prints `42`. Change only the body of `grow` to `n + 2` and repeat the check. The result is still an integer, but the original equality no longer holds.
+
 ## Install the CLI
 
-The current published alpha CLI package is `spore-lang` on
-[PyPI](https://pypi.org/project/spore-lang/).
-The repository already contains a tag-driven publish workflow for PyPI and
-[GitHub Releases](https://github.com/spore-lang/spore/releases), but the next
-public release has not been cut yet, so GitHub Releases may lag behind PyPI.
+To install the same compiler from the checkout, run:
 
-Install the current alpha package with:
+```bash
+cargo install --path crates/spore --locked
+```
+
+[Version 0.0.3 on PyPI](https://pypi.org/project/spore-lang/0.0.3/) predates this proof syntax. For the older CLI, use:
 
 ```bash
 uv tool install spore-lang
@@ -26,26 +39,9 @@ You can also use `pipx`:
 pipx install spore-lang
 ```
 
-## Build from source
-
-Use the source checkout when you need unreleased main-branch changes:
-
-```bash
-git clone https://github.com/spore-lang/spore.git
-cd spore
-cargo build
-cargo run --bin spore -- --help
-```
-
 ## Current entry points
 
 - The public homepage lives at [spore-lang.dev](https://spore-lang.dev).
 - The language implementation lives in [spore-lang/spore](https://github.com/spore-lang/spore).
 - Proposals, roadmap work, and process documents live in [spore-lang/spore-evolution](https://github.com/spore-lang/spore-evolution).
-- This docs site will grow into the public learning surface that complements both.
-
-## What comes next
-
-- A richer product and brand narrative at `spore-lang.dev`.
-- Interactive lessons and a playground.
-- Site-local docs that complement the implementation and proposal repositories.
+- The [language specification](https://github.com/spore-lang/spore-spec) includes conformance cases and formal models.

@@ -34,7 +34,7 @@ Monorepo for the public Spore websites.
 
 ## Deployment
 
-Cloudflare Workers Builds connects this repository to three Workers. A push to `main` builds and deploys the sites whose watch paths match the change. Pull requests run validation in GitHub Actions. Branch previews are disabled.
+Cloudflare Workers Builds checks the paths changed in each push. On `main`, it deploys the affected sites to their custom domains. On other branches, it uploads a preview version of each affected site without changing production traffic. Look for the preview links in the Cloudflare comments on the pull request. GitHub Actions runs validation only.
 
 | Worker | Custom domains | Watch path | Build command |
 | --- | --- | --- | --- |
@@ -42,13 +42,22 @@ Cloudflare Workers Builds connects this repository to three Workers. A push to `
 | `spore-lang-docs` | `docs.spore-lang.dev` | `apps/docs/*` | `pnpm build:docs` |
 | `spore-lang-blog` | `blog.spore-lang.dev` | `apps/blog/*` | `pnpm build:blog` |
 
-All three Workers also watch `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` deploys the docs site alone. Updating the shared lockfile deploys all three sites.
+All three Workers also watch `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` builds only the docs site. Updating the shared lockfile builds all three sites.
 
 ### Workers Builds settings
 
 Cloudflare stores the Git connection, watch paths and build commands for each Worker. To restore a connection, select the existing Worker in **Workers & Pages**, open **Settings → Builds** and connect `spore-lang/spore-lang.dev`. Use the repository root (`/`), production branch `main`, `NODE_VERSION=22` and the app's build command above. The root `package.json` pins pnpm. Keep the build token in Cloudflare.
 
-Set the deploy command to `pnpm exec wrangler deploy --config apps/<app>/wrangler.jsonc`, replacing `<app>` with `www`, `docs` or `blog`. Wrangler reads the app's Worker entry point, routes and `ASSETS` binding from this file and serves its `dist/` output. For a new connection, append `--dry-run` to the deploy command for the first build. Check the revision and assets in the build log before removing that flag.
+Use the same build command and watch paths for both triggers. Replace `<app>` with `www`, `docs` or `blog`.
+
+| Branch filter | Command after the build |
+| --- | --- |
+| Include `main` | `pnpm exec wrangler deploy --config apps/<app>/wrangler.jsonc` |
+| Include `*`, exclude `main` | `pnpm exec wrangler versions upload --config apps/<app>/wrangler.jsonc` |
+
+For a new connection, append `--dry-run` to the production command for the first build. Check the revision and assets in the build log before removing that flag.
+
+Enable Version URLs on each Worker. The Wrangler files set `preview_urls` to `true` and keep `workers_dev` off, so reviewers can open public version links while production stays on the custom domains.
 
 ### Validate or deploy locally
 

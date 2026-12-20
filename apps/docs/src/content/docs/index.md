@@ -1,9 +1,9 @@
 ---
 title: Spore Docs
-description: Start here for documentation, learning material, and links to the Spore source repositories.
+description: Write programs, specifications, and proofs in Spore. Learn what the compiler checks and what the Agda models establish.
 template: splash
 hero:
-  tagline: Documentation, onboarding, and reference material for the Spore project.
+  tagline: Write programs, specifications, and proofs in one language.
   actions:
     - text: Getting Started
       link: /getting-started/
@@ -16,12 +16,8 @@ sidebar:
   order: 1
 ---
 
-Welcome to the first dedicated documentation surface for Spore.
+Spore is a dependently typed programming language. In [`grow.sp`](https://github.com/spore-lang/spore/blob/main/examples/grow.sp), `grow` adds one to an integer. A second function, `grows_by_one`, states that property in its return type and proves it in its body. The Spore compiler checks both functions. You don’t need Agda.
 
-This site is the docs half of the public web presence and will grow into the home for:
+Follow Getting Started to check the proof from source. Then change `n + 1` to `n + 2` in `grow` to see why the original proof fails.
 
-- onboarding and reference material,
-- interactive tutorials and playgrounds, and
-- reviewed web-native documentation.
-
-The root-site narrative lives at [spore-lang.dev](https://spore-lang.dev), while the canonical implementation and proposal sources still live in the main language and evolution repositories.
+For the language rules themselves, see the [Spore specification](https://github.com/spore-lang/spore-spec) and its [formal models](https://github.com/spore-lang/spore-spec/tree/main/proofs). Language designers use Agda to prove properties of those models.
