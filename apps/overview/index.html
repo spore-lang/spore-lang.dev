@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F6F6F1" />
+    <title>Spore 语言与验证</title>
+    <meta name="description" content="通过 Spore 示例理解类型和证明，查看开放问题、实现进度与语义模型的验证边界。" />
+    <link rel="icon" type="image/svg+xml" href="./spore-wordmark.svg" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#pipeline" aria-label="Spore 设计全貌首页">
+          <img src="./spore-wordmark.svg" width="124" height="34" alt="spore" />
+        </a>
+        <nav class="topnav" aria-label="主导航">
+          <a href="#pipeline" aria-current="location">语言全貌</a>
+          <a href="#spore-pillars">Spore Lab</a>
+          <a href="#friends-title">实验</a>
+          <a href="#stdlib">标准库</a>
+          <a href="#ecosystem">验证边界</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section id="pipeline" aria-labelledby="pipeline-heading">
+        <div class="pipeline-band">
+          <div class="container">
+            <h1 id="pipeline-heading">Spore 语言与验证</h1>
+            <div class="stage-rail" role="tablist" aria-label="六个语言主题"></div>
+            <div class="pillar-strip" role="group" aria-label="五个核心特性"></div>
+          </div>
+        </div>
+        <div class="container workbench-grid" id="workbench" role="tabpanel" tabindex="0">
+          <section class="panel-rules" aria-labelledby="rules-heading">
+            <h2 id="rules-heading">现行规则</h2>
+            <p class="panel-desc">规则状态见<a href="#ecosystem">验证边界</a>，不代表实现通过。</p>
+            <div id="rule-list"></div>
+          </section>
+          <section class="panel-specimen" aria-labelledby="specimen-title">
+            <div class="specimen-head">
+              <h2 id="specimen-title"></h2>
+              <button id="copy-specimen" aria-live="polite">复制源码</button>
+            </div>
+            <div class="specimen-body" tabindex="0" aria-label="代码示例">
+              <pre class="code-gutter" aria-hidden="true"></pre>
+              <pre><code id="code"></code></pre>
+            </div>
+            <div class="specimen-footer">
+              <div id="callouts" role="group" aria-label="查看代码标记的解释"></div>
+              <div id="explanation" aria-live="polite"></div>
+            </div>
+          </section>
+          <aside class="panel-context" aria-labelledby="question">
+            <h2 id="question"></h2>
+            <p id="answer-summary"></p>
+            <h2>案例与模型</h2>
+            <div id="sources"></div>
+          </aside>
+        </div>
+      </section>
+      <section id="spore-pillars" class="chapter container" aria-labelledby="lab-title">
+        <div class="lab-head">
+          <h2 id="lab-title">Spore Lab</h2>
+          <nav aria-label="设计讨论">
+            <a href="#spore-pillars">开放问题</a>
+            <a href="#delivery">改进与进度</a>
+            <a href="#proof-goals">证明目标</a>
+          </nav>
+        </div>
+        <div class="lab-reading" id="questions">
+          <div class="draft-actions">
+            <span id="draft-status" role="status"></span>
+            <a id="next-question">下一题</a>
+            <button id="undo-pick" disabled>撤销本题选择</button>
+            <button id="copy-picks" disabled>复制选择</button>
+          </div>
+        </div>
+        <div id="delivery" hidden>
+          <div>
+            <h3>优先改进什么？</h3>
+            <dl>
+              <dt><a href="#d1">固定规格，逐洞实现</a></dt>
+              <dd>让人和 Agent 看到同一份目标、局部绑定和分支证据。只接受原稿指定位置的替换，复查整个项目。换掉命题、依赖或授权范围须单独审查。</dd>
+              <dt><a href="#d3">用 UTF-8 解码检验证明工具</a></dt>
+              <dd><a href="https://github.com/spore-lang/spore/blob/37ab101/examples/formats/text/src/utf8.sp"><code>chunks</code></a> 只保证分块不改变结果。把 <code>ED</code> 后的字节上限从 <code>9F</code> 放宽到 <code>A0</code>，它仍成立。下一步证明成功解码只产生合法 Unicode 标量，并拒绝 <code>ED A0 80</code>。</dd>
+              <dt><a href="#g5">核对擦除和执行顺序</a></dt>
+              <dd>用 <a href="https://github.com/spore-lang/spore/blob/37ab101/examples/applications.md">SemVer 和 Sprout</a> 比较解释执行与原生执行的输出、报错与退出码。再对嵌套取消逐步核对应答、清理和父任务返回顺序。</dd>
+            </dl>
+            <h3>其他进度</h3>
+            <dl>
+              <dt>主干 · 标准库</dt>
+              <dd>用 <code>spore doc</code> 查询<a href="#stdlib">三个标准库模块</a>的接口。预览版声明仍可能调整。</dd>
+              <dt id="native-issue">主干 · 原生执行与依赖</dt>
+              <dd><a href="https://github.com/spore-lang/spore/blob/37ab101/README.zh-CN.md#L150-L152"><code>spore run</code></a> 默认编译后运行，加 <code>--interpret</code> 才用解释器。项目用 <a href="https://github.com/spore-lang/spore/blob/37ab101/README.zh-CN.md#L125-L139"><code>spore.lock</code></a> 固定依赖，<code>spore x</code> 单独运行工具。</dd>
+              <dt>草稿 · 字节类型</dt>
+              <dd><a href="https://github.com/spore-lang/spore/blob/37ab101/stdlib/os.sp#L7">主干</a>仍用 <code>os.Byte</code>。<a href="https://github.com/spore-lang/spore/pull/226">编译器草稿</a>按<a href="https://github.com/spore-lang/spore-spec/blob/2c1450b/spec/contracts/builtin.sp#L72">规范</a>预加载 <code>Byte</code>，保留旧名。<a href="https://github.com/spore-lang/spore-spec/pull/85">字节加一的证明</a>分别给出上下界的证据。</dd>
+              <dt>草稿 · 静态检查</dt>
+              <dd>对齐<a href="https://github.com/spore-lang/spore/pull/216">声明作用域与公设纯度</a>、<a href="https://github.com/spore-lang/spore/pull/217">成员的 <code>self</code></a>、<a href="https://github.com/spore-lang/spore/pull/218">子类型命题</a>和<a href="https://github.com/spore-lang/spore/pull/220">宇宙层级</a>。<a href="https://github.com/spore-lang/spore/pull/219">重载选择</a>先看输入类型，再检查<a href="https://github.com/spore-lang/spore/pull/221">非零证据</a>，不能<a href="https://github.com/spore-lang/spore-spec/pull/77">用证据消歧</a>。</dd>
+              <dt>组合验证 · 尚未合入主干</dt>
+              <dd>组合这些草稿后，只剩<a href="https://github.com/spore-lang/spore-spec/blob/2c1450b/spec/conformance/cases/static/reject/path-runtime-carrier.sp">一项路径检查</a>未通过：编译器应拒绝在运行时函数类型 <code>Int ~&gt; Int</code> 上构造路径。加上本地修复后，解释器和原生后端都通过了<a href="https://github.com/spore-lang/spore/blob/37ab101/tools/conformance/README.md">符合性检查和观察回放</a>。这不等于<a href="#g7">证明后端正确</a>。</dd>
+            </dl>
+          </div>
+          <div>
+            <h3>Lab 已定设计</h3>
+            <dl id="decisions"></dl>
+          </div>
+        </div>
+        <div class="lab-reading" id="proof-goals" hidden></div>
+      </section>
+      <section class="chapter container" aria-labelledby="friends-title">
+        <h2 id="friends-title">五个伙伴，一封回信</h2>
+        <p>小孢答应，收到 <code>n</code> 粒种子，就回寄 <code>n + 1</code> 粒。Spore 的依赖类型能把这句承诺写进程序。选一位伙伴，试试不同写法。</p>
+        <div id="friends" role="group" aria-label="选择伙伴"></div>
+        <div class="experiment">
+          <div>
+            <h3 id="experiment-question"></h3>
+            <div id="choices" role="group" aria-labelledby="experiment-question"></div>
+            <p id="answer" aria-live="polite"></p>
+            <a id="friend-decision"></a>
+          </div>
+          <pre tabindex="0" aria-label="回信示例"><code id="letter"></code></pre>
+        </div>
+        <p class="caption">示例按语言规则讲解，浏览器不运行编译器或证明检查器。</p>
+      </section>
+      <section id="stdlib" class="chapter" aria-labelledby="stdlib-title">
+        <div class="container">
+          <h2 id="stdlib-title">标准库里的语言规则</h2>
+          <p>从三个模块的声明中，找出静态证据、取值范围和运行时操作的边界。</p>
+          <div class="library">
+            <div id="modules" role="group" aria-label="标准库模块"></div>
+            <div class="excerpt" aria-live="polite">
+              <a id="library-source"></a>
+              <pre tabindex="0" aria-label="标准库源码节选"><code id="library-code"></code></pre>
+              <p id="library-note"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="ecosystem" class="chapter container" aria-labelledby="scope-title">
+        <h2 id="scope-title">验证到了哪一步？</h2>
+        <p>Spore 编译器直接检查程序里的证明，无需 Agda。Agda 用来研究语言的语义模型。符合性套件则把实现的实际表现与规范逐项对照。</p>
+        <div class="evidence-grid">
+          <div>
+            <h3>符合性案例</h3>
+            <div id="evidence"></div>
+          </div>
+          <div>
+            <h3>规则与证明</h3>
+            <dl id="boundaries">
+              <dt><code>checked</code> · 44 条</dt><dd>已有案例，套件可以对照实现提交的结论。这个标记不表示某个版本已通过。</dd>
+              <dt><code>documented</code> · 75 条</dt><dd>正文描述了规则，案例记录了预期。实现可以报告 <code>unknown</code>，这仍算未覆盖。</dd>
+              <dt>模型的适用范围</dt><dd>纯核心一致性定理排除了在空上下文中构造 <code>Empty</code> 的值，不能据此断言整个编译器正确。</dd>
+            </dl>
+            <div class="reference-links" id="proof-links"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="container">
+      <span><a href="https://github.com/spore-lang/spore">Spore 编译器</a> · <a href="https://github.com/spore-lang/spore-spec">语言规范</a></span>
+      <a href="#pipeline">回到语言全貌</a>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

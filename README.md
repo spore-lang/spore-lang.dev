@@ -7,6 +7,7 @@ Monorepo for the public Spore websites.
 - `apps/www` - `spore-lang.dev`, the primary public site and future product-facing pages, with route-based homepage locales and browser-language auto-detect on `/`.
 - `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with a manual language switcher.
 - `apps/blog` - `blog.spore-lang.dev`, the official blog, using an AstroPaper-derived shell for Spore essays and draft series.
+- `apps/overview` - a Chinese-language Vite app for exploring the language, Lab decisions and proof goals. The main site serves it at `/overview/`.
 
 ## Stack
 
@@ -19,11 +20,13 @@ Monorepo for the public Spore websites.
 ## Commands
 
 - `pnpm dev` - start all local app dev servers in parallel.
-- `pnpm dev:www` - start `apps/www`.
+- `pnpm dev:www` - start the homepage and its linked overview app.
 - `pnpm dev:docs` - start `apps/docs`.
 - `pnpm dev:blog` - start `apps/blog`.
-- `pnpm types` - regenerate ignored Worker binding/runtime types for all apps.
-- `pnpm check` - regenerate Worker types and run Astro static checks across all apps.
+- `pnpm dev:overview` - start the standalone overview on port 5173. Use `pnpm dev` to follow the homepage link in development.
+- `pnpm check:overview` and `pnpm build:overview` - type-check and build the standalone app in `apps/overview/dist`.
+- `pnpm types` - regenerate ignored Worker binding/runtime types for the three Workers.
+- `pnpm check` - regenerate Worker types and run static checks across all apps.
 - `pnpm check:blog` - run static checks for `apps/blog`.
 - `pnpm build` - build all sites in the workspace.
 - `pnpm build:blog` - build `apps/blog`.
@@ -32,17 +35,21 @@ Monorepo for the public Spore websites.
 - `pnpm pre-commit` - run all configured hooks with `prek`.
 - `pnpm pre-commit:install` - install local Git hooks.
 
+### Overview content
+
+Edit the Markdown in `apps/overview/src/data` and run `pnpm --dir apps/overview sync:lab` with Pandoc installed. Commit the generated `lab.json` alongside the source so builds and the clipboard use the same text without requiring Pandoc in CI. The app reuses the wordmark and portraits from `apps/www/public`.
+
 ## Deployment
 
 Cloudflare Workers Builds checks the paths changed in each push. On `main`, it deploys the affected sites to their custom domains. On other branches, it uploads a preview version of each affected site without changing production traffic. Look for the preview links in the Cloudflare comments on the pull request. GitHub Actions runs validation only.
 
 | Worker | Custom domains | Watch path | Build command |
 | --- | --- | --- | --- |
-| `spore-lang-www` | `spore-lang.dev`, `www.spore-lang.dev` | `apps/www/*` | `pnpm build:www` |
+| `spore-lang-www` | `spore-lang.dev`, `www.spore-lang.dev` | `apps/www/*`, `apps/overview/*` | `pnpm build:www` |
 | `spore-lang-docs` | `docs.spore-lang.dev` | `apps/docs/*` | `pnpm build:docs` |
 | `spore-lang-blog` | `blog.spore-lang.dev` | `apps/blog/*` | `pnpm build:blog` |
 
-All three Workers also watch `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` builds only the docs site. Updating the shared lockfile builds all three sites.
+The www build writes the overview to `apps/www/dist/overview/` after Astro finishes. Add `apps/overview/*` to both www build triggers in Cloudflare when enabling this path; no fourth Worker is needed. All three Workers also watch `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` builds only the docs site. Updating the shared lockfile builds all three sites.
 
 ### Workers Builds settings
 
@@ -97,4 +104,4 @@ This repository follows the same baseline as sibling Spore repositories:
 
 ## Current status
 
-This bootstrap now establishes a three-app workspace for the root site, docs site, and blog site while keeping one shared quality baseline. The homepage and docs site already have independent English/Simplified Chinese behavior, and the blog app now hosts the imported `vision`, `roadmap`, and `implementation` Spore draft series under `apps/blog/src/data/blog/zh/spore/`. Those blog drafts remain marked `draft: true`, so they stay private in production while remaining available for iterative writing in local development.
+The homepage and docs site already have independent English/Simplified Chinese behavior, and the blog app now hosts the imported `vision`, `roadmap`, and `implementation` Spore draft series under `apps/blog/src/data/blog/zh/spore/`. Those blog drafts remain marked `draft: true`, so they stay private in production while remaining available for iterative writing in local development.
