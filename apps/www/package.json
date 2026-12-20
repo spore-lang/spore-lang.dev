@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev --port 4321",
     "start": "astro dev --port 4321",
-    "build": "astro build && pnpm --dir ../overview build --outDir ../www/dist/overview --emptyOutDir",
+    "build": "astro build",
     "preview": "astro preview --port 4321",
     "astro": "astro",
     "check": "astro check"
