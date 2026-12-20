@@ -116,7 +116,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
             </a>
             <div class="install">
               <span aria-hidden="true">$</span>
-              <code id="command">uv tool install spore-lang</code>
+              <code id="command">spore check grow.sp</code>
               <CopyButton locale={locale} label={copy.copyCommand} target="command" />
             </div>
           </div>
@@ -133,7 +133,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
       <a href="#top" aria-label={copy.home}>
         <img src="/spore-wordmark.svg" width="106" height="28" alt="Spore" />
       </a>
-      <span>{copy.alpha}</span>
+      <span>{copy.preview}</span>
       <div class="resources">
         <a href={languageRepo}>{copy.source}</a>
         <a href={evolutionRepo}>{copy.proposals}</a>
