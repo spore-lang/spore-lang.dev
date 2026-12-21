@@ -13,30 +13,25 @@ const examples = [
     title: copy.refinement,
     code: `static Count =
     Int when (self >= 0);
-static empty: Count = 0;`,
+static received: Count = 0;`,
     text: copy.refinementDetail,
   },
   {
     id: 'effects',
-    title: copy.effects,
-    code: `fn two() -> Int { 2 }
+    title: copy.purity,
+    code: `fn grow(n: Int) -> Int { n + 1 }
 
-effect Ask { fn get() -> Int; }
-fn read() -[Ask]-> Int {
-    Ask.get()
-}
-
-fn reply() -> Int {
-    handle { grow(read()) } {
-        Ask.get() => k => k(two())
-    }
+fn count(box: Ref[Int]) ~> Int {
+    Ref.get(box)
 }`,
-    text: copy.effectsDetail,
+    text: copy.purityDetail,
   },
   {
     id: 'interpretation',
     title: copy.interpretation,
-    code: `type Step {
+    code: `fn grow(n: Int) -> Int { n + 1 }
+
+type Step {
     as type = Int;
     as fn: Int -> Int = grow;
 }

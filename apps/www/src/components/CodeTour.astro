@@ -41,7 +41,7 @@ const results = {
           </p>
         ))}
       </div>
-      <p class="note">{copy.specNote}</p>
+      <p class="note"><InlineCode text={copy.specNote} /></p>
     </div>
     <figure>
       <figcaption>
@@ -89,7 +89,7 @@ const results = {
     link.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const counterexample = link.dataset.tour === 'counterexample';
-      const step = counterexample ? 'proof' : 'signature';
+      const step = counterexample ? 'proof' : link.dataset.tour;
       tour.querySelector<HTMLInputElement>('.experiment input')!.checked = counterexample;
       const input = tour.querySelector<HTMLInputElement>(`[name=step][value="${step}"]`)!;
       input.checked = true;

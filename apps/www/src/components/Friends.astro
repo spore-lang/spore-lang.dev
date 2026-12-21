@@ -20,10 +20,10 @@ const copy = homepageCopyByLocale[locale];
     <fieldset aria-label={copy.pickFriend}>
       <div class="lineup">
         {friends.map(friend => {
-          const { name, example } = friend;
-          const { story, quote, action } = friend[locale];
+          const { name } = friend;
+          const { feature, story, quote, action } = friend[locale];
           const portrait = '/friends/' + name.toLowerCase() + '.webp';
-          const tour = example === 'signature' || example === 'counterexample';
+          const tour = 'tour' in friend;
           return (
             <div class="friend">
               <label>
@@ -31,12 +31,14 @@ const copy = homepageCopyByLocale[locale];
                 <img src={portrait} alt="" width="544" height="544" loading="lazy" />
                 <span class="name" lang="en">{name}</span>
                 {locale === 'zh-CN' && <span class="chinese">{friend[locale].name}</span>}
+                <span class="feature">{feature}</span>
+                <code aria-hidden="true">{friend.syntax}</code>
               </label>
               <div class="story">
                 <img src={portrait} alt="" width="544" height="544" loading="lazy" />
-                <h3>{locale === 'en' ? '“' + quote + '”' : '「' + quote + '」'}</h3>
+                <h3><span>{feature} · </span>{locale === 'en' ? '“' + quote + '”' : '「' + quote + '」'}</h3>
                 <p id={name}><InlineCode text={story} /></p>
-                <a href={tour ? '#tour' : '#' + example} data-tour={tour ? example : undefined}>
+                <a href={tour ? '#tour' : '#' + friend.example} data-tour={tour ? friend.tour : undefined}>
                   {action}
                   <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M4 16 16 4M5 4h11v11" />
@@ -132,7 +134,14 @@ const copy = homepageCopyByLocale[locale];
     font-weight: 550;
   }
 
+  .feature {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: clamp(0.875rem, 1.25vw, 1.0625rem);
+  }
+
   label:has(:checked), label:hover { color: var(--ink); }
+  label:has(:checked) .feature { font-weight: 600; }
 
   label:has(:checked)::after {
     content: '';
@@ -155,7 +164,7 @@ const copy = homepageCopyByLocale[locale];
 
   label:has(:checked) + .story { visibility: visible; }
 
-  .story img { display: none; }
+  .story img, h3 span, label code { display: none; }
 
   h3 {
     font-size: clamp(1.5rem, 2.2vw, 2rem);
@@ -192,6 +201,12 @@ const copy = homepageCopyByLocale[locale];
     .name { font-size: clamp(1rem, 4vw, 1.25rem); }
     .story { margin-top: 1.1rem; }
     .story img { display: block; width: clamp(9.5rem, 43vw, 12rem); margin-bottom: 0.85rem; }
+  }
+
+  @media (max-width: 30rem) {
+    .feature { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    label code { display: block; margin-top: 0.25rem; font: 550 0.875rem/1.4 var(--font-code); }
+    h3 span { display: inline; }
   }
 
   @media (forced-colors: active) {
