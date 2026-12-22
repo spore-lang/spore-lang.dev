@@ -71,7 +71,7 @@ To upload a version without changing production traffic, build the app first. Fo
 
 - The `workspace` job runs `pnpm check`, `pnpm build` and `pnpm check:workers` once each. Static CI runs the remaining local hooks, including Lychee, skipping only `pnpm-check`.
 - CI runs on pushes to `main`, PRs targeting `main`, and merge groups targeting `main`. The PR branch filter applies to the event's base branch.
-- Link checks run through the existing Lychee hook in both static CI and local `prek`, with the same pinned hook version, file selection and exclusions. CI and local commands pin prek to `0.5.9`.
+- Link checks run through the existing Lychee hook in both static CI and local `prek`, with the same pinned hook version, file selection and exclusions.
 - PR title and body validation runs as policy on PR updates, including edits, targeting `main`.
 - Workflow prefixes describe triggers: `ci-` for push/PR/merge-group validation, `ce-` for scheduled/manual evaluation, `cd-` for delivery, and `policy-`/`automation-` for their event-driven tasks. No coverage or Sonar job is configured in this repository.
 - `worker-configuration.d.ts` files are generated locally and ignored by Git.
