@@ -35,9 +35,9 @@
     "check:docs": "pnpm types:docs && pnpm --dir apps/docs check",
     "check:blog": "pnpm types:blog && pnpm --dir apps/blog check",
     "ci": "pnpm check && pnpm build && pnpm check:workers",
-    "pre-commit": "uvx prek@0.5.9 run --all-files",
-    "pre-commit:install": "uvx prek@0.5.9 install --prepare-hooks",
-    "pre-commit:uninstall": "uvx prek@0.5.9 uninstall"
+    "pre-commit": "mise exec -- prek run --all-files",
+    "pre-commit:install": "mise exec -- prek install --prepare-hooks",
+    "pre-commit:uninstall": "mise exec -- prek uninstall"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

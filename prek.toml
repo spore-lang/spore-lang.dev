@@ -20,8 +20,8 @@ hooks = [
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
 rev = "v1.9.0"
 hooks = [
-  { id = "tombi-format", exclude = '^pnpm-lock\.yaml$' },
-  { id = "tombi-lint" },
+  { id = "tombi-format", exclude = '^(pnpm-lock\.yaml|mise\.lock)$' },
+  { id = "tombi-lint", exclude = '^mise\.lock$' },
 ]
 
 [[repos]]
@@ -46,29 +46,6 @@ hooks = [
 ]
 
 [[repos]]
-repo = "https://github.com/vale-cli/vale"
-rev = "v3.25.1"
-hooks = [
-  { id = "vale", args = ["--minAlertLevel=error"], files = '\.md$', exclude = '^\.github/styles/' },
-]
-
-[[repos]]
-repo = "https://github.com/lycheeverse/lychee"
-rev = "lychee-v0.24.2"
-hooks = [
-  {
-    id = "lychee",
-    args = [
-      "--no-progress",
-      "--exclude=^https://spore-lang\\.dev/",
-      "--exclude=^https://github\\.com/spore-lang/(spore|spore-evolution)(/.*)?$",
-    ],
-    files = '\.md$',
-    exclude = '^\.github/styles/'
-  },
-]
-
-[[repos]]
 repo = "https://github.com/zendev-lab/zendev"
 rev = "66d020624b6d3e318c3e5c26acab29458998b74d"  # frozen: v0.6.0
 hooks = [
@@ -78,5 +55,15 @@ hooks = [
 [[repos]]
 repo = "local"
 hooks = [
+  { id = "vale", name = "vale", entry = "mise exec -- vale --minAlertLevel=error", language = "system", files = '\.md$', exclude = '^\.github/styles/', require_serial = true },
+  {
+    id = "lychee",
+    name = "lychee",
+    entry = 'mise exec -- lychee --no-progress --exclude=^https://spore-lang\.dev/ --exclude=^https://github\.com/spore-lang/(spore|spore-evolution)(/.*)?$',
+    language = "system",
+    files = '\.md$',
+    exclude = '^\.github/styles/',
+    require_serial = true,
+  },
   { id = "pnpm-check", name = "pnpm-check", entry = "pnpm check", language = "system", pass_filenames = false, files = '^(package\.json|pnpm-workspace\.yaml|apps/[^/]+/(astro\.config\.(mjs|ts)|package\.json|tsconfig\.json|src/.*\.(astro|js|ts|md)))$' },
 ]
