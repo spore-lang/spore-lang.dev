@@ -109,7 +109,7 @@ export default defineConfig({
           content: docsLocaleRedirectScript,
         },
       ],
-      customCss: ['./src/styles/fonts.css'],
+      customCss: ['./src/styles/fonts.css', './src/styles/brand.css'],
       components: {
         LanguageSelect: './src/components/LanguageSelect.astro',
       },

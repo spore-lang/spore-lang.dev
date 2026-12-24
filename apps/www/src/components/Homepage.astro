@@ -146,6 +146,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 <style>
   :root {
     --ink: #0f2e1f;
+    --wrap-max: 72rem;
     --ink-soft: #244032;
     --paper: #f6f6f1;
     --forest: #193227;
@@ -174,7 +175,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   :global(.wrap) {
-    width: min(86%, 72rem);
+    width: min(86%, var(--wrap-max));
     margin-inline: auto;
   }
 
@@ -241,6 +242,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   .hero {
+    --wordmark: clamp(15rem, 29vw, 30rem);
     position: relative;
     isolation: isolate;
     display: grid;
@@ -272,7 +274,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   h1 img {
     display: block;
-    width: clamp(15rem, 29vw, 30rem);
+    width: var(--wordmark);
     height: auto;
   }
 
