@@ -8,6 +8,8 @@ hero:
     - text: 开始使用
       link: /zh/getting-started/
       icon: right-arrow
+      attrs:
+        data-astro-prefetch: 'false'
     - text: 访问 spore-lang.dev
       link: https://spore-lang.dev/zh/
       icon: external
