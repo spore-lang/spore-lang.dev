@@ -5,7 +5,6 @@ export const SITE = {
   desc: "The official Spore blog, tracking the language's vision, roadmap, and implementation choices.",
   title: "Spore Blog",
   ogImage: "og.png",
-  lightAndDarkMode: true,
   postPerIndex: 4,
   postPerPage: 4,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes

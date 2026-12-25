@@ -36,3 +36,10 @@
   height: 1.85rem;
   background: url('/favicon.svg') center / contain no-repeat;
 }
+
+@media (max-width: 22.5rem) {
+  :root {
+    --sl-nav-gap: 0.4rem;
+    --sl-nav-pad-x: 0.625rem;
+  }
+}

@@ -1,0 +1,46 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import Preferences from '../../../../shared/preferences/Preferences.astro';
+
+const zh = Astro.locals.starlightRoute.locale === 'zh';
+const alternate = zh ? Astro.url.pathname.slice(3) || '/' : '/zh' + Astro.url.pathname;
+---
+
+<div class="bar">
+  <SiteTitle />
+  <div class="search print:hidden"><Search /></div>
+  <div class="social sl-hidden md:sl-flex print:hidden"><SocialIcons /></div>
+  <Preferences locale={zh ? 'zh' : 'en'} alternate={alternate} />
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: var(--sl-nav-gap);
+  }
+  .search {
+    flex: 1;
+    display: flex;
+    justify-content: end;
+  }
+  .social {
+    margin-inline: 0.5rem;
+    padding-inline-end: 1.5rem;
+    border-inline-end: 1px solid var(--sl-color-hairline);
+  }
+  @media (min-width: 50rem) {
+    .bar :global(.site-title) {
+      min-width: calc(var(--sl-sidebar-width) - 2 * var(--sl-nav-pad-x));
+    }
+    .search { justify-content: start; }
+  }
+  @media (max-width: 38rem) {
+    .bar { gap: 0.25rem; }
+    .bar :global(.site-title) { font-size: 1rem; gap: 0.35rem; }
+    .bar :global(.site-title)::before { width: 1.5rem; height: 1.5rem; }
+  }
+</style>

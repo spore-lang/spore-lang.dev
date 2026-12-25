@@ -1,0 +1,83 @@
+---
+interface Props {
+  detectLanguage?: boolean;
+}
+---
+
+{/* Run before paint on all three sites, including the Starlight shell. */}
+<script is:inline data-detect={Astro.props.detectLanguage ? 'true' : undefined}>
+  (() => {
+    const shared = ['spore-lang.dev', 'www.spore-lang.dev', 'docs.spore-lang.dev', 'blog.spore-lang.dev'].includes(location.hostname);
+    function read(key) {
+      try {
+        if (shared) {
+          const cookie = document.cookie.split('; ').find(item => item.startsWith(key + '='));
+          if (cookie) return cookie.slice(key.length + 1);
+        }
+        return localStorage.getItem(key);
+      } catch { return null; }
+    }
+
+    function save(key, value) {
+      try {
+        if (shared) document.cookie = key + '=' + value + '; Domain=spore-lang.dev; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
+        localStorage.setItem(key, value);
+      } catch { /* Preferences still work on this page without storage. */ }
+    }
+
+    const url = new URL(location.href);
+    const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+    const manual = url.searchParams.get('lang') === lang || (lang === 'zh' && url.searchParams.get('lang') === 'zh-CN');
+    if (manual) {
+      save('spore-lang', lang);
+      url.searchParams.delete('lang');
+      history.replaceState(history.state, '', url);
+    } else if (url.pathname === '/') {
+      const preferred = read('spore-lang') || read('spore-home-locale') || read('spore-docs-locale') || read('spore-blog-locale');
+      const detect = document.currentScript.hasAttribute('data-detect');
+      const chinese = preferred ? preferred.startsWith('zh') : detect && navigator.languages.some(l => /^zh/i.test(l));
+      if (chinese) {
+        url.pathname = '/zh/';
+        location.replace(url);
+      }
+    }
+
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const stored = read('spore-theme') || read('starlight-theme') || read('theme');
+    let choice = stored === 'dark' || stored === 'light' ? stored : 'auto';
+    function apply(doc = document) {
+      const root = doc.documentElement;
+      const theme = choice === 'auto' ? (system.matches ? 'dark' : 'light') : choice;
+      root.dataset.appearance = choice;
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      const color = doc.querySelector('meta[name="theme-color"]');
+      if (color) color.content = theme === 'dark' ? '#14251c' : '#f6f6f1';
+      const picker = doc.querySelector('select[data-appearance]');
+      if (picker) picker.value = choice;
+    }
+    apply();
+    document.addEventListener('DOMContentLoaded', () => apply());
+    document.addEventListener('astro:before-swap', e => apply(e.newDocument));
+    system.addEventListener('change', () => apply());
+    window.addEventListener('pageshow', () => {
+      const language = document.querySelector('select[data-language]');
+      if (language) language.value = '';
+      apply();
+    });
+    document.addEventListener('change', ({ target }) => {
+      if (!(target instanceof HTMLSelectElement)) return;
+      if (target.hasAttribute('data-appearance')) {
+        choice = target.value;
+        save('spore-theme', choice);
+        apply();
+      } else if (target.hasAttribute('data-language') && target.value) {
+        const next = new URL(target.value, location.href);
+        next.search = location.search;
+        next.searchParams.set('lang', document.documentElement.lang.startsWith('zh') ? 'en' : 'zh');
+        next.hash = location.hash;
+        location.assign(next);
+      }
+    });
+  })();
+</script>

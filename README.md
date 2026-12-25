@@ -5,7 +5,7 @@ Monorepo for the public Spore websites.
 ## Apps
 
 - `apps/www` - `spore-lang.dev`, the primary public site and future product-facing pages, with route-based homepage locales and browser-language auto-detect on `/`.
-- `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with a manual language switcher.
+- `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with a English and Simplified Chinese guides.
 - `apps/blog` - `blog.spore-lang.dev`, the official blog, using an AstroPaper-derived shell for Spore essays and draft series.
 
 ## Stack
@@ -23,7 +23,8 @@ Monorepo for the public Spore websites.
 - `pnpm dev:docs` - start `apps/docs`.
 - `pnpm dev:blog` - start `apps/blog`.
 - `pnpm types` - regenerate ignored Worker binding/runtime types for all apps.
-- `pnpm check` - regenerate Worker types and run Astro static checks across all apps.
+- `pnpm check` - check branding and onboarding, regenerate Worker types and run Astro static checks across all apps.
+- `pnpm check:onboarding` - compare both getting started guides and agent prompts with the pinned installer and complete example.
 - `pnpm check:blog` - run static checks for `apps/blog`.
 - `pnpm build` - build all sites in the workspace.
 - `pnpm build:blog` - build `apps/blog`.
@@ -42,7 +43,7 @@ Cloudflare Workers Builds checks the paths changed in each push. On `main`, it d
 | `spore-lang-docs` | `docs.spore-lang.dev` | `apps/docs/*` | `pnpm build:docs` |
 | `spore-lang-blog` | `blog.spore-lang.dev` | `apps/blog/*` | `pnpm build:blog` |
 
-All three Workers also watch `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` builds only the docs site. Updating the shared lockfile builds all three sites.
+All three Workers also watch `shared/preferences/*`, `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`. Editing a page under `apps/docs/src/` builds only the docs site. Updating a preference control or the shared lockfile builds all three sites.
 
 ### Workers Builds settings
 
@@ -95,6 +96,12 @@ This repository follows the same baseline as sibling Spore repositories:
 - `prek` as the unified hook runner.
 - Vale, lychee, typos, TOML, YAML, and Markdown checks for docs quality.
 
-## Current status
+## Site preferences and onboarding
 
-This bootstrap now establishes a three-app workspace for the root site, docs site, and blog site while keeping one shared quality baseline. The homepage and docs site already have independent English/Simplified Chinese behavior, and the blog app now hosts the imported `vision`, `roadmap`, and `implementation` Spore draft series under `apps/blog/src/data/blog/zh/spore/`. Those blog drafts remain marked `draft: true`, so they stay private in production while remaining available for iterative writing in local development.
+All three headers use the language and appearance controls in `shared/preferences`. A manual choice applies across the Spore domains via first-party cookies. Local builds and Worker preview URLs remember choices only on their own origin. Explicit translated paths still work. Only the homepage checks the browser language on a first visit to `/`.
+
+When upgrading Spore, update `apps/www/src/data/release.mjs`, copy the tagged `examples/grow.sp` into `apps/www/public/` and update both getting started guides and their index links. Check that the release includes all three binary archives and the skill files named in the prompts. Run `pnpm check:onboarding` and try both installation methods in clean directories. The downloaded program should pass `spore check` and print `42` when run.
+
+## Blog drafts
+
+The blog hosts the imported `vision`, `roadmap`, and `implementation` Spore draft series under `apps/blog/src/data/blog/zh/spore/`. Those blog drafts remain marked `draft: true`, so they stay private in production while remaining available for iterative writing in local development.

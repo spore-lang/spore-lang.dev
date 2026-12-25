@@ -200,7 +200,7 @@ apps:
       - "Lead with the language story: hole -> seed point -> sprout -> Spore."
       - "Use large warm hero surfaces, restrained copy blocks, and a few strong calls to action."
       - "Show growth metaphors through illustration, silhouette, sequence, or diagram, not through stock photos."
-      - "Prefer light backgrounds. Dark sections are occasional emphasis bands only."
+      - "Use cream in light mode and deep pine in dark mode. Keep the same clearing, pixel cast and proof sequence in both."
   docs:
     role: "Reference and onboarding surface"
     rules:
@@ -212,7 +212,7 @@ apps:
     role: "Essay and roadmap surface"
     rules:
       - "Use an editorial rhythm: generous margins, warm backgrounds, strong headings, readable long-form paragraphs."
-      - "Code and diagrams may use darker surfaces, but the page frame stays light."
+      - "Match the page frame to the selected appearance. Keep contrast high in code and diagrams."
       - "Treat the blog as thoughtful and reflective, not as a high-velocity news feed."
 
 dos:
@@ -226,7 +226,7 @@ dos:
 donts:
   - "Do not use neon green, cyber blue, or purple gradient AI cliches."
   - "Do not make the homepage feel like cloud infrastructure, security software, or crypto."
-  - "Do not default to dark mode visuals for the main site brand."
+  - "Follow the system appearance until the visitor selects light or dark."
   - "Do not use glassmorphism, heavy blur cards, or noisy mesh gradients."
   - "Do not over-animate. Motion should feel like unfolding, sprouting, or settling."
   - "Do not turn the mascot into the whole identity; the symbol and wordmark stay primary."
@@ -257,15 +257,14 @@ clear story about emergence from a hole into a complete, collaborative organism.
 
 ## Color usage
 
-- **Canvas** should be the dominant background. Most pages should start from
-  `{colors.canvas}` or `{colors.canvas-soft}`.
+- **Canvas** starts with `{colors.canvas}` or `{colors.canvas-soft}` in light mode.
+  Use deep pine and the reversed wordmark for the dark homepage.
 - **Ink** is the primary heading, nav, and CTA color.
 - **Olive** and **sage** are support tones for section accents, icons, and
   highlighted borders.
-- **Sprout** is a gentle accent for success, active tags, or background washes,
-  not a screaming CTA color.
-- **Dark surfaces** are mainly for code, terminal previews, or occasional contrast
-  bands. They are not the default site identity.
+- **Sprout** marks active controls and the main action against deep pine.
+- **Dark surfaces** connect the install instructions and the interactive example
+  in both themes.
 
 ## Typography rules
 
@@ -310,7 +309,7 @@ Keep 3D studies separate from the site.
 The horizontal and portrait clearings share a seven-part atlas. The static
 build embeds the compressed sheet so the character and effects paint together.
 Check the 768 px crop change and wide screens around 1821 px in both locales.
-Use the current homepage for any recorded demo, including its check command.
+Record the current homepage with both the install and agent actions visible.
 
 [Desktop and mobile reference](docs/spore-sites.webp) shows the proof step
 at 1440 and 390 CSS px, with the documentation in light mode and the blog
@@ -335,14 +334,20 @@ in dark mode. Check the live layouts before updating the image.
 
 ## Page patterns
 
+### Shared header
+
+Place the language picker before the appearance picker. On narrow screens,
+keep both icons in the header with 44 px touch targets. Offer system, light
+and dark modes. Use the same controls on the homepage, docs and blog.
+
 ### Homepage (`apps/www`)
 
-- Hero should combine strong product naming with one clear conceptual image or
-  sequence.
-- Good sections: language promise, why Spore exists, growth story, links to docs,
-  roadmap, and language repo.
-- Homepage should feel like an invitation into the ecosystem, not a feature grid
-  copied from a SaaS pricing page.
+- Pair the wordmark and proof sequence with two actions. The primary action
+  leads to installation. The other copies the localized setup prompt for an agent.
+- Offer uv first, then the official script and direct downloads. Keep the full
+  prompt available for review and manual copying.
+- Show how the proof works and offer the complete example for download before
+  revealing local run commands. Keep source builds in the contributor guide.
 
 ### Docs (`apps/docs`)
 
