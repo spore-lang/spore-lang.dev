@@ -41,7 +41,17 @@ const results = {
           </p>
         ))}
       </div>
-      <p class="note"><InlineCode text={copy.specNote} /></p>
+      <div class="note">
+        <a href="/grow.sp" download="grow.sp">{copy.download}</a>
+        <InlineCode text={copy.tryIt} />
+        <details>
+          <summary>{copy.instructions}</summary>
+          <span>{locale === 'zh-CN' ? '下载完整示例后，在文件所在目录依次执行以下命令。' : 'After downloading the example, run these commands in its directory.'}</span>
+          <pre><code>spore check grow.sp
+spore run grow.sp</code></pre>
+          <a href={copy.docsUrl + 'getting-started/'}>{locale === 'zh-CN' ? '查看完整教程' : 'Read the full guide'}</a>
+        </details>
+      </div>
     </div>
     <figure>
       <figcaption>
@@ -100,7 +110,7 @@ const results = {
 
 <style>
   section {
-    color: var(--paper);
+    color: #f6f6f1;
     background: var(--forest);
     padding-block: clamp(3rem, 5vw, 5.5rem) clamp(4rem, 7vw, 7rem);
   }
@@ -173,7 +183,7 @@ const results = {
   }
 
   .description :global(code) {
-    color: var(--paper);
+    color: #f6f6f1;
   }
 
   .note {
@@ -181,8 +191,13 @@ const results = {
     margin-top: 1.25rem;
     font-size: 0.875rem;
     line-height: 1.6;
-    visibility: visible;
   }
+
+  .note a, summary { color: var(--sprout); text-underline-offset: 0.22em; }
+  .note > a { display: block; width: fit-content; font-weight: 600; font-size: 1rem; margin-bottom: 0.35rem; }
+  summary { padding-block: 0.55rem; cursor: pointer; width: fit-content; }
+  .note a:hover, summary:hover { color: white; }
+  .note pre { margin: 0.55rem 0; font-size: 0.95rem; color: white; }
 
   svg {
     fill: none;

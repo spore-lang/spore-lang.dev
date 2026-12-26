@@ -1,15 +1,18 @@
 ---
 import '../styles/fonts.css';
+import PreferenceHead from '../../../../shared/preferences/Head.astro';
+import Preferences from '../../../../shared/preferences/Preferences.astro';
+import Install from './Install.astro';
 import {
   evolutionRepo,
   homepageAlternateLinks,
   homepageCopyByLocale,
   homepagePathByLocale,
-  languageRepo,
   type HomepageLocale,
 } from '../data/homepage-content';
 import CodeTour from './CodeTour.astro';
 import CopyButton from './CopyButton.astro';
+import { languageRepo } from '../data/release.mjs';
 import Friends from './Friends.astro';
 import GrowProof from './GrowProof.astro';
 import LanguageDesign from './LanguageDesign.astro';
@@ -39,27 +42,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
         <link rel="alternate" hreflang={hreflang} href={href} />
       ))
     }
-    <script is:inline define:vars={{ autoRedirect, locale }}>
-      const url = new URL(location.href);
-      const manual = url.searchParams.get('lang') === locale;
-      let preferred;
-      try {
-        if (manual) {
-          localStorage.setItem('spore-home-locale', locale);
-          url.searchParams.delete('lang');
-          history.replaceState(null, '', url);
-        }
-        preferred = localStorage.getItem('spore-home-locale');
-      } catch {
-        // The explicit language URL also works when storage is unavailable.
-      }
-      const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-      const useChinese = preferred ? preferred === 'zh-CN' : languages.some(lang => /^zh/i.test(lang));
-      if (autoRedirect && !manual && useChinese) {
-        url.pathname = '/zh/';
-        location.replace(url);
-      }
-    </script>
+    <PreferenceHead detectLanguage={autoRedirect} />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
   </head>
   <body id="top">
@@ -70,25 +53,13 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
         <a href="#tour">{copy.tour}</a>
         <a class="design" href="#design">{copy.vision}</a>
         <a href="#friends">{copy.friends}</a>
-        <a
-          class="locale"
-          href={homepagePathByLocale[alternate] + '?lang=' + alternate}
-          lang={alternate}
-          hreflang={alternate}
-        >
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" />
-            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
-            <path d="M2.5 12h19" />
-          </svg>
-          {copy.language}
-        </a>
         <a href={languageRepo} aria-label="GitHub" class="github">
           <svg viewBox="0 0 16 16" width="21" height="21" aria-hidden="true">
             <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.21-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.67 7.67 0 0 1 8 3.75c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49l-.01 2.3c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
           </svg>
           <span>GitHub</span>
         </a>
+        <Preferences locale={locale === 'en' ? 'en' : 'zh'} alternate={homepagePathByLocale[alternate]} />
       </nav>
     </header>
 
@@ -108,22 +79,22 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
           <h1><img src="/spore-wordmark.svg" width="4899" height="1295" alt="Spore" /></h1>
           <p>{copy.lead} <span>{copy.emphasis}</span></p>
           <div class="actions">
-            <a class="start" href={copy.docsUrl + 'getting-started/'}>
-              {copy.getStarted}
+            <a class="start" href="#install">
+              {copy.install}
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                <path d="M3 10h14m-6-6 6 6-6 6" />
+                <path d="M10 2v10m-4-4 4 4 4-4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" />
               </svg>
             </a>
-            <div class="install">
-              <span aria-hidden="true">$</span>
-              <code id="command">spore check grow.sp</code>
-              <CopyButton locale={locale} label={copy.copyCommand} target="command" />
+            <div class="agent">
+              <CopyButton locale={locale} label={copy.copyPrompt} success={copy.promptCopied} target="agent-prompt">{copy.copyPrompt}</CopyButton>
+              <noscript><a href="#agent-prompt">{copy.readPrompt}</a></noscript>
             </div>
           </div>
         </div>
         <GrowProof locale={locale} />
       </div>
 
+      <Install locale={locale} />
       <CodeTour locale={locale} />
       <LanguageDesign locale={locale} />
       <Friends locale={locale} />
@@ -146,17 +117,30 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 <style>
   :root {
     --ink: #0f2e1f;
+    --wrap-max: 72rem;
     --ink-soft: #244032;
     --paper: #f6f6f1;
     --forest: #193227;
     --sprout: #d0e889;
     --olive: #4f6c58;
     --line: #d9ddd4;
-    color-scheme: light;
+    --field: #f5f1df;
+    --example: #36632f;
     font-family: var(--font-ui);
     color: var(--ink);
     background: var(--paper);
     scrollbar-color: var(--olive) var(--paper);
+  }
+
+  :root[data-theme="dark"] {
+    --ink: #f1f5e9;
+    --ink-soft: #d1e0d2;
+    --paper: #14251c;
+    --forest: #102119;
+    --olive: #b2c9b5;
+    --line: #3d5946;
+    --field: #192f23;
+    --example: #c7e59d;
   }
 
   :global(*) {
@@ -164,7 +148,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   :global(::selection) {
-    color: var(--ink);
+    color: #0f2e1f;
     background: var(--sprout);
   }
 
@@ -174,7 +158,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   :global(.wrap) {
-    width: min(86%, 72rem);
+    width: min(86%, var(--wrap-max));
     margin-inline: auto;
   }
 
@@ -223,24 +207,28 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     display: flex;
     align-items: center;
     gap: clamp(1.25rem, 2.5vw, 2.25rem);
+    white-space: nowrap;
     min-height: 4.5rem;
     font-size: 0.95rem;
     font-weight: 550;
   }
 
-  .locale {
+  .github {
     margin-left: auto;
   }
 
-  .github::before {
+  .github::after {
     content: '';
     width: 1px;
     height: 1.25rem;
-    margin-right: clamp(0.8rem, 2.5vw - 0.45rem, 1.8rem);
+    margin-left: clamp(0.6rem, 2vw - 0.45rem, 1.5rem);
     background: var(--line);
   }
 
+  :root[data-theme="dark"] :is(h1, footer) img { content: url('/spore-wordmark-reversed.svg'); }
+
   .hero {
+    --wordmark: clamp(15rem, 29vw, 30rem);
     position: relative;
     isolation: isolate;
     display: grid;
@@ -262,6 +250,17 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     object-position: 55% bottom;
   }
 
+  :root[data-theme="dark"] .hero { background: #14251c; }
+  :root[data-theme="dark"] picture {
+    background: linear-gradient(110deg, #14251c 28%, #1c4b3e 55%, #295356 72%, #4f6b52);
+  }
+  :root[data-theme="dark"] picture img {
+    mix-blend-mode: overlay;
+    opacity: 0.84;
+    filter: brightness(0.75);
+    mask-image: linear-gradient(90deg, #0002 24%, #0004 48%, black 80%);
+  }
+
   picture::after {
     content: '';
     position: absolute;
@@ -272,7 +271,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   h1 img {
     display: block;
-    width: clamp(15rem, 29vw, 30rem);
+    width: var(--wordmark);
     height: auto;
   }
 
@@ -297,49 +296,28 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     text-wrap: pretty;
   }
 
-  .actions, .install {
+  .actions {
     display: flex;
     align-items: center;
-  }
-
-  .actions {
+    gap: 0.85rem;
     flex-wrap: wrap;
-    gap: 1rem;
   }
 
-  .start, .install {
-    min-height: 3.25rem;
-    border-radius: 100px;
-  }
+  .agent { position: relative; }
 
   .start {
-    padding: 0.75rem 1.5rem;
-    gap: 1rem;
+    padding: 0.75rem 1.45rem;
+    min-height: 3.25rem;
+    border-radius: 100px;
+    gap: 0.8rem;
     font-weight: 580;
     color: var(--paper);
     background: var(--ink);
   }
 
-  .start:hover {
-    background: var(--olive);
-    color: var(--paper);
-  }
-
-  .install {
-    position: relative;
-    padding: 0.15rem 0.25rem 0.15rem 1.2rem;
-    border: 1px solid #17382240;
-    gap: 0.55rem;
-    background-color: #fbfbf88c;
-  }
-
-  .install span {
-    color: var(--olive);
-  }
-
-  .install span, code {
-    font: 0.93rem/1.4 var(--font-code);
-  }
+  .start:hover { background: var(--olive); color: var(--paper); }
+  :root[data-theme="dark"] .start { background: var(--sprout); }
+  :root[data-theme="dark"] .start:hover { background: var(--ink); }
 
   footer {
     border-top: 1px solid var(--line);
@@ -360,10 +338,9 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   @media (min-width: 48rem) and (max-width: 64rem) {
     .hero p { max-width: 18em; }
-    .actions { gap: 0.6rem; }
+    .actions { gap: 0.6rem; font-size: 0.93rem; }
     .start { padding-inline: 1rem; gap: 0.5rem; }
-    .install { padding-left: 0.8rem; gap: 0.3rem; }
-    .install span, code { font-size: 0.83rem; }
+    nav { gap: 1rem; }
   }
 
   @media (max-width: 47.99rem) {
@@ -375,9 +352,15 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
       gap: clamp(0.6rem, 4vw, 1.5rem);
     }
 
-    .design, .github span, .github::before { display: none; }
+    .design, .github span, .github::after { display: none; }
     nav img { width: 1.8rem; height: auto; }
-    .locale { gap: 0.25rem; }
+    .github { justify-content: center; min-width: 1.6rem; }
+    :root[data-theme="dark"] picture {
+      background: linear-gradient(#14251c 25%, #234439 54%, #295356 78%, #496440);
+    }
+    :root[data-theme="dark"] picture img {
+      mask-image: linear-gradient(transparent 0%, #0002 26%, #000 77%);
+    }
 
     .hero {
       padding-block: 2.25rem calc(51vw + 10rem);
@@ -400,10 +383,8 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     }
 
     .hero p:lang(zh) { max-width: 15em; }
-    .actions { flex-direction: column; gap: 0.65rem; }
-    .start { min-height: 3rem; }
-    .install { min-height: 2.75rem; background: none; border: 0; padding: 0; gap: 0.35rem; }
-    .install span, code { font-size: 0.86rem; }
+    .actions { justify-content: center; gap: 0.55rem; font-size: 0.9rem; }
+    .start { min-height: 2.875rem; padding-inline: 0.85rem; gap: 0.45rem; }
 
     footer {
       padding-block: 1.75rem;
@@ -415,13 +396,16 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     footer span { margin-right: 0; flex: 1; }
   }
 
+  @media (max-width: 26.99rem) {
+    nav { gap: clamp(0.45rem, 100vw - 23rem, 0.75rem); }
+  }
+
   @media (max-width: 23rem) {
     nav { gap: 0.55rem; }
-    .install span, code { font-size: 0.8rem; }
+    nav a[href="#friends"] { display: none; }
     .hero p { font-size: 1.08rem; }
     .hero p:lang(en) span { display: inline; }
-    .install { gap: 0.2rem; }
-    .locale svg { display: none; }
+    .actions { flex-direction: column; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -429,7 +413,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
     @media (hover: hover) and (pointer: fine) {
       .start svg { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
-      .start:hover svg { transform: translateX(3px); }
+      .start:hover svg { transform: translateY(2px); }
     }
   }
 </style>

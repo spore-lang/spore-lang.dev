@@ -2,16 +2,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-const docsLocaleStorageKey = 'spore-docs-locale';
-const docsLocaleRedirectScript = `
-(() => {
-  if (window.location.pathname !== '/') return;
-  if (window.localStorage.getItem(${JSON.stringify(docsLocaleStorageKey)}) === 'zh') {
-    window.location.replace('/zh/');
-  }
-})();
-`.trim();
-
 export default defineConfig({
   site: 'https://docs.spore-lang.dev',
   integrations: [
@@ -101,17 +91,12 @@ export default defineConfig({
             href: 'https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/latin-400-italic.css',
           },
         },
-        {
-          tag: 'script',
-          attrs: {
-            'data-spore-locale-redirect': 'true',
-          },
-          content: docsLocaleRedirectScript,
-        },
       ],
-      customCss: ['./src/styles/fonts.css'],
+      customCss: ['./src/styles/fonts.css', './src/styles/brand.css'],
       components: {
-        LanguageSelect: './src/components/LanguageSelect.astro',
+        Header: './src/components/Header.astro',
+        ThemeProvider: '../../shared/preferences/Head.astro',
+        MobileMenuFooter: '@astrojs/starlight/components/SocialIcons.astro',
       },
       credits: false,
     }),

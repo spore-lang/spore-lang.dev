@@ -1,26 +1,51 @@
 ---
 title: Getting Started
-description: Check a Spore proof from source and see why it fails when you change the function body.
+description: Install Spore, run a complete example and test what happens when its proof no longer holds.
 sidebar:
   order: 2
 ---
 
-## Build from source
+## Install Spore
 
-To check the proof from the [homepage](https://spore-lang.dev/), use the compiler on the main branch. You need Git and Rust 1.95 or later. You don’t need Agda.
+The [0.0.1-alpha.2 preview](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.2) provides binaries for Apple Silicon Macs and Linux on x86_64 or ARM64. Pick one installation method.
+
+### With uv
+
+If you use [uv](https://docs.astral.sh/uv/getting-started/installation/), install the CLI in an isolated tool environment. The Python package calls this same release `0.0.1a2`.
 
 ```bash
-git clone https://github.com/spore-lang/spore.git
-cd spore
-cargo run --locked -p spore -- check examples/grow.sp
-cargo run --locked -p spore -- run examples/grow.sp
+uv tool install --python 3.13 spore-lang==0.0.1a2
+```
+
+If uv reports that its tool directory is missing from `PATH`, run `uv tool update-shell` and open a new terminal.
+
+### With the official installer
+
+The installer checks the archive’s SHA-256 and installs the CLI and language server in `~/.local/bin`. Add that directory to your `PATH` if needed.
+
+```bash
+curl -fsSL https://github.com/spore-lang/spore/releases/download/v0.0.1-alpha.2/install.sh | sh
+```
+
+You can also [download the archive for your platform](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.2), verify it against `SHA256SUMS`, extract it and add its `bin` directory to `PATH`.
+
+Check that `spore --version` reports `0.0.1-alpha.2`. If you use a coding agent, select **Copy agent prompt** on the [homepage](https://spore-lang.dev/). The prompt covers installation, the project’s [Spore skill](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.2/skills/spore) and this example.
+
+## Download and run the example
+
+Start in an empty directory. The first command saves the complete [example](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.2/examples/grow.sp) as `grow.sp`. If you already downloaded it from the homepage, open its directory and skip the first command.
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.2/examples/grow.sp
+spore check grow.sp
+spore run grow.sp
 ```
 
 The program prints `42`. That tells you `grow(41)` worked. Does `grow` add exactly one to *every* integer?
 
 ## Read the proof
 
-Open `examples/grow.sp`:
+Open `grow.sp`:
 
 ```text
 fn grow(n: Int) -> Int { n + 1 }
@@ -42,7 +67,7 @@ When the compiler unfolds `grow(n)`, both sides become `n + 1`. Now `refl(n + 1)
 On the first line only, change `n + 1` to `n + 2`. Check the file again:
 
 ```bash
-cargo run --locked -p spore -- check examples/grow.sp
+spore check grow.sp
 ```
 
 `grow` still returns an integer, but the compiler reports `type_mismatch` at `refl(n + 1)`. The proof would now have to show that `n + 2 ~= n + 1`.
@@ -51,7 +76,7 @@ Next, replace `n + 2` with `@{}` on the first line. This leaves a hole for an un
 
 ## Try two more changes
 
-Suppose `n` counts seeds. A packet can be empty, and its contents can change. Append these lines to `examples/grow.sp` and run `check` again:
+Suppose `n` counts seeds. A packet can be empty, and its contents can change. Append these lines to `grow.sp` and run `check` again:
 
 ```text
 static Count = Int when (self >= 0);
@@ -78,26 +103,9 @@ No. The `->` in `grow` promises a pure computation. The contents of `box` can ch
 
 </details>
 
-## Install the CLI
+## Working on the compiler
 
-To install the same compiler from the checkout, run:
-
-```bash
-cargo install --path crates/spore --locked
-```
-
-[Version 0.0.3 on PyPI](https://pypi.org/project/spore-lang/0.0.3/) predates this proof syntax. For the older CLI, use:
-
-```bash
-uv tool install spore-lang
-spore --version
-```
-
-You can also use `pipx`:
-
-```bash
-pipx install spore-lang
-```
+If you need changes newer than the preview, follow the [source build instructions](https://github.com/spore-lang/spore#readme) and use the examples from the same checkout.
 
 ## Current entry points
 

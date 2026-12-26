@@ -134,7 +134,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     pointer-events: none;
   }
 
-  /* Anchor the speech to the illustration's crop, independent of the text column. */
+  /* The forest and actor share the same 55% crop anchor. */
   .frame {
     position: absolute;
     bottom: 0;
@@ -145,10 +145,16 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   }
 
   .speech {
+    --ink: #0f2e1f;
+    --olive: #4f6c58;
     --edge: #335236;
     --page: #fffef1;
     position: absolute;
-    right: 35%;
+    /* Align to the forest unless the 6px border would enter the logo's
+       0.5 x-height clear space. Convert the wrap edge to crop coordinates. */
+    --gutter: max(7cqw, 50cqw - var(--wrap-max) / 2);
+    --logo-end: calc(55% - 55cqw + var(--gutter) + var(--wordmark) * 1.11);
+    left: max(65% - 16em, var(--logo-end) + 6px);
     bottom: 67%;
     font-size: clamp(0.875rem, 1.23vw, 1.4rem);
     width: 16em;
@@ -169,6 +175,16 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     width: 1.7em;
     background: var(--page);
   }
+
+  :global([data-theme="dark"]) .speech {
+    --page: #152c21;
+    --edge: #95b791;
+    --ink: #f1f5e9;
+    --olive: #bed2bb;
+  }
+  :global([data-theme="dark"]) .speech em { color: #d0e889; }
+  :global([data-theme="dark"]) .speech :is(b, .conflict),
+  :global([data-theme="dark"]) .speech[data-step=conflict] .term { color: #ffba8b; }
 
   .speech::before {
     top: calc(100% + 4px);
@@ -280,7 +296,6 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     .speech {
       font-size: clamp(0.875rem, 3.8vw, 1rem);
       bottom: calc(33.5% + 2.25rem);
-      right: auto;
       left: max(1.25rem, 41% - 8em);
     }
 

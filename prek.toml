@@ -65,5 +65,5 @@ hooks = [
     exclude = '^\.github/styles/',
     require_serial = true,
   },
-  { id = "pnpm-check", name = "pnpm-check", entry = "pnpm check", language = "system", pass_filenames = false, files = '^(package\.json|pnpm-workspace\.yaml|apps/[^/]+/(astro\.config\.(mjs|ts)|package\.json|tsconfig\.json|src/.*\.(astro|js|ts|md)))$' },
+  { id = "pnpm-check", name = "pnpm-check", entry = "pnpm check", language = "system", pass_filenames = false, files = '^(package\.json|pnpm-workspace\.yaml|shared/preferences/.*\.astro|scripts/check-.*\.mjs|apps/www/public/grow\.sp|apps/[^/]+/(astro\.config\.(mjs|ts)|package\.json|tsconfig\.json|src/.*\.(astro|js|mjs|ts|md)))$' },
 ]

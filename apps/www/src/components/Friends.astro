@@ -55,7 +55,7 @@ const copy = homepageCopyByLocale[locale];
 
 <style>
   section {
-    background: #f5f1df;
+    background: var(--field);
     padding-block: clamp(3.25rem, 6vw, 6rem) clamp(2.75rem, 5vw, 5rem);
     text-align: center;
   }
@@ -83,7 +83,7 @@ const copy = homepageCopyByLocale[locale];
   .lineup {
     display: grid;
     /* The square crops include different margins. Keep the figures at 64:84:100:76:79. */
-    grid-template-columns: 66fr 80fr 96fr 74fr 78fr;
+    grid-template-columns: 66fr 81.5fr 100fr 75fr 79.5fr;
     grid-template-rows: max-content auto;
     margin-top: clamp(1.75rem, 3vw, 3rem);
   }

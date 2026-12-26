@@ -5,8 +5,10 @@ description: "Spore is a warm, organic, developer-facing design system for spore
 
 sources:
   primary-reference: "Adapted from the MongoDB DESIGN.md structure for developer-site composition"
-  brand-board: "tools/brand/source/spore-brand-board.png"
-  asset-workflow: "tools/brand/README.md"
+  wordmark: "apps/www/public/spore-wordmark.svg"
+  browser-icon: "apps/www/public/favicon.svg"
+  illustration: "apps/www/src/components/Orbit.astro"
+  verification: "scripts/check-brand.mjs"
 
 brand-keywords:
   - organic
@@ -36,62 +38,62 @@ colors:
 
 typography:
   hero-display:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 72px
     fontWeight: 650
     lineHeight: 1.02
     letterSpacing: -2px
   display-lg:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 56px
     fontWeight: 650
     lineHeight: 1.08
     letterSpacing: -1.5px
   heading-1:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 44px
     fontWeight: 650
     lineHeight: 1.12
     letterSpacing: -1px
   heading-2:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 32px
     fontWeight: 650
     lineHeight: 1.18
     letterSpacing: -0.5px
   heading-3:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 24px
     fontWeight: 600
     lineHeight: 1.25
   heading-4:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 20px
     fontWeight: 600
     lineHeight: 1.3
   body-lg:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1.65
   body-md:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.65
   body-sm:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Geist Variable, Source Han Sans SC VF, ui-sans-serif, system-ui, sans-serif"
     fontSize: 13px
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: 0.04em
   code-md:
-    fontFamily: '"Geist Mono", "SFMono-Regular", ui-monospace, monospace'
+    fontFamily: '"Maple Mono Normal NF CN", "Iosevka", "SFMono-Regular", ui-monospace, monospace'
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.6
@@ -198,7 +200,7 @@ apps:
       - "Lead with the language story: hole -> seed point -> sprout -> Spore."
       - "Use large warm hero surfaces, restrained copy blocks, and a few strong calls to action."
       - "Show growth metaphors through illustration, silhouette, sequence, or diagram, not through stock photos."
-      - "Prefer light backgrounds. Dark sections are occasional emphasis bands only."
+      - "Use cream in light mode and deep pine in dark mode. Keep the same clearing, pixel cast and proof sequence in both."
   docs:
     role: "Reference and onboarding surface"
     rules:
@@ -210,7 +212,7 @@ apps:
     role: "Essay and roadmap surface"
     rules:
       - "Use an editorial rhythm: generous margins, warm backgrounds, strong headings, readable long-form paragraphs."
-      - "Code and diagrams may use darker surfaces, but the page frame stays light."
+      - "Match the page frame to the selected appearance. Keep contrast high in code and diagrams."
       - "Treat the blog as thoughtful and reflective, not as a high-velocity news feed."
 
 dos:
@@ -219,12 +221,12 @@ dos:
   - "Write concise, confident product copy with gentle warmth."
   - "Preserve bilingual parity across English and Simplified Chinese pages."
   - "Use the mascot as hero art or storytelling support, not as a repeating sticker."
-  - "Let the logo, symbol, and favicon follow the approved vector workflow under tools/brand."
+  - "Use the Hole Orbit wordmark and the small pixel sprout described below."
 
 donts:
   - "Do not use neon green, cyber blue, or purple gradient AI cliches."
   - "Do not make the homepage feel like cloud infrastructure, security software, or crypto."
-  - "Do not default to dark mode visuals for the main site brand."
+  - "Follow the system appearance until the visitor selects light or dark."
   - "Do not use glassmorphism, heavy blur cards, or noisy mesh gradients."
   - "Do not over-animate. Motion should feel like unfolding, sprouting, or settling."
   - "Do not turn the mascot into the whole identity; the symbol and wordmark stay primary."
@@ -239,9 +241,6 @@ soft without being childish, technical without becoming cold, and organic withou
 drifting into lifestyle marketing. The approved board establishes the right balance:
 warm paper-like backgrounds, deep botanical greens, rounded silhouettes, and a
 clear story about emergence from a hole into a complete, collaborative organism.
-
-This is the opposite of the current dark gradient placeholder homepage. Future UI
-should move toward a light-first, calm, organic developer aesthetic.
 
 ## Visual principles
 
@@ -258,19 +257,19 @@ should move toward a light-first, calm, organic developer aesthetic.
 
 ## Color usage
 
-- **Canvas** should be the dominant background. Most pages should start from
-  `{colors.canvas}` or `{colors.canvas-soft}`.
+- **Canvas** starts with `{colors.canvas}` or `{colors.canvas-soft}` in light mode.
+  Use deep pine and the reversed wordmark for the dark homepage.
 - **Ink** is the primary heading, nav, and CTA color.
 - **Olive** and **sage** are support tones for section accents, icons, and
   highlighted borders.
-- **Sprout** is a gentle accent for success, active tags, or background washes,
-  not a screaming CTA color.
-- **Dark surfaces** are mainly for code, terminal previews, or occasional contrast
-  bands. They are not the default site identity.
+- **Sprout** marks active controls and the main action against deep pine.
+- **Dark surfaces** connect the install instructions and the interactive example
+  in both themes.
 
 ## Typography rules
 
-- Use **Inter** as the default family across marketing, docs, and product copy.
+- Use **Geist Variable** with Source Han Sans SC VF and local fallbacks for UI
+  text. Prefer Maple Mono Normal NF CN for code.
 - Use a monospace face only for code, terminals, hashes, command snippets, and
   structured technical labels.
 - Headings should feel compact and intentional, with slight negative tracking on
@@ -278,7 +277,43 @@ should move toward a light-first, calm, organic developer aesthetic.
 - Body copy should remain relaxed and readable. Spore is concept-heavy; do not
   squeeze line height for visual drama.
 
+## Marks and clear space
+
+Use the supplied geometric wordmark at a total height of at least 24 CSS px.
+Keep the pine letters (#0F2D20) and the lime dot (#B9D263) intact. The open
+**o** leaves a place for the seed. The tight 4899 × 1295 viewBox includes
+no padding. Keep at least half the lowercase height clear on every side,
+or 500 / 4899 of the displayed width, including any neighboring border.
+
+Use the pixel sprout for tabs and compact navigation across the three sites.
+The organization avatar uses the open **o** on pine. The team library holds
+the standard, single-ink and reversed exports. Keep the public site exports
+in their own app directories so a preview can build independently. Update
+all matching copies together and run `pnpm check:brand`.
+
 ## Imagery and illustration
+
+Use the D2 leaf-pocket cast for the forest and companion strip. Read left to
+right, Silk, Pip, Orbit, Ruler and Etch stand for the function signature,
+call purity, open holes, refinement and equality. Their visible heights follow
+64 / 84 / 100 / 76 / 79. Measure to the top of each silhouette, including
+Orbit's taller leaf. Leave room for Silk's thread and Etch's brush tip.
+
+Match the clearing's stepped edges and clusters of light on the characters.
+Keep the light high on the left. Orbit carries one pearl in a gold-edged leaf
+pocket. The pocket empties on release. A second image illustrates the two sides
+of the equation. In a counterexample an extra seed breaks the promise. Only
+the successful proof sprouts. Reserve paper texture for the illustrated book.
+Keep 3D studies separate from the site.
+
+The horizontal and portrait clearings share a seven-part atlas. The static
+build embeds the compressed sheet so the character and effects paint together.
+Check the 768 px crop change and wide screens around 1821 px in both locales.
+Record the current homepage with both the install and agent actions visible.
+
+[Desktop and mobile reference](docs/spore-sites.webp) shows the proof step
+at 1440 and 390 CSS px, with the documentation in light mode and the blog
+in dark mode. Check the live layouts before updating the image.
 
 - The mascot is approved as art direction for launch and storytelling moments.
 - The mascot should appear as a hero or sectional anchor, not in every card,
@@ -299,14 +334,20 @@ should move toward a light-first, calm, organic developer aesthetic.
 
 ## Page patterns
 
+### Shared header
+
+Place the language picker before the appearance picker. On narrow screens,
+keep both icons in the header with 44 px touch targets. Offer system, light
+and dark modes. Use the same controls on the homepage, docs and blog.
+
 ### Homepage (`apps/www`)
 
-- Hero should combine strong product naming with one clear conceptual image or
-  sequence.
-- Good sections: language promise, why Spore exists, growth story, links to docs,
-  roadmap, and language repo.
-- Homepage should feel like an invitation into the ecosystem, not a feature grid
-  copied from a SaaS pricing page.
+- Pair the wordmark and proof sequence with two actions. The primary action
+  leads to installation. The other copies the localized setup prompt for an agent.
+- Offer uv first, then the official script and direct downloads. Keep the full
+  prompt available for review and manual copying.
+- Show how the proof works and offer the complete example for download before
+  revealing local run commands. Keep source builds in the contributor guide.
 
 ### Docs (`apps/docs`)
 
