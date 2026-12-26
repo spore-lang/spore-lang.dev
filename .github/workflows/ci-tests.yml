@@ -1,4 +1,4 @@
-name: "CI - Workspace Checks"
+name: CI - Tests
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-workspace-${{ github.ref }}
+  group: ci-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
