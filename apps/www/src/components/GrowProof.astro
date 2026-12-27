@@ -13,7 +13,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   <div class="frame">
     <div class="speech" data-step="proof">
       <div class="caption" aria-hidden="true">
-        <svg class="seed" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges">
+        <svg class="seed" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
           <path fill="#805423" d="M5 12h2v-1h4v1h1v3H5z" />
           <path fill="#efb84e" d="M6 13h2v-1h3v2H6z" />
           <g class="stem">
@@ -57,7 +57,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 
   const frame = document.querySelector<HTMLElement>('.illustration .frame')!;
   const speech = frame.querySelector<HTMLElement>('.speech')!;
-  const orbit = frame.querySelector<SVGSVGElement>('.orbit')!;
+  const orbit = frame.querySelector<HTMLElement>('.orbit')!;
   const control = speech.querySelector<HTMLButtonElement>('.playback')!;
   const replay = speech.querySelector<HTMLButtonElement>('.replay')!;
   const tour = document.querySelector('#tour')!;
@@ -140,8 +140,8 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     bottom: 0;
     left: 55%;
     transform: translateX(-55%);
-    width: max(100%, 100cqh * 1944 / 809);
-    aspect-ratio: 1944 / 809;
+    width: max(100%, 100cqh * 768 / 320);
+    aspect-ratio: 768 / 320;
   }
 
   .speech {
@@ -210,6 +210,10 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     color: var(--olive);
   }
 
+  @media (min-resolution: 2dppx) {
+    .seed { width: 24px; height: 24px; }
+  }
+
   .caption span, .playback path { display: none; }
   [data-step=signature] .signature,
   [data-step=implementation] .implementation,
@@ -272,17 +276,17 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   .speech:is([data-step=signature], [data-step=implementation]) :is(.goal, .reduction, .leaf),
   .speech:is([data-step=property], [data-step=proof], [data-step=conflict]) .function {
     opacity: 0;
-    transform: translateY(0.35em);
+    &:not(.stem, .leaf, .shine) { transform: translateY(0.35em); }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-animated] :is(.stem, .leaf, .shine, code, .change > *, .reduction > *) {
+    [data-animated] :is(code, .change > *, .reduction > *) {
       transition: opacity 180ms, transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     [data-animated] [data-step=property] .reduction { transition-delay: 600ms; }
     [data-animated] [data-step=proof] .term { transition-delay: 180ms; }
-    [data-animated] [data-step=proof] :is(.prefix, .closing, .shine) { transition-delay: 440ms; }
+    [data-animated] [data-step=proof] :is(.prefix, .closing) { transition-delay: 440ms; }
   }
 
   @media (max-width: 47.99rem) {

@@ -306,8 +306,14 @@ of the equation. In a counterexample an extra seed breaks the promise. Only
 the successful proof sprouts. Reserve paper texture for the illustrated book.
 Keep 3D studies separate from the site.
 
-The horizontal and portrait clearings share a seven-part atlas. The static
-build embeds the compressed sheet so the character and effects paint together.
+The character portraits use 160 × 160 native pixels. Export them and the
+768 × 320 and 416 × 624 forest crops as lossless WebP. Use binary alpha for
+sprites. Keep smooth gradients in separate lighting layers.
+
+The hero embeds a lossless sheet with five rows of 24 frames at 160 × 160.
+The rows follow signature, implementation, property, proof and conflict.
+The last frame of each row must also work with motion disabled. Move parts
+in whole grid cells and check the frames against the code at 125 ms intervals.
 Check the 768 px crop change and wide screens around 1821 px in both locales.
 Record the current homepage with both the install and agent actions visible.
 

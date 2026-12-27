@@ -16,3 +16,20 @@ assert.ok(
   asset('blog/src/assets/spore-wordmark.svg').equals(asset('www/public/spore-wordmark.svg')),
   'Sync the blog share image wordmark with the homepage export',
 );
+
+// The CSS row offsets depend on lossless, single-image WebP exports.
+// The VP8L header stores width - 1 and height - 1 in two 14-bit fields.
+function checkGrid(name, width, height) {
+  const image = asset('www/public/' + name + '.webp');
+  assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8L', name + ' must use lossless WebP');
+  assert.equal(image[20], 0x2f, name + ' is missing its VP8L signature');
+  const size = image.readUInt32LE(21);
+  assert.deepEqual([(size & 0x3fff) + 1, ((size >>> 14) & 0x3fff) + 1], [width, height], name);
+}
+
+for (const name of ['silk', 'pip', 'orbit', 'ruler', 'etch']) {
+  checkGrid('friends/' + name, 160, 160);
+}
+checkGrid('orbit', 24 * 160, 5 * 160);
+checkGrid('clearing', 768, 320);
+checkGrid('clearing-mobile', 416, 624);

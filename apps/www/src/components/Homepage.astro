@@ -70,8 +70,8 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
           <img
             src="/clearing.webp"
             alt={copy.illustration}
-            width="1944"
-            height="809"
+            width="768"
+            height="320"
             fetchpriority="high"
           />
         </picture>
@@ -239,6 +239,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   picture { overflow: hidden; }
+  picture img { image-rendering: pixelated; }
 
   picture, picture img {
     position: absolute;
