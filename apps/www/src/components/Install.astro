@@ -11,8 +11,8 @@ const { locale } = Astro.props;
 const copy = homepageCopyByLocale[locale];
 const zh = locale === 'zh-CN';
 const methods = [
-  { id: 'uv', name: 'uv', command: uv },
   { id: 'shell', name: zh ? '安装脚本' : 'Shell script', command: shell },
+  { id: 'uv', name: 'uv', command: uv },
   { id: 'archive', name: zh ? '直接下载' : 'Download' },
 ];
 ---
@@ -30,7 +30,7 @@ const methods = [
       <legend>{zh ? '选择安装方式' : 'Choose how to install'}</legend>
       {methods.map(({id, name, command}) => (
         <label>
-          <input type="radio" name="install" value={id} checked={id === 'uv'} />
+          <input type="radio" name="install" value={id} checked={id === 'shell'} />
           <span>{name}</span>
         </label>
         <div class="method">
@@ -44,18 +44,25 @@ const methods = [
               {archives.map(({name, href}) => <a href={href}>{name}</a>)}
             </div>
           )}
+          {id === 'shell' && (
+            <p>
+              <a href={installer}>{zh ? '官方脚本' : 'The official script'}</a>
+              {zh ? '默认拉取最新版本的 ' : ' fetches the latest release’s '}
+              <a href={release}>SHA-256</a>
+              {zh ? ' 校验安装器，把命令行工具和语言服务器装到 ' : '-verified installer and installs the CLI and language server in '}
+              <code>~/.local/bin</code>
+              {zh ? '（可用 ' : ' (set '}
+              <code>SPORE_VERSION</code>
+              {zh ? ' 或 ' : ' or '}
+              <code>?v={version}</code>
+              {zh ? ' 锁定版本）。' : ' to pin a version).'}
+            </p>
+          )}
           {id === 'uv' && (
             <p>
               {zh ? '使用 ' : 'Use '}
               <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>
-              {zh ? ' 管理命令行工具，也可改用安装脚本。' : ' to manage the CLI. No uv? Use the shell script instead.'}
-            </p>
-          )}
-          {id === 'shell' && (
-            <p>
-              <a href={installer}>{zh ? '官方脚本' : 'The official script'}</a>
-              {zh ? '会校验下载包，把命令行工具和语言服务器装到 ' : ' verifies the archive and installs the CLI and language server in '}
-              <code>~/.local/bin</code>{zh ? '。' : '.'}
+              {zh ? ' 在独立环境中管理命令行工具，无需的话改用左侧安装脚本。' : ' to manage the CLI in an isolated environment, or use the shell script instead.'}
             </p>
           )}
           {id === 'archive' && (

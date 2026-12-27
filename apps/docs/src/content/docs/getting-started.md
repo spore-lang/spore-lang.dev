@@ -7,36 +7,42 @@ sidebar:
 
 ## Install Spore
 
-The [0.0.1-alpha.2 preview](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.2) provides binaries for Apple Silicon Macs and Linux on x86_64 or ARM64. Pick one installation method.
+The [0.0.1-alpha.3 preview](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.3) provides binaries for Apple Silicon Macs and Linux on x86_64 or ARM64. Pick one installation method.
+
+### With the official installer
+
+The official entry point resolves the latest release (falling back to the latest preview before the first stable release), delegates to that release’s SHA-256-verified installer, and installs the CLI and language server in `~/.local/bin`. Add that directory to your `PATH` if needed.
+
+```bash
+curl -fsSL https://spore-lang.dev/install.sh | sh
+```
+
+To pin this preview release instead of tracking the latest one, pass `?v=` or set `SPORE_VERSION=0.0.1-alpha.3`:
+
+```bash
+curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.3' | sh
+```
+
+You can also [download the archive for your platform](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.3), verify it against `SHA256SUMS`, extract it and add its `bin` directory to `PATH`.
 
 ### With uv
 
-If you use [uv](https://docs.astral.sh/uv/getting-started/installation/), install the CLI in an isolated tool environment. The Python package calls this same release `0.0.1a2`.
+If you prefer [uv](https://docs.astral.sh/uv/getting-started/installation/), install the CLI in an isolated tool environment. The Python package calls this same release `0.0.1a3`.
 
 ```bash
-uv tool install --python 3.13 spore-lang==0.0.1a2
+uv tool install --python 3.13 spore-lang==0.0.1a3
 ```
 
 If uv reports that its tool directory is missing from `PATH`, run `uv tool update-shell` and open a new terminal.
 
-### With the official installer
-
-The installer checks the archive’s SHA-256 and installs the CLI and language server in `~/.local/bin`. Add that directory to your `PATH` if needed.
-
-```bash
-curl -fsSL https://github.com/spore-lang/spore/releases/download/v0.0.1-alpha.2/install.sh | sh
-```
-
-You can also [download the archive for your platform](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.2), verify it against `SHA256SUMS`, extract it and add its `bin` directory to `PATH`.
-
-Check that `spore --version` reports `0.0.1-alpha.2`. If you use a coding agent, select **Copy agent prompt** on the [homepage](https://spore-lang.dev/). The prompt covers installation, the project’s [Spore skill](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.2/skills/spore) and this example.
+Check that `spore --version` reports `0.0.1-alpha.3`. If you use a coding agent, select **Copy agent prompt** on the [homepage](https://spore-lang.dev/). The prompt covers installation, the project’s [Spore skill](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.3/skills/spore) and this example.
 
 ## Download and run the example
 
-Start in an empty directory. The first command saves the complete [example](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.2/examples/grow.sp) as `grow.sp`. If you already downloaded it from the homepage, open its directory and skip the first command.
+Start in an empty directory. The first command saves the complete [example](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.3/examples/grow.sp) as `grow.sp`. If you already downloaded it from the homepage, open its directory and skip the first command.
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.2/examples/grow.sp
+curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.3/examples/grow.sp
 spore check grow.sp
 spore run grow.sp
 ```
