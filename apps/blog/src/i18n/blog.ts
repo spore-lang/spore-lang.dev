@@ -4,7 +4,6 @@ export const BLOG_LOCALES = ["en", "zh"] as const;
 export type BlogLocale = (typeof BLOG_LOCALES)[number];
 
 export const DEFAULT_BLOG_LOCALE: BlogLocale = "en";
-export const BLOG_LOCALE_STORAGE_KEY = "spore-blog-locale";
 
 type BlogCopy = {
   about: string;
@@ -32,9 +31,7 @@ type BlogCopy = {
   home: string;
   htmlLang: string;
   languageRepo: string;
-  languageSwitcher: string;
   latestPosts: string;
-  localeLabels: Record<BlogLocale, string>;
   localeNames: Record<BlogLocale, string>;
   mainSite: string;
   nextPage: string;
@@ -63,7 +60,6 @@ type BlogCopy = {
   tagsDescription: string;
   tagPageDescription: (tagName: string) => string;
   tagPageTitle: string;
-  themeToggle: string;
   updatedOn: string;
 };
 
@@ -99,9 +95,7 @@ const BLOG_COPY: Record<BlogLocale, BlogCopy> = {
     home: "Home",
     htmlLang: "en",
     languageRepo: "language repository",
-    languageSwitcher: "Change language",
     latestPosts: "Latest posts",
-    localeLabels: { en: "EN", zh: "中文" },
     localeNames: { en: "English", zh: "简体中文" },
     mainSite: "main site",
     nextPage: "Next",
@@ -132,7 +126,6 @@ const BLOG_COPY: Record<BlogLocale, BlogCopy> = {
     tagsDescription: "Browse post tags.",
     tagPageDescription: tagName => `Posts tagged "${tagName}".`,
     tagPageTitle: "Tag",
-    themeToggle: "Toggle theme",
     updatedOn: "Updated",
   },
   zh: {
@@ -162,9 +155,7 @@ const BLOG_COPY: Record<BlogLocale, BlogCopy> = {
     home: "首页",
     htmlLang: "zh-CN",
     languageRepo: "语言仓库",
-    languageSwitcher: "切换语言",
     latestPosts: "最新文章",
-    localeLabels: { en: "EN", zh: "中文" },
     localeNames: { en: "English", zh: "简体中文" },
     mainSite: "主站",
     nextPage: "下一页",
@@ -193,7 +184,6 @@ const BLOG_COPY: Record<BlogLocale, BlogCopy> = {
     tagsDescription: "浏览文章标签。",
     tagPageDescription: tagName => `带有“${tagName}”标签的文章。`,
     tagPageTitle: "标签",
-    themeToggle: "切换明暗模式",
     updatedOn: "更新于",
   },
 };

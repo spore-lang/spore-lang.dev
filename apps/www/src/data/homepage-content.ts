@@ -11,7 +11,6 @@ export const homepageAlternateLinks = [
   { hreflang: 'x-default', href: 'https://spore-lang.dev/' },
 ] as const;
 
-export const languageRepo = 'https://github.com/spore-lang/spore';
 export const evolutionRepo = 'https://github.com/spore-lang/spore-evolution';
 
 export const growSteps = ['signature', 'implementation', 'property', 'proof'] as const;
@@ -36,9 +35,10 @@ export const homepageCopyByLocale = {
     promise: 'Send Orbit a letter with `n` seeds. The reply always holds `n + 1`.',
     pickFriend: 'Choose a friend to explore a language feature',
     proposals: 'Proposals',
-    language: '中文',
-    getStarted: 'Build from source',
-    copyCommand: 'Copy check command',
+    install: 'Install Spore',
+    copyPrompt: 'Copy agent prompt',
+    promptCopied: 'Copied. Paste it into your agent.',
+    readPrompt: 'View agent prompt',
     copyCode: 'Copy example',
     copied: 'Copied',
     copyFailed: 'Select and copy manually',
@@ -65,7 +65,9 @@ export const homepageCopyByLocale = {
     tryChange: 'Try n + 2',
     conflict: 'Proof mismatch',
     conflictDetail: 'The function still returns an `Int`, but the left side now reduces to `n + 2`. The two sides differ, so `refl(n + 1)` no longer proves the stated property.',
-    specNote: 'Save the Proof step as `grow.sp`. Run `spore check grow.sp` with the CLI built from source. PyPI 0.0.3 predates this syntax.',
+    download: 'Download grow.sp',
+    tryIt: 'The complete example includes `main` and prints `42`.',
+    instructions: 'Run it locally',
     vision: 'Language design',
     visionTitle: 'What can a type tell you?',
     visionIntro: 'Spore aims to make a program’s guarantees as explicit as its inputs and outputs. A dependent type can refer to a particular input and say how the result must relate to it.',
@@ -98,9 +100,10 @@ export const homepageCopyByLocale = {
     promise: '给小孢寄去 `n` 粒种子，回信里就有 `n + 1` 粒。',
     pickFriend: '选一位朋友，了解一项语言特性',
     proposals: '语言提案',
-    language: 'English',
-    getStarted: '从源码构建',
-    copyCommand: '复制检查命令',
+    install: '安装 Spore',
+    copyPrompt: '复制 Agent 提示词',
+    promptCopied: '已复制，粘贴给 Agent 即可',
+    readPrompt: '查看 Agent 提示词',
     copyCode: '复制示例代码',
     copied: '已复制',
     copyFailed: '请选中文本手动复制',
@@ -127,7 +130,9 @@ export const homepageCopyByLocale = {
     tryChange: '试试 n + 2',
     conflict: '证明不匹配',
     conflictDetail: '函数仍然返回 `Int`，但等式左边现在展开为 `n + 2`。两边不再相同，`refl(n + 1)` 也就无法证明原来的性质。',
-    specNote: '把「证明」一步的代码保存为 `grow.sp`，用源码构建的编译器运行 `spore check grow.sp`。PyPI 上的 0.0.3 版不支持这段语法。',
+    download: '下载 grow.sp',
+    tryIt: '完整示例含入口函数 `main`，运行后会输出 `42`。',
+    instructions: '在本机运行',
     vision: '语言设计',
     visionTitle: '类型能告诉我们什么？',
     visionIntro: 'Spore 的目标是让程序对结果的保证，像输入和输出一样明确。借助依赖类型，你可以在返回类型里直接引用输入，写出结果与它的关系。',

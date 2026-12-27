@@ -13,7 +13,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   <div class="frame">
     <div class="speech" data-step="proof">
       <div class="caption" aria-hidden="true">
-        <svg class="seed" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges">
+        <svg class="seed" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
           <path fill="#805423" d="M5 12h2v-1h4v1h1v3H5z" />
           <path fill="#efb84e" d="M6 13h2v-1h3v2H6z" />
           <g class="stem">
@@ -57,7 +57,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 
   const frame = document.querySelector<HTMLElement>('.illustration .frame')!;
   const speech = frame.querySelector<HTMLElement>('.speech')!;
-  const orbit = frame.querySelector<SVGSVGElement>('.orbit')!;
+  const orbit = frame.querySelector<HTMLElement>('.orbit')!;
   const control = speech.querySelector<HTMLButtonElement>('.playback')!;
   const replay = speech.querySelector<HTMLButtonElement>('.replay')!;
   const tour = document.querySelector('#tour')!;
@@ -134,21 +134,27 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     pointer-events: none;
   }
 
-  /* Anchor the speech to the illustration's crop, independent of the text column. */
+  /* The forest and actor share the same 55% crop anchor. */
   .frame {
     position: absolute;
     bottom: 0;
     left: 55%;
     transform: translateX(-55%);
-    width: max(100%, 100cqh * 1944 / 809);
-    aspect-ratio: 1944 / 809;
+    width: max(100%, 100cqh * 768 / 320);
+    aspect-ratio: 768 / 320;
   }
 
   .speech {
+    --ink: #0f2e1f;
+    --olive: #4f6c58;
     --edge: #335236;
     --page: #fffef1;
     position: absolute;
-    right: 35%;
+    /* Align to the forest unless the 6px border would enter the logo's
+       0.5 x-height clear space. Convert the wrap edge to crop coordinates. */
+    --gutter: max(7cqw, 50cqw - var(--wrap-max) / 2);
+    --logo-end: calc(55% - 55cqw + var(--gutter) + var(--wordmark) * 1.11);
+    left: max(65% - 16em, var(--logo-end) + 6px);
     bottom: 67%;
     font-size: clamp(0.875rem, 1.23vw, 1.4rem);
     width: 16em;
@@ -169,6 +175,16 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     width: 1.7em;
     background: var(--page);
   }
+
+  :global([data-theme="dark"]) .speech {
+    --page: #152c21;
+    --edge: #95b791;
+    --ink: #f1f5e9;
+    --olive: #bed2bb;
+  }
+  :global([data-theme="dark"]) .speech em { color: #d0e889; }
+  :global([data-theme="dark"]) .speech :is(b, .conflict),
+  :global([data-theme="dark"]) .speech[data-step=conflict] .term { color: #ffba8b; }
 
   .speech::before {
     top: calc(100% + 4px);
@@ -192,6 +208,10 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     font-size: 0.87em;
     font-weight: 600;
     color: var(--olive);
+  }
+
+  @media (min-resolution: 2dppx) {
+    .seed { width: 24px; height: 24px; }
   }
 
   .caption span, .playback path { display: none; }
@@ -256,17 +276,17 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   .speech:is([data-step=signature], [data-step=implementation]) :is(.goal, .reduction, .leaf),
   .speech:is([data-step=property], [data-step=proof], [data-step=conflict]) .function {
     opacity: 0;
-    transform: translateY(0.35em);
+    &:not(.stem, .leaf, .shine) { transform: translateY(0.35em); }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-animated] :is(.stem, .leaf, .shine, code, .change > *, .reduction > *) {
+    [data-animated] :is(code, .change > *, .reduction > *) {
       transition: opacity 180ms, transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     [data-animated] [data-step=property] .reduction { transition-delay: 600ms; }
     [data-animated] [data-step=proof] .term { transition-delay: 180ms; }
-    [data-animated] [data-step=proof] :is(.prefix, .closing, .shine) { transition-delay: 440ms; }
+    [data-animated] [data-step=proof] :is(.prefix, .closing) { transition-delay: 440ms; }
   }
 
   @media (max-width: 47.99rem) {
@@ -280,7 +300,6 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     .speech {
       font-size: clamp(0.875rem, 3.8vw, 1rem);
       bottom: calc(33.5% + 2.25rem);
-      right: auto;
       left: max(1.25rem, 41% - 8em);
     }
 

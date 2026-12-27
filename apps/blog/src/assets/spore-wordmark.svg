@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -15 4899 1295" width="4899" height="1295" fill="#0F2D20" role="img" aria-labelledby="spore-title spore-description">
+  <title id="spore-title">spore</title>
+  <desc id="spore-description">Spore wordmark. Geometric lowercase lettering with an open o and a separate seed dot at its upper right.</desc>
+  <g id="letter-s">
+    <path d="M 791 125 L 659 259       C 590 198 507 169 410 169       C 278 169 198 213 198 285       C 198 351 266 380 422 415       C 671 469 824 530 824 710       C 824 894 664 1015 427 1015       C 245 1015 105 948 0 841       L 138 701       C 219 786 316 829 427 829       C 559 829 639 783 639 711       C 639 647 574 616 414 581       C 167 528 12 465 12 285       C 12 107 169 -15 410 -15       C 565 -15 695 37 791 125 Z" />
+  </g>
+  <g id="letter-p" transform="translate(934 0)">
+    <path fill-rule="evenodd" d="M 0 1280 V 500       C 0 215 225 -15 510 -15       C 795 -15 1020 215 1020 500       C 1020 785 795 1015 510 1015       C 386 1015 277 972 190 901       V 1280 Z       M 190 500       C 190 680 332 825 510 825       C 688 825 830 680 830 500       C 830 320 688 175 510 175       C 332 175 190 320 190 500 Z" />
+  </g>
+  <g id="letter-o" transform="translate(2069 0)">
+    <path id="open-ring" d="M 999.130 324.378       A 515 515 0 1 1 690.622 15.870       A 220 220 0 0 0 652.094 205.330       A 325 325 0 1 0 809.670 362.906       A 220 220 0 0 0 999.130 324.378 Z" />
+    <circle id="seed" cx="865.018" cy="149.982" r="150" fill="#B9D263" />
+  </g>
+  <g id="letter-r" transform="translate(3239 0)">
+    <path d="M 0 1000 V 310 C 0 120 120 0 310 0       H 560 V 190 H 320 C 232 190 190 232 190 320       V 1000 Z" />
+  </g>
+  <g id="letter-e" transform="translate(3904 0)">
+    <path fill-rule="evenodd" d="M 980 576 H 204       C 235 732 356 825 520 825       C 631 825 727 781 797 707 L 932 842       C 833 952 690 1015 520 1015       C 220 1015 0 801 0 500       C 0 201 213 -15 500 -15       C 792 -15 995 196 995 478       C 995 512 990 548 980 576 Z       M 204 404 H 798       C 772 265 661 175 507 175       C 357 175 242 264 204 404 Z" />
+  </g>
+</svg>

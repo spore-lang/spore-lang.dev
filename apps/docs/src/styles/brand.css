@@ -1,0 +1,45 @@
+/* Keep Starlight's semantic colors for callouts and syntax highlighting. */
+:root {
+  --sl-color-accent-low: #23412e;
+  --sl-color-accent: #b9d263;
+  --sl-color-accent-high: #c7e59d;
+  --sl-color-text: #e2eadf;
+  --sl-color-bg: #14251c;
+  --sl-color-bg-nav: #192f23;
+  --sl-color-bg-sidebar: #192f23;
+  --sl-color-bg-inline-code: #294133;
+  --sl-color-hairline: #3d5946;
+  --sl-color-hairline-light: #304c3b;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e0eed4;
+  --sl-color-accent: #285a38;
+  --sl-color-accent-high: #0f2e1f;
+  --sl-color-text: #244032;
+  --sl-color-bg: #fbfbf8;
+  --sl-color-bg-nav: #f6f6f1;
+  --sl-color-bg-sidebar: #f6f6f1;
+  --sl-color-bg-inline-code: #e9f0e5;
+  --sl-color-hairline: #ccd8c8;
+  --sl-color-hairline-light: #d9ddd4;
+}
+
+.site-title {
+  gap: 0.6rem;
+}
+
+.site-title::before {
+  content: '';
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+  background: url('/favicon.svg') center / contain no-repeat;
+}
+
+@media (max-width: 22.5rem) {
+  :root {
+    --sl-nav-gap: 0.4rem;
+    --sl-nav-pad-x: 0.625rem;
+  }
+}

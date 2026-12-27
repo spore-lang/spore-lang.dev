@@ -28,14 +28,14 @@ const copy = homepageCopyByLocale[locale];
             <div class="friend">
               <label>
                 <input type="radio" name="friend" value={name} checked={name === 'Orbit'} aria-describedby={name} />
-                <img src={portrait} alt="" width="544" height="544" loading="lazy" />
+                <img src={portrait} alt="" width="160" height="160" loading="lazy" />
                 <span class="name" lang="en">{name}</span>
                 {locale === 'zh-CN' && <span class="chinese">{friend[locale].name}</span>}
                 <span class="feature">{feature}</span>
                 <code aria-hidden="true">{friend.syntax}</code>
               </label>
               <div class="story">
-                <img src={portrait} alt="" width="544" height="544" loading="lazy" />
+                <img src={portrait} alt="" width="160" height="160" loading="lazy" />
                 <h3><span>{feature} · </span>{locale === 'en' ? '“' + quote + '”' : '「' + quote + '」'}</h3>
                 <p id={name}><InlineCode text={story} /></p>
                 <a href={tour ? '#tour' : '#' + friend.example} data-tour={tour ? friend.tour : undefined}>
@@ -55,7 +55,7 @@ const copy = homepageCopyByLocale[locale];
 
 <style>
   section {
-    background: #f5f1df;
+    background: var(--field);
     padding-block: clamp(3.25rem, 6vw, 6rem) clamp(2.75rem, 5vw, 5rem);
     text-align: center;
   }
@@ -83,7 +83,7 @@ const copy = homepageCopyByLocale[locale];
   .lineup {
     display: grid;
     /* The square crops include different margins. Keep the figures at 64:84:100:76:79. */
-    grid-template-columns: 66fr 80fr 96fr 74fr 78fr;
+    grid-template-columns: 66fr 81.5fr 100fr 75fr 79.5fr;
     grid-template-rows: max-content auto;
     margin-top: clamp(1.75rem, 3vw, 3rem);
   }
@@ -116,6 +116,7 @@ const copy = homepageCopyByLocale[locale];
   }
 
   img {
+    image-rendering: pixelated;
     display: block;
     width: 80%;
     height: auto;
@@ -214,10 +215,10 @@ const copy = homepageCopyByLocale[locale];
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    label img { transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }
-    label:has(:checked) img { transform: translateY(-0.5rem); }
+    label img { transition: transform 200ms steps(8); }
+    label:has(:checked) img { transform: translateY(-8px); }
     @media (hover: hover) {
-      label:hover img { transform: translateY(-0.5rem); }
+      label:hover img { transform: translateY(-8px); }
     }
   }
 </style>

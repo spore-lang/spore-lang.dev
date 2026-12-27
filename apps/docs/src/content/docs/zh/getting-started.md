@@ -1,26 +1,51 @@
 ---
 title: 开始使用
-description: 从源码检查 Spore 的加一证明，再改动函数体，看看证明为什么失败。
+description: 安装 Spore，下载并运行完整示例，再改动函数体，看看证明为什么失败。
 sidebar:
   order: 2
 ---
 
-## 从源码构建
+## 安装 Spore
 
-要检查[首页](https://spore-lang.dev/zh/)的加一证明，请使用主分支的编译器。准备好 Git 和 Rust 1.95 或更新版本即可，无需安装 Agda。
+[预览版 0.0.1-alpha.2](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.2) 提供 Apple Silicon Mac 和 Linux（x86_64、ARM64）的预编译包。下面的安装方式任选一种即可。
+
+### 使用 uv
+
+如果已经在用 [uv](https://docs.astral.sh/uv/getting-started/installation/)，可以让它在独立环境中管理 Spore 命令行工具。这个版本在 Python 包里写作 `0.0.1a2`。
 
 ```bash
-git clone https://github.com/spore-lang/spore.git
-cd spore
-cargo run --locked -p spore -- check examples/grow.sp
-cargo run --locked -p spore -- run examples/grow.sp
+uv tool install --python 3.13 spore-lang==0.0.1a2
+```
+
+如果 uv 提示工具目录不在 `PATH` 中，运行 `uv tool update-shell`，再打开一个新终端。
+
+### 使用官方安装脚本
+
+脚本会核对压缩包的 SHA-256，把命令行工具和语言服务器安装到 `~/.local/bin`。如果终端找不到 `spore`，请将该目录加入 `PATH`。
+
+```bash
+curl -fsSL https://github.com/spore-lang/spore/releases/download/v0.0.1-alpha.2/install.sh | sh
+```
+
+也可以[下载对应平台的压缩包](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.2)，对照 `SHA256SUMS` 校验后解压，把包内的 `bin` 目录加入 `PATH`。
+
+运行 `spore --version` 确认版本是 `0.0.1-alpha.2`。想让编程 Agent 代办，可以在[首页](https://spore-lang.dev/zh/)选择「复制 Agent 提示词」，交给它安装工具、配置项目级 [Spore 技能](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.2/skills/spore)并运行下面的示例。
+
+## 下载并运行示例
+
+在空目录里打开终端。第一条命令会将[完整示例](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.2/examples/grow.sp)保存为 `grow.sp`。如果已从首页下载，进入文件所在目录，跳过第一条命令。
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.2/examples/grow.sp
+spore check grow.sp
+spore run grow.sp
 ```
 
 运行结果是 `42`。这说明 `grow(41)` 算对了。换成别的整数，也一定只加一吗？
 
 ## 读懂加一证明
 
-打开 `examples/grow.sp`：
+打开 `grow.sp`：
 
 ```text
 fn grow(n: Int) -> Int { n + 1 }
@@ -42,7 +67,7 @@ fn main() -> Int { grow(41) }
 只把第一行的 `n + 1` 改成 `n + 2`，再检查一次：
 
 ```bash
-cargo run --locked -p spore -- check examples/grow.sp
+spore check grow.sp
 ```
 
 `grow` 仍然返回整数，但编译器会在 `refl(n + 1)` 处报告 `type_mismatch`：现在要证明的是 `n + 2 ~= n + 1`。
@@ -51,7 +76,7 @@ cargo run --locked -p spore -- check examples/grow.sp
 
 ## 再试两处改动
 
-假设 `n` 是种子的数量。袋子可以是空的，里面的种子也可能被人取走。把下面几行加到 `examples/grow.sp` 末尾，再运行一次 `check`：
+假设 `n` 是种子的数量。袋子可以是空的，里面的种子也可能被人取走。把下面几行加到 `grow.sp` 末尾，再运行一次 `check`：
 
 ```text
 static Count = Int when (self >= 0);
@@ -78,26 +103,9 @@ fn count(box: Ref[Int]) ~> Int {
 
 </details>
 
-## 安装 CLI
+## 参与编译器开发
 
-在仓库根目录运行以下命令，安装刚才检查证明的编译器：
-
-```bash
-cargo install --path crates/spore --locked
-```
-
-[PyPI 上的 0.0.3 版](https://pypi.org/project/spore-lang/0.0.3/)早于这套证明语法，不能用于上面的示例。若要体验旧版 CLI，可以运行：
-
-```bash
-uv tool install spore-lang
-spore --version
-```
-
-如果你更习惯 `pipx`，也可以这样安装：
-
-```bash
-pipx install spore-lang
-```
+需要体验尚未发布的改动时，请参照[源码构建说明](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md)，使用同一份源码中的编译器和示例。
 
 ## 当前入口
 
