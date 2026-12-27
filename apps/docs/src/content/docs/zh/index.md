@@ -18,7 +18,7 @@ sidebar:
   order: 1
 ---
 
-Spore 是一门依赖类型编程语言。在 [`grow.sp`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.2/examples/grow.sp) 里，函数 `grow` 给整数加一。另一个函数 `grows_by_one` 的返回类型写出这个性质，函数体给出证明。两者都由 Spore 编译器检查，无需安装 Agda。
+Spore 是一门依赖类型编程语言。在 [`grow.sp`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.3/examples/grow.sp) 里，函数 `grow` 给整数加一。另一个函数 `grows_by_one` 的返回类型写出这个性质，函数体给出证明。两者都由 Spore 编译器检查，无需安装 Agda。
 
 按照「开始使用」里的步骤安装 Spore，下载示例并检查证明。再把 `grow` 函数体里的 `n + 1` 改成 `n + 2`，看看编译器为什么拒绝原来的证明。
 

@@ -18,7 +18,7 @@ sidebar:
   order: 1
 ---
 
-Spore is a dependently typed programming language. In [`grow.sp`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.2/examples/grow.sp), `grow` adds one to an integer. A second function, `grows_by_one`, states that property in its return type and proves it in its body. The Spore compiler checks both functions. You don’t need Agda.
+Spore is a dependently typed programming language. In [`grow.sp`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.3/examples/grow.sp), `grow` adds one to an integer. A second function, `grows_by_one`, states that property in its return type and proves it in its body. The Spore compiler checks both functions. You don’t need Agda.
 
 The getting started guide walks you through installing Spore and checking the example. Try changing `n + 1` to `n + 2` in `grow` to see why the original proof fails.
 

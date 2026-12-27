@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { agentPrompt, example, installer, languageRepo, release, shell, uv, version } from '../apps/www/src/data/release.mjs';
+import {
+  agentPrompt,
+  example,
+  installer,
+  languageRepo,
+  pinnedShell,
+  release,
+  shell,
+  uv,
+  version,
+} from '../apps/www/src/data/release.mjs';
 
 const read = path => readFileSync(new URL('../apps/' + path, import.meta.url), 'utf8');
 const program = read('www/public/grow.sp');
@@ -16,10 +26,12 @@ for (const [locale, folder] of [['en', ''], ['zh-CN', 'zh/']]) {
     'Update the example link on the ' + locale + ' docs homepage');
   const prompt = agentPrompt(locale);
   const download = 'curl -fsSLO ' + example;
-  for (const text of [uv, shell, release, languageRepo + '/tree/' + tag + '/skills/spore', [download, ...commands].join('\n')]) {
+  for (const text of [uv, shell, pinnedShell, release, languageRepo + '/tree/' + tag + '/skills/spore', [download, ...commands].join('\n')]) {
     assert.ok(guide.includes(text), 'Update the ' + locale + ' guide for ' + text);
   }
-  for (const text of [uv, installer, example, 'SKILL.md', 'references/architecture.md',
+  assert.ok(guide.indexOf(shell) < guide.indexOf(uv),
+    'List the curl installer before uv in the ' + locale + ' guide');
+  for (const text of [uv, installer, example, version, 'SKILL.md', 'references/architecture.md',
     'references/errors.md', 'references/stdlib.md', ...commands]) {
     assert.ok(prompt.includes(text), 'Missing from the ' + locale + ' prompt: ' + text);
   }
