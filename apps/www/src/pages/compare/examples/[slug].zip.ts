@@ -3,23 +3,34 @@ import { strToU8, zipSync } from 'fflate';
 import license from '../../../../../../LICENSE?raw';
 import { comparisons } from '../../../data/comparisons';
 import { filesFor } from '../../../data/comparisons/examples';
-import { type Comparison, sporeVersion } from '../../../data/comparisons/model';
+import type { Comparison } from '../../../data/comparisons/model';
 
 export function getStaticPaths() {
   return comparisons.map(item => ({ params: { slug: item.slug }, props: { item } }));
 }
 
 export function GET({ props: { item } }: APIContext<{ item: Comparison }>) {
+  const files = filesFor(item.slug);
+  const examples = item.examples.flatMap(example => example.pair)
+    .filter(sample => !sample.quotation)
+    .map(sample => sample.file);
   const readme = [
-    'Spore ' + sporeVersion + ' / ' + item.version,
-    item.evidence === 'paired' ? 'Paired examples' : 'Spore only. Rattle is documented separately.',
+    'Spore vs ' + item.language,
     '',
-    ...item.checks.map(([cmd, expected, result]) => cmd + '  # ' + expected + (result ? ' · ' + result : '')),
+    item.shared.en,
+    item.difference.en,
     '',
+    item.shared['zh-CN'],
+    item.difference['zh-CN'],
+    '',
+    'Featured source files / 正文示例',
+    ...examples,
+    '',
+    'References / 参考资料',
     ...item.references.map(([, url]) => url),
     '',
   ].join('\n');
-  const entries = { ...filesFor(item.slug), 'README.txt': readme, LICENSE: license };
+  const entries = { ...files, 'README.txt': readme, LICENSE: license };
   const zip = zipSync(Object.fromEntries(Object.entries(entries).map(([path, src]) => [path, strToU8(src)])), {
     mtime: new Date(2000, 0, 1),
   });

@@ -1,67 +1,50 @@
-import { type Comparison, text } from './model';
+import { type Comparison, semantics, text } from './model';
 
 export const fstar: Comparison = {
   slug: 'fstar',
   language: 'F*',
-  version: 'F* 2026.12.20',
   portrait: 'ruler',
-  evidence: 'paired',
   topic: text('Proof automation', '证明自动化'),
   shared: text(
-    'Both languages can restrict a count to nonnegative integers and check that a function preserves the bound.',
-    '两者都能用精化类型限定非负计数，并检查函数是否保持这个下界。'),
+    'Both languages can express a nonnegative count as a refinement of an integer.',
+    '两者都能用精化类型把整数限定为非负计数。'),
   difference: text(
-    'F* automatically proves that adding one preserves this bound. In the tested Spore preview, the author supplies evidence when constructing the result.',
-    'F* 自动证明计数加一后仍然非负。实测的 Spore 预览版要求作者在构造返回值时显式给出这份证明。'),
+    'F* generates proof obligations that an SMT solver can discharge. In Spore a refined value pairs a value with evidence that it satisfies the predicate.',
+    'F* 可以把精化条件交给 SMT 求解器证明。Spore 的精化类型把值和它满足条件的证明放在一起。'),
   examples: [
     {
       question: text('Who proves that a count stays nonnegative?', '计数加一后仍然非负，谁来证明？'),
       setup: text(
-        'A count may be zero. A function taking and returning a count must establish that its result is at least zero for every allowed input. This is weaker than requiring an exact increment.',
-        '计数可以为零。输入和输出都使用非负计数类型，就要求每个合法输入都得到非负结果。这个条件比“结果必须恰好多一”更弱。'),
+        'Adding one to a nonnegative integer preserves its lower bound. The interesting design question is where the argument for that fact appears in the program.',
+        '已知 n 非负，就能推出 n + 1 也非负。这一步推理在两种语言里分别写在哪里？'),
       pair: [
         {
           language: 'F*', file: 'Seeds.fst',
           explanation: text(
-            'The refinement makes `n >= 0` available when checking `n + 1 >= 0`. F* discharges the obligation in its normal verification pipeline, which can use an SMT solver. This run did not trace individual solver calls.',
-            '检查 `n + 1 >= 0` 时，输入的精化条件提供了 `n >= 0`。F* 在默认验证流程中完成检查，该流程可调用 SMT 求解器。本实验没有跟踪每一步是否调用了求解器。'),
+            'The input type provides `n >= 0`. The return type requires `n + 1 >= 0`. F* can use the SMT solver to derive the second fact from the first, leaving only the arithmetic in the function body.',
+            '输入类型给出 `n >= 0`，返回类型要求 `n + 1 >= 0`。F* 可以借助 SMT 求解器从前者推出后者，函数体里只需写加法。'),
         },
         {
           language: 'Spore', file: 'CountFixed.sp',
           explanation: text(
-            'The literal zero checks directly. For the variable input, `n.valid` supplies the existing bound and `Int.succ_nonneg` derives evidence for the successor. The result packages the value with this evidence.',
-            '字面量零可以直接通过检查。对于变量，`n.valid` 提供已有的非负证据，`Int.succ_nonneg` 据此证明后继仍然非负。返回值同时包含数值和证据。'),
+            'The constructor separates the result, `value`, from its proof, `valid`. The call to `Int.succ_nonneg` uses `n.valid` as evidence for the input and returns evidence for its successor.',
+            '构造器把结果写在 `value` 中，把证明写在 `valid` 中。`n.valid` 是输入非负的证据，`Int.succ_nonneg` 用它构造后继仍然非负的证明。'),
         },
       ],
     },
   ],
-  observations: [
-    {
-      title: text('A false claim', '命题不成立'),
-      body: text(
-        'Change the F* body to `n - 1`. For input zero, the output is −1. F* rejects this implementation. The boundary case explains why a stronger precondition would be needed for subtraction.',
-        '把 F* 函数体改为 `n - 1`。输入零时，输出是 −1。F* 拒绝这个实现。要让减一也保留非负性，就要排除零这个输入，或改变零处的行为。'),
-    },
-    {
-      title: text('A true claim with missing evidence', '命题成立，但缺少证据'),
-      body: text(
-        'In `Count.sp`, the Spore body just returns `n + 1`. The checker reports `missing_evidence`. Adding the explicit construction shown above preserves the arithmetic and passes the check.',
-        '在 `Count.sp` 里，Spore 函数体只返回 `n + 1`，检查器报告 `missing_evidence`。补上上面的显式构造后，数值计算保持原样，检查通过。'),
-    },
-  ],
-  limit: text(
-    'The two failures have different causes. This test covers a single lower bound. It says nothing about fixed-width overflow, solver performance or automation on arbitrary predicates.',
-    '两个失败案例的原因不同。实测只覆盖一个下界条件，未考察定宽整数溢出、求解性能或一般谓词的自动化能力。'),
+  design: {
+    title: text('What can be left implicit?', '哪些推理可以省略？'),
+    body: text(
+      'F* can use explicit lemmas when a solver needs help. Spore can reuse evidence in scope and reduce constant expressions, so the literal zero needs no separate proof here. For a variable successor, the author names the lemma. The proof field is erased at runtime.',
+      'F* 也允许作者用引理引导求解。Spore 可以复用上下文中已有的证据，也可以归约常量表达式，所以字面量零无需另写证明。对变量加一时，作者明确写出所用的引理。证明字段会在运行前擦除。'),
+  },
   choosePeer: text('For verification work with many arithmetic refinements where solver-assisted automation matters.', '需要验证大量算术精化条件，希望借助求解器自动完成常见推导。'),
-  chooseSpore: text('To study the evidence behind a refinement and inspect exactly which witness a constructor receives.', '希望在源码中逐步检查精化值的构造，以及每份证据从何而来。'),
-  checks: [
-    ['fstar.exe Seeds.fst', 'pass', 'Verified'],
-    ['spore check --json CountFixed.sp', 'pass'],
-    ['fstar.exe Losing.fst', 'reject', 'Error 19'],
-    ['spore check --json Count.sp', 'reject', 'missing_evidence'],
-  ],
+  chooseSpore: text(
+    'When you want to follow the construction of a refined result from an input’s evidence through a named lemma.',
+    '希望从输入的证据和所用的引理，直接读出返回值为什么满足条件。'),
   references: [
+    [text('Spore · Refinements and evidence', 'Spore · 精化与证据'), semantics + '#s-refinement'],
     [text('F* · Refinements and SMT', 'F* · 精化类型与 SMT'), 'https://fstar-lang.org/tutorial/book/part1/part1_getting_off_the_ground.html'],
-    [text('F* · Tested release', 'F* · 实测版本'), 'https://github.com/FStarLang/FStar/releases/tag/v2026.12.20'],
   ],
 };

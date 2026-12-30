@@ -23,7 +23,9 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
       const alternate = site + base + path.slice(prefix.length);
       assert.ok(html.includes('hreflang="' + lang + '" href="' + alternate + '"'), alternate);
     }
+    assert.doesNotMatch(html, /双方实测|复现实验|实测结果|Both tested|Reproduce the results/, path);
     if (!slug) continue;
+    assert.ok(html.includes('id="design"'), 'Missing design discussion on ' + path);
     assert.ok(index.includes('href="' + path + '"'), 'Missing index entry for ' + path);
     const summary = html.match(/<dl[ >].*?<\/dl>/s)?.[0];
     assert.ok(summary && index.includes(summary), 'Keep the index and article summaries in sync for ' + path);
@@ -38,9 +40,11 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
 
 for (const slug of slugs) {
   const archive = unzipSync(readFileSync(new URL('compare/examples/' + slug + '.zip', dist)));
-  const commands = strFromU8(archive['README.txt']).split('\n').filter(line => line.includes('  # ')).join('\n');
-  for (const [, file] of commands.matchAll(/\b([\w/]+\.(?:lean|fst|sp|toml|rs))\b/g)) {
-    assert.ok(archive[file]?.length, 'Missing input ' + slug + '/' + file);
+  const readme = strFromU8(archive['README.txt']);
+  const files = readme.split('\n').filter(line => /^[\w/]+\.(lean|fst|sp|toml|rs|blood)$/.test(line));
+  assert.ok(files.length, 'Missing examples in ' + slug);
+  for (const file of files) {
+    assert.ok(archive[file]?.length, 'Missing source ' + slug + '/' + file);
   }
   if (slug === 'blood') {
     assert.doesNotMatch(strFromU8(archive['noNeeds/main.blood']), /hello\(\) needs/);

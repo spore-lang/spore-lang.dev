@@ -1,12 +1,10 @@
-import { type Comparison, sporeTag, text } from './model';
+import { type Comparison, exampleRevision, semantics, text } from './model';
 import { languageRepo } from '../release.mjs';
 
 export const blood: Comparison = {
   slug: 'blood',
   language: 'Blood',
-  version: 'anomalyco/blood 0.0.25',
   portrait: 'pip',
-  evidence: 'paired',
   topic: text('Host services', '宿主服务'),
   shared: text(
     'Both make a program’s dependency on a host service such as console output explicit.',
@@ -18,8 +16,8 @@ export const blood: Comparison = {
     {
       question: text('Who gives a program access to the console?', '谁把终端接到应用上？'),
       setup: text(
-        'The Blood project here is anomalyco/blood. Its greeter prints a fixed string. The Spore console example echoes a command-line argument. Both write “hello”, but the question is where the dependency becomes visible and who supplies it.',
-        '这里讨论的是 anomalyco/blood。Blood 程序输出固定字符串，Spore 程序回显命令行参数。两者这次都写出“hello”。我们关心输出依赖在哪里可见，由谁提供。'),
+        'A program needs a way to write to standard output. With anomalyco/blood, start at the function that requests the service. With Spore, start at the platform that defines what the application can import.',
+        '应用需要向标准输出写入文本。在 anomalyco/blood 中，可以从请求服务的函数签名读起。在 Spore 中，可以从规定应用能导入哪些模块的平台清单读起。'),
       pair: [
         {
           language: 'Blood', file: 'greeter/main.blood',
@@ -36,34 +34,17 @@ export const blood: Comparison = {
       ],
     },
   ],
-  observations: [
-    {
-      title: text('Remove a service declaration', '删掉一处服务声明'),
-      body: text(
-        'Remove `needs` from the Blood helper only. Keeping the declaration on `main` is insufficient, and the checker reports `service_wiring`. A separate test supplies `Clock.Fixed` with `provide` and verifies that the clock reads zero.',
-        '只删除 Blood 辅助函数上的 `needs`，保留 `main` 上的声明，检查器仍会报告 `service_wiring`。另一个独立测试通过 `provide` 提供 `Clock.Fixed`，确认时钟读数为零。'),
-    },
-    {
-      title: text('Import a private host module', '直接导入宿主模块'),
-      body: text(
-        'Add `import native` to the Spore application. Only `cli` is exposed to the application by this platform, so the import fails with `invalid_import`. The platform can use the host module internally.',
-        '在 Spore 应用里加上 `import native`。此平台只向应用公开 `cli`，检查器报告 `invalid_import`。平台内部仍可以调用宿主模块。'),
-    },
-  ],
-  limit: text(
-    'A function’s service requirements and a package’s import boundary operate at different levels. Neither negative example tests operating-system isolation. The clock test concerns Blood alone.',
-    '函数需要的服务与应用包可导入的模块属于不同层次。两组负例都没有验证操作系统级的隔离。时钟替换测试只覆盖 Blood。'),
+  design: {
+    title: text('Who supplies the implementation?', '谁提供接口背后的实现？'),
+    body: text(
+      'Blood separates a required service from the layer that provides it. A caller can use `provide` to supply a fixed clock for a test. In Spore the platform owns the host adapter. The application imports `cli`, while the platform uses its internal `native` module to reach the host.',
+      'Blood 把服务需求和提供服务的实现层分开。比如测试代码可以用 `provide` 提供固定时钟。Spore 把宿主适配交给平台。应用导入公开的 `cli`，平台内部通过 `native` 调用宿主。'),
+  },
   choosePeer: text('To track service requirements per function and provide different implementations in tests.', '希望逐个函数追踪服务依赖，并在测试中替换服务实现。'),
   chooseSpore: text('To design an application against a platform-owned API and let the platform define how the host starts it.', '希望围绕平台公开的接口组织应用，让平台决定宿主以什么方式启动它。'),
-  checks: [
-    ['(cd greeter && blood check && blood run)', 'pass', 'hello'],
-    ['spore run console/spore.toml -- hello', 'pass', 'hello'],
-    ['(cd noNeeds && blood check)', 'reject', 'service_wiring'],
-    ['(cd clockcase && blood test --engine vm)', 'pass', 'passed=1'],
-    ['spore check --json private/spore.toml', 'reject', 'invalid_import'],
-  ],
   references: [
+    [text('Spore · Platform contracts', 'Spore · 平台契约'), semantics + '#s-platform'],
     [text('Blood · Services, layers and errors', 'Blood · 服务、层与错误'), 'https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/effects.md'],
-    [text('Spore · Console platform and application', 'Spore · 终端平台与应用'), languageRepo + '/tree/' + sporeTag + '/examples/platform'],
+    [text('Spore · Console platform and application', 'Spore · 终端平台与应用'), languageRepo + '/tree/' + exampleRevision + '/examples/platform'],
   ],
 };

@@ -3,16 +3,14 @@ import type { HomepageLocale } from '../homepage-content';
 export const text = (en: string, zh: string) => ({ en, 'zh-CN': zh });
 type Text = Record<HomepageLocale, string>;
 
-// Keep the test snapshot independent of the installer's moving default.
-export const sporeVersion = '0.0.1-alpha.4';
-export const sporeTag = 'v' + sporeVersion;
+// Pin source links to the examples included in the downloads.
+export const exampleRevision = 'b25929f257b56bd0bb4c0d54a86b7eb5c2e36994';
+export const semantics = 'https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md';
 
 export interface Comparison {
   slug: string;
   language: string;
-  version: string;
   portrait: 'etch' | 'ruler' | 'silk' | 'pip' | 'orbit';
-  evidence: 'paired' | 'documented';
   topic: Text;
   shared: Text;
   difference: Text;
@@ -21,11 +19,9 @@ export interface Comparison {
     setup: Text;
     pair: [Sample, Sample];
   }[];
-  observations: { title: Text; body: Text }[];
-  limit: Text;
+  design: { title: Text; body: Text };
   choosePeer: Text;
   chooseSpore: Text;
-  checks: [command: string, expected: 'pass' | 'reject', result?: string][];
   references: [title: Text, url: string][];
 }
 

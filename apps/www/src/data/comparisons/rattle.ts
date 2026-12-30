@@ -1,4 +1,4 @@
-import { type Comparison, sporeTag, text } from './model';
+import { type Comparison, exampleRevision, semantics, text } from './model';
 import { languageRepo } from '../release.mjs';
 
 const revision = '3237c1496bb7566637d2bacf51c67d8c984d4e56';
@@ -7,9 +7,7 @@ const source = 'https://github.com/anthropics/rattle/blob/' + revision;
 export const rattle: Comparison = {
   slug: 'rattle',
   language: 'Rattle',
-  version: 'anthropics/rattle · ' + revision.slice(0, 7),
   portrait: 'orbit',
-  evidence: 'documented',
   topic: text('Surface language', '表面语言'),
   shared: text(
     'Both let authors state a property in source code and prove that an implementation satisfies it.',
@@ -21,55 +19,42 @@ export const rattle: Comparison = {
     {
       question: text(
         'Can a specification call the interpreter directly?',
-        '规格能直接调用程序里的解释器吗？'),
+        '规格能直接复用解释器吗？'),
       setup: text(
-        'A surface language is the notation a programmer reads and writes. Both projects have an example called exprc that uses an interpreter to specify a compiler. Compare twin.interpret in the Rattle contract with eval(e) in the Spore proof.',
-        '表面语言指程序员直接读写的那套语法。两个项目都有一个叫 exprc 的例子，都拿解释器的求值结果来规定编译器应当保留什么。请对照 Rattle 契约中的 twin.interpret 和 Spore 证明中的 eval(e)。'),
+        'A surface language is the notation a programmer reads and writes. Both projects have an expression compiler called exprc. Its specification ties compiled behavior to an interpreter. The key question is which interpreter definition the specification can refer to.',
+        '表面语言指程序员直接读写的那套语法。两个项目都有一个叫 exprc 的表达式编译器，都拿解释器的求值结果作为编译器的规格。区别在于这份规格如何引用解释器。'),
       pair: [
         {
           language: 'Rattle', file: 'exprc/README.md',
           quotation: 'pub fn compile(expr: Expr) -> Vec<u8>\n    ensures { Prints result (twin.interpret expr) }',
           explanation: text(
-            'The `ensures` clause sits on a Rattle function, but its contents are AnTT. In this revision the contract cannot call the Rattle interpreter directly. It uses `twin.interpret`, a matching definition in AnTT. The interpreter’s own contract requires a proof that the two agree.',
-            '`ensures` 紧跟在 Rattle 函数签名后面，花括号里写的是 AnTT。这个版本的契约不能直接调用 Rattle 的解释器，因而引用 AnTT 中的对应定义 `twin.interpret`，再通过解释器自身的契约证明两者一致。'),
+            'The `ensures` clause is attached to a Rattle function. Inside the braces, `Prints` and `twin.interpret` are AnTT expressions. The interpreter’s own contract connects the Rattle implementation to its AnTT counterpart.',
+            '`ensures` 写在 Rattle 函数签名之后，花括号里的 `Prints` 和 `twin.interpret` 属于 AnTT。解释器自身的契约负责把 Rattle 实现和 AnTT 中的对应定义联系起来。'),
         },
         {
           language: 'Spore', file: 'exprc.sp', excerpt: [70, 71],
           explanation: text(
-            'The return type of `correct` calls the same pure `eval` function the program runs. The equation says that executing the compiled expression is equivalent to pushing its value on the stack and running the remaining code `k`. There is no second definition of `eval` to link.',
-            '`correct` 的返回类型直接调用程序运行时用的那个纯函数 `eval`。等式要求，执行编译产物与“先求值、压栈、再执行后续代码 `k`”结果一致。作者只需维护一份 `eval` 定义。'),
+            'The return type of `correct` calls the same pure `eval` function the program uses. The equation says that running the compiled expression has the same effect on the model stack as evaluating it, pushing the result and continuing with `k`.',
+            '`correct` 的返回类型直接调用程序里的纯函数 `eval`。等式要求执行编译产物与“先求值、把结果压栈、再执行后续代码 `k`”对模型栈产生相同的效果。'),
         },
       ],
     },
   ],
-  observations: [
-    {
-      title: text('Spore · The stack is part of the model', 'Spore · 栈机是程序定义的模型'),
-      body: text(
-        'The checker accepts `correct`. Both the native run and the reference interpreter give −41 for the expression and −41 at the top of the model stack. The general claim comes from the checked proof. The two runs illustrate a single input. The theorem does not cover Spore’s own native code generator.',
-        '`correct` 通过了检查。用 Spore 原生后端和参考解释器分别运行，直接求值和模型栈顶的值均为 −41。普遍结论来自通过检查的证明，两次运行仅覆盖同一个输入。该定理没有覆盖 Spore 自身的原生代码生成器。'),
-    },
-    {
-      title: text('Rattle · The environment is part of the claim', 'Rattle · 环境假设也是命题的一部分'),
-      body: text(
-        'The `Prints` predicate relates the generated x86 Linux executable bytes to the interpreter’s output. The model covers loading, instructions and system calls. Given its launch and successful-write assumptions, fair executions print the specified text and exit with status zero. The project lists source-to-MIR lowering in the trusted base.',
-        '`Prints` 把 x86 Linux 可执行文件的字节和解释器的输出联系起来。模型覆盖文件加载、指令执行与系统调用。在满足启动条件、写入成功等假设时，公平执行会输出规定的文本，并以状态码零退出。项目把源码到中间表示 MIR 的转换列为信任前提。'),
-    },
-  ],
-  limit: text(
-    'Only the Spore program was run here. Rattle describes this release as an unmaintained research preview. The examples establish different properties and do not compare compiler speed or production readiness.',
-    '本页仅复跑 Spore 程序。Rattle 将该版本标记为不再维护的研究预览。两个示例证明的性质不同，本文没有比较编译速度或生产可用性。'),
-  choosePeer: text('To study how a research compiler relates machine code and externally visible behavior in a formal machine model.', '研究如何在形式化机器模型下，把机器码同外部能观察到的行为联系起来。'),
+  design: {
+    title: text('One definition or two connected definitions?', '同一个含义，要维护几份定义？'),
+    body: text(
+      'In Rattle’s exprc, the interpreter and compiler contracts both refer to the AnTT definition. The interpreter’s proof must establish that the two definitions agree. Spore reuses `eval` in the proof itself. The target of the proof is a separate choice. Rattle’s `Prints` describes an x86 Linux executable under stated assumptions. Spore’s `correct` describes a stack machine defined in the program.',
+      '在 Rattle 的 exprc 中，解释器和编译器的契约都引用 AnTT 定义。作者需要证明解释器实现与该定义一致。Spore 的证明直接复用 `eval`。至于证明覆盖哪一层，则是另一个设计选择。Rattle 的 `Prints` 描述给定环境假设下 x86 Linux 可执行文件的行为，Spore 的 `correct` 描述程序中定义的栈机。'),
+  },
+  choosePeer: text(
+    'To separate a systems implementation from its logical model and connect them through contracts, as in the executable specification of exprc.',
+    '希望把系统程序和逻辑模型分别表达，再用契约建立它们之间的联系，例如描述生成的可执行文件应当怎样运行。'),
   chooseSpore: text('To reuse a pure interpreter directly in a specification and write the proof with the same functions and pattern matching as the program.', '希望直接复用程序里的纯函数来写规格，并用与实现相同的函数语法和模式匹配写证明。'),
-  checks: [
-    ['spore check --json exprc.sp', 'pass'],
-    ['spore run exprc.sp', 'pass', '-41'],
-    ['spore run --interpret exprc.sp', 'pass', '-41'],
-  ],
   references: [
+    [text('Spore · Functions and application', 'Spore · 函数与应用'), semantics + '#s-app'],
     [text('Rattle · Original contract and execution assumptions', 'Rattle · 契约原文与执行假设'), source + '/rattle/examples/exprc/README.md'],
     [text('Rattle · Trusted base', 'Rattle · 信任前提'), source + '/rattle/docs/THREAT_MODEL.md'],
-    [text('Rattle · Language, AnTT and project status', 'Rattle · 编程语言、AnTT 与项目状态'), source + '/README.md'],
-    [text('Spore · Original exprc source', 'Spore · exprc 原始代码'), languageRepo + '/blob/' + sporeTag + '/examples/exprc.sp'],
+    [text('Rattle · The role of AnTT', 'Rattle · AnTT 的作用'), source + '/README.md'],
+    [text('Spore · Original exprc source', 'Spore · exprc 原始代码'), languageRepo + '/blob/' + exampleRevision + '/examples/exprc.sp'],
   ],
 };

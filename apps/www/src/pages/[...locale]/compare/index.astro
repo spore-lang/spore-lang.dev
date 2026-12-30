@@ -2,7 +2,6 @@
 import ComparisonSummary from '../../../components/ComparisonSummary.astro';
 import SiteLayout from '../../../components/SiteLayout.astro';
 import { comparisons, comparePath, localeParam, locales } from '../../../data/comparisons';
-import { sporeVersion } from '../../../data/comparisons/model';
 import type { HomepageLocale } from '../../../data/homepage-content';
 
 export function getStaticPaths() {
@@ -18,8 +17,8 @@ const zh = locale === 'zh-CN';
 const title = zh ? 'Spore 语言对比' : 'Compare Spore';
 const peers = comparisons.map(item => item.language).join(zh ? '、' : ', ');
 const description = zh
-  ? '从具体程序出发，比较 Spore 与 ' + peers + ' 的设计取舍、验证边界和适用场景。'
-  : 'Compare Spore with ' + peers + ' through code, counterexamples and trade-offs for real tasks.';
+  ? '比较 Spore 与 ' + peers + ' 在语法、类型系统、证明和平台接口方面的设计取舍。'
+  : 'Compare Spore with ' + peers + ' across syntax, type systems, proofs and host interfaces.';
 ---
 
 <SiteLayout {locale} path="compare/" title={title + (zh ? ' · ' : ' with ') + peers} {description}>
@@ -29,7 +28,7 @@ const description = zh
         <h1>{title}</h1>
         <p>{zh
           ? 'Spore 用同一套语法写程序、规格和证明。它和你熟悉的语言有什么共同点，又在哪些地方做了不同的选择？'
-          : 'Spore uses one syntax for programs, specifications and proofs. Compare its design with familiar languages through working examples.'}</p>
+          : 'Spore uses one syntax for programs, specifications and proofs. Where does it share ideas with other languages, and where do their designs diverge?'}</p>
       </div>
     </div>
     <div class="wrap directory">
@@ -45,9 +44,6 @@ const description = zh
               <div class="overview">
                 <ComparisonSummary {locale} {item} />
               </div>
-              <span class="method" data-kind={item.evidence}>
-                {item.evidence === 'paired' ? (zh ? '双方实测' : 'Both tested') : (zh ? '文档对照' : 'From docs')}
-              </span>
               <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 12h16m-7-7 7 7-7 7" />
               </svg>
@@ -55,12 +51,6 @@ const description = zh
           </li>
         ))}
       </ul>
-      <aside>
-        <h2>{zh ? '如何解读这些结果' : 'Reading the results'}</h2>
-        <p>{zh
-          ? 'Spore 使用研究预览版 ' + sporeVersion + '。双方实测指在标注的工具版本上分别检查或运行示例。文档对照指实测 Spore，另一侧依据项目原文。结论仅覆盖展示的程序和条件。'
-          : 'The examples use Spore research preview ' + sporeVersion + '. “Both tested” means examples were checked or run with both toolchains. “From docs” pairs a local Spore run with the other project’s documentation. Results apply to the examples and conditions shown.'}</p>
-      </aside>
     </div>
   </main>
 </SiteLayout>
@@ -101,7 +91,7 @@ const description = zh
   li { border-bottom: 1px solid var(--line); }
   li a {
     display: grid;
-    grid-template-columns: 5rem 9rem 1fr auto auto;
+    grid-template-columns: 5rem 9rem 1fr auto;
     align-items: center;
     gap: clamp(1rem, 2vw, 2rem);
     padding-block: 1.7rem;
@@ -111,44 +101,22 @@ const description = zh
   img { image-rendering: pixelated; }
   h2 { font-size: 1.65rem; font-weight: 620; letter-spacing: -0.025em; }
   .subject span { display: block; margin-top: 0.35rem; color: var(--olive); font-size: 0.92rem; }
-  aside p { color: var(--ink-soft); margin-top: 0.4rem; line-height: 1.7; text-wrap: pretty; }
-  .method {
-    display: inline-flex;
-    gap: 0.5rem;
-    align-items: center;
-    color: var(--example);
-    font-size: 0.88rem;
-    white-space: nowrap;
-    font-weight: 550;
-  }
-  .method::before { content: ''; width: 0.52rem; height: 0.52rem; border-radius: 50%; background: currentColor; }
-  .method[data-kind="documented"]::before { background: transparent; border: 1.5px solid; }
   svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   a:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: 0.24em; }
-  aside { margin-top: 2.5rem; max-width: 50rem; }
-  aside h2 { font-size: 1.14rem; }
-
   @media (max-width: 64rem) {
     li a { grid-template-columns: 4rem 7.4rem 1fr auto; }
     img { width: 4rem; height: auto; }
-    .method { grid-column: 2; }
-    .overview { grid-column: 3; grid-row: 1 / 3; }
-    svg { grid-column: 4; grid-row: 1 / 3; }
-    .subject, img { align-self: end; }
-    .method { align-self: start; }
   }
 
   @media (max-width: 47.99rem) {
     .intro::before { mask-image: linear-gradient(90deg, transparent 35%, #0003 79%, #000a); }
     .intro p { max-width: 85%; }
-    li a { grid-template-columns: 3.25rem 1fr auto auto; gap: 0.8rem; padding-block: 1.35rem; }
+    li a { grid-template-columns: 3.25rem 1fr auto; gap: 0.8rem; padding-block: 1.35rem; }
     .directory { padding-top: 0; }
     img { width: 3.25rem; }
     h2 { font-size: 1.35rem; }
     .subject span { margin-top: 0.15rem; font-size: 0.82rem; }
-    .method { grid-column: 3; align-self: center; font-size: 0.8rem; }
     svg { grid-row: 1; width: 1.1rem; }
-    .overview { grid-column: 1 / -1; grid-row: 2; }
-    .overview { font-size: 0.95rem; }
+    .overview { grid-column: 1 / -1; grid-row: 2; font-size: 0.95rem; }
   }
 </style>
