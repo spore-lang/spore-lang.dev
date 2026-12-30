@@ -1,5 +1,7 @@
-import { type Comparison, exampleRevision, semantics, text } from './model';
+import { type Comparison, type Reference, exampleRevision, semantics, text } from './model';
 import { languageRepo } from '../release.mjs';
+
+export const bloodServices: Reference = [text('Blood · Services, layers and errors', 'Blood · 服务、层与错误'), 'https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/effects.md'];
 
 export const blood: Comparison = {
   slug: 'blood',
@@ -44,7 +46,7 @@ export const blood: Comparison = {
   chooseSpore: text('To design an application against a platform-owned API and let the platform define how the host starts it.', '希望围绕平台公开的接口组织应用，让平台决定宿主以什么方式启动它。'),
   references: [
     [text('Spore · Platform contracts', 'Spore · 平台契约'), semantics + '#s-platform'],
-    [text('Blood · Services, layers and errors', 'Blood · 服务、层与错误'), 'https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/effects.md'],
+    bloodServices,
     [text('Spore · Console platform and application', 'Spore · 终端平台与应用'), languageRepo + '/tree/' + exampleRevision + '/examples/platform'],
   ],
 };

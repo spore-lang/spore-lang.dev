@@ -1,7 +1,9 @@
 import type { HomepageLocale } from '../homepage-content';
 
 export const text = (en: string, zh: string) => ({ en, 'zh-CN': zh });
-type Text = Record<HomepageLocale, string>;
+export type Text = Record<HomepageLocale, string>;
+
+export type Reference = [title: Text, url: string];
 
 // Pin source links to the examples included in the downloads.
 export const exampleRevision = 'b25929f257b56bd0bb4c0d54a86b7eb5c2e36994';
@@ -22,7 +24,7 @@ export interface Comparison {
   design: { title: Text; body: Text };
   choosePeer: Text;
   chooseSpore: Text;
-  references: [title: Text, url: string][];
+  references: Reference[];
 }
 
 interface Sample {

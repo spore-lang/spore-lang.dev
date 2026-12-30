@@ -9,11 +9,18 @@ const sitemap = read('/sitemap.xml');
 const slugs = readdirSync(new URL('../examples/compare/', import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name);
 
+// The use-case directory also covers languages without a standalone code comparison.
+const groups = new Map([
+  ['use-cases/platforms', { languages: ['Blood', 'Roc', 'Spore'], peers: ['blood'] }],
+  ['use-cases/algorithms', { languages: ['Lean 4', 'F*', 'Spore'], peers: ['lean', 'fstar'] }],
+  ['use-cases/compilers', { languages: ['Rust', 'Rattle', 'Spore'], peers: ['rust', 'rattle'] }],
+]);
+
 for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
   const directory = prefix + '/compare/';
   assert.ok(read(prefix + '/index.html').includes('href="' + directory + '"'), 'Missing homepage link to ' + directory);
   const index = read(directory + 'index.html');
-  for (const slug of ['', ...slugs]) {
+  for (const slug of ['', ...groups.keys(), ...slugs]) {
     const path = directory + (slug ? slug + '/' : '');
     const html = read(path + 'index.html');
     assert.ok(html.includes('<html lang="' + locale + '"'), path);
@@ -25,8 +32,22 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
     }
     assert.doesNotMatch(html, /双方实测|复现实验|实测结果|Both tested|Reproduce the results/, path);
     if (!slug) continue;
+    const link = 'href="' + path + '"';
+    assert.ok(index.includes(link), 'Missing index entry for ' + path);
+    if (groups.has(slug)) {
+      const { languages, peers } = groups.get(slug);
+      assert.ok(index.includes(languages.join(' · ')), 'Missing language list for ' + path);
+      const rows = [...html.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)];
+      assert.deepEqual(rows.map(row => row[1]), languages, 'Wrong comparison group on ' + path);
+      assert.ok(html.includes('id="spore"') && html.includes('id="sources"'), path);
+      for (const peer of peers) {
+        const article = directory + peer + '/';
+        assert.ok(html.includes('href="' + article + '"'), 'Missing link to ' + article);
+        assert.ok(read(article + 'index.html').includes(link), 'Missing link from ' + article);
+      }
+      continue;
+    }
     assert.ok(html.includes('id="design"'), 'Missing design discussion on ' + path);
-    assert.ok(index.includes('href="' + path + '"'), 'Missing index entry for ' + path);
     const summary = html.match(/<dl[ >].*?<\/dl>/s)?.[0];
     assert.ok(summary && index.includes(summary), 'Keep the index and article summaries in sync for ' + path);
     for (const label of locale === 'en' ? ['In common', 'Key difference'] : ['共同点', '最大差异']) {

@@ -1,4 +1,6 @@
-import { type Comparison, semantics, text } from './model';
+import { type Comparison, type Reference, semantics, text } from './model';
+
+export const fstarRefinements: Reference = [text('F* · Refinements and SMT', 'F* · 精化类型与 SMT'), 'https://fstar-lang.org/tutorial/book/part1/part1_getting_off_the_ground.html'];
 
 export const fstar: Comparison = {
   slug: 'fstar',
@@ -45,6 +47,6 @@ export const fstar: Comparison = {
     '希望从输入的证据和所用的引理，直接读出返回值为什么满足条件。'),
   references: [
     [text('Spore · Refinements and evidence', 'Spore · 精化与证据'), semantics + '#s-refinement'],
-    [text('F* · Refinements and SMT', 'F* · 精化类型与 SMT'), 'https://fstar-lang.org/tutorial/book/part1/part1_getting_off_the_ground.html'],
+    fstarRefinements,
   ],
 };

@@ -4,9 +4,10 @@ import SiteLayout from '../../../components/SiteLayout.astro';
 import InlineCode from '../../../components/InlineCode.astro';
 import CopyButton from '../../../components/CopyButton.astro';
 import { archivePath, comparisons, comparePath, localeParam, locales } from '../../../data/comparisons';
+import { includesLanguage, languageList, useCaseRoute, useCases } from '../../../data/comparisons/use-cases';
 import { filesFor } from '../../../data/comparisons/examples';
 import type { Comparison } from '../../../data/comparisons/model';
-import { homepageCopyByLocale, type HomepageLocale } from '../../../data/homepage-content';
+import { homepageCopyByLocale, homepagePathByLocale, type HomepageLocale } from '../../../data/homepage-content';
 
 export function getStaticPaths() {
   return locales.flatMap(locale => comparisons.map(item => ({
@@ -30,6 +31,7 @@ const downloadLabel = item.examples.some(({ pair }) => pair.some(sample => sampl
   ? (zh ? '下载 Spore 示例' : 'Download Spore example')
   : (zh ? '下载示例' : 'Download examples');
 const directory = comparePath(locale);
+const related = useCases.filter(scenario => includesLanguage(scenario, item.language));
 ---
 
 <SiteLayout {locale} path={'compare/' + item.slug + '/'} title={title + ' · ' + item.topic[locale]} {description}>
@@ -76,6 +78,11 @@ const directory = comparePath(locale);
           <div><h3>{item.language}</h3><p>{item.choosePeer[locale]}</p></div>
           <div><h3>Spore</h3><p>{item.chooseSpore[locale]}</p></div>
         </div>
+        {related.map(scenario => (
+          <a class="scenario" href={homepagePathByLocale[locale] + useCaseRoute(scenario.slug)}>
+            {scenario.title[locale]} · {languageList(scenario)} →
+          </a>
+        ))}
       </section>
       <section id="sources">
         <div class="download">
@@ -134,6 +141,7 @@ const directory = comparePath(locale);
   code { font: 0.9rem/1.7 var(--font-code); font-variant-ligatures: none; }
   pre { padding: 1.25rem; white-space: pre-wrap; line-height: 1.5; tab-size: 2; }
   main :global(p code), figcaption :global(code) { white-space: normal; color: var(--example); }
+  .scenario { display: inline-block; margin: 1.25rem 1.5rem 0 0; font-weight: 550; }
   .download { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
   .download a {
     display: inline-flex;

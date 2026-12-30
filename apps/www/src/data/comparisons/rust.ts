@@ -1,4 +1,6 @@
-import { type Comparison, semantics, text } from './model';
+import { type Comparison, type Reference, semantics, text } from './model';
+
+export const rustBorrowing: Reference = [text('Rust · References and borrowing', 'Rust · 引用与借用'), 'https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html'];
 
 export const rust: Comparison = {
   slug: 'rust',
@@ -65,7 +67,7 @@ export const rust: Comparison = {
     [text('Spore · Purity and references', 'Spore · 纯度与引用'), semantics + '#s-purity'],
     [text('Rust · Functions', 'Rust · 函数'), 'https://doc.rust-lang.org/reference/items/functions.html'],
     [text('Rust · Const generics', 'Rust · 常量泛型'), 'https://doc.rust-lang.org/reference/items/generics.html#const-generics'],
-    [text('Rust · References and borrowing', 'Rust · 引用与借用'), 'https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html'],
+    rustBorrowing,
     [text('Rust · Interior mutability with Cell', 'Rust · Cell 与内部可变性'), 'https://doc.rust-lang.org/std/cell/struct.Cell.html'],
   ],
 };

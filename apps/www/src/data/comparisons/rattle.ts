@@ -1,8 +1,10 @@
-import { type Comparison, exampleRevision, semantics, text } from './model';
+import { type Comparison, type Reference, exampleRevision, semantics, text } from './model';
 import { languageRepo } from '../release.mjs';
 
 const revision = '3237c1496bb7566637d2bacf51c67d8c984d4e56';
 const source = 'https://github.com/anthropics/rattle/blob/' + revision;
+
+export const rattleContract: Reference = [text('Rattle · Original contract and execution assumptions', 'Rattle · 契约原文与执行假设'), source + '/rattle/examples/exprc/README.md'];
 
 export const rattle: Comparison = {
   slug: 'rattle',
@@ -52,7 +54,7 @@ export const rattle: Comparison = {
   chooseSpore: text('To reuse a pure interpreter directly in a specification and write the proof with the same functions and pattern matching as the program.', '希望直接复用程序里的纯函数来写规格，并用与实现相同的函数语法和模式匹配写证明。'),
   references: [
     [text('Spore · Functions and application', 'Spore · 函数与应用'), semantics + '#s-app'],
-    [text('Rattle · Original contract and execution assumptions', 'Rattle · 契约原文与执行假设'), source + '/rattle/examples/exprc/README.md'],
+    rattleContract,
     [text('Rattle · Trusted base', 'Rattle · 信任前提'), source + '/rattle/docs/THREAT_MODEL.md'],
     [text('Rattle · The role of AnTT', 'Rattle · AnTT 的作用'), source + '/README.md'],
     [text('Spore · Original exprc source', 'Spore · exprc 原始代码'), languageRepo + '/blob/' + exampleRevision + '/examples/exprc.sp'],

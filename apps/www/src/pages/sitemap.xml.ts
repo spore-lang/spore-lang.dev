@@ -1,11 +1,13 @@
 import type { APIContext } from 'astro';
 import { comparisons, comparePath, locales } from '../data/comparisons';
+import { useCaseRoute, useCases } from '../data/comparisons/use-cases';
 import { homepagePathByLocale } from '../data/homepage-content';
 
 export function GET({ site }: APIContext) {
   const pages = locales.flatMap(locale => [
     homepagePathByLocale[locale],
     comparePath(locale),
+    ...useCases.map(({ slug }) => homepagePathByLocale[locale] + useCaseRoute(slug)),
     ...comparisons.map(({ slug }) => comparePath(locale) + slug + '/'),
   ]);
   const urls = pages.map(path => '<url><loc>' + new URL(path, site).href + '</loc></url>');
