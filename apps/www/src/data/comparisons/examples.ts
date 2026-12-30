@@ -6,10 +6,16 @@ const sources = import.meta.glob<string>('../../../examples/compare/**/*.{sp,lea
 });
 
 export function filesFor(slug: string) {
-  const root = '../../../examples/compare/' + slug + '/';
+  const root = '../../../examples/compare/';
+  const folder = root + slug + '/';
   const files: Record<string, string> = {};
   for (const [path, content] of Object.entries(sources)) {
-    if (path.startsWith(root)) files[path.slice(root.length)] = content;
+    if (path.startsWith(folder)) files[path.slice(folder.length)] = content;
+  }
+  // Both comparisons use the same implementation and the same failing proof.
+  if (slug === 'lean' || slug === 'rust') {
+    files['Switch.sp'] = sources[root + 'Switch.sp'];
+    files['Stuck.sp'] = sources[root + 'Stuck.sp'];
   }
   if (slug === 'blood') {
     // The negative projects differ from their controls by exactly one edit each.

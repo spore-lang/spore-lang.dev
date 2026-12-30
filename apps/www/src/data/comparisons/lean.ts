@@ -6,26 +6,35 @@ export const lean: Comparison = {
   version: 'Lean 4.37.1',
   portrait: 'etch',
   evidence: 'paired',
-  topic: text('Equality proofs', '相等证明'),
-  question: text('Does flipping a switch twice restore its state?', '开关拨两次，一定回到原来的状态吗？'),
-  summary: text(
-    'Lean 4 and Spore both check a proof by cases. Lean offers tactics and direct proof terms. In Spore, the equation is the return type of a function.',
-    'Lean 4 和 Spore 都能按布尔值分情况证明。Lean 可以用策略，也可以直接写证明项。Spore 把要证明的等式写成函数的返回类型。'),
-  setup: text(
-    'For every Boolean b, require flip(flip(b)) = b. A function from Bool to Bool could always return true, so its signature alone cannot establish this law.',
-    '约定对任意布尔值 b，连续翻转两次都要满足 flip(flip(b)) = b。一个总是返回真的函数也能满足布尔值到布尔值的签名，所以还需要单独写出这条规律。'),
+  topic: text('Proof syntax', '证明语法'),
+  shared: text(
+    'Lean 4 and Spore both use dependent types to express and prove equations about programs.',
+    'Lean 4 和 Spore 都用依值类型来表达和证明程序的性质。'),
+  difference: text(
+    'The clearest difference is declaration syntax. Lean uses def for a function and theorem for its law. Spore uses fn for both and puts the law in the return type.',
+    'Lean 用 def 定义函数，用 theorem 声明定理。Spore 用同一种 fn 语法写程序和证明，把命题写在返回类型里。'),
   examples: [
     {
-      language: 'Lean 4', file: 'Switch.lean',
-      explanation: text(
-        'In `twice`, `cases` splits the goal and `rfl` closes both branches. The second theorem, `direct`, gives a proof term by pattern matching. Both establish the same proposition.',
-        '在 `twice` 中，`cases` 把目标分成两支，各用 `rfl` 完成证明。第二个定理 `direct` 直接用模式匹配写出证明项，两种写法证明同一个命题。'),
-    },
-    {
-      language: 'Spore', file: 'Switch.sp',
-      explanation: text(
-        'The result of `twice` is an identity proof (`~=`). In each branch the two flips reduce to the original value, so `refl` supplies the required evidence.',
-        '`twice` 返回相等证明，`~=` 表示恒等类型。在两个分支中，翻转两次的表达式都能归约到原值，因而可以用 `refl` 给出证明。'),
+      question: text(
+        'How do you write a function and prove its law?',
+        '同一条翻转定律，两种语法怎么写？'),
+      setup: text(
+        'Flipping a switch twice should restore its original state for every Boolean input b. Compare the declaration of the flip with the declaration of its proof, then look at how each proof handles the two cases.',
+        '开关拨两次，应当回到原来的状态。对任意布尔值 b，都要求 flip(flip(b)) = b。先看翻转函数和定理各自的声明，再看两边怎样分情况证明。'),
+      pair: [
+        {
+          language: 'Lean 4', file: 'Switch.lean',
+          explanation: text(
+            'In `twice`, `cases` splits the goal and `rfl` closes both branches. The second theorem, `direct`, gives a proof term by pattern matching. Both establish the same proposition.',
+            '在 `twice` 中，`cases` 把目标分成两支，各用 `rfl` 完成证明。第二个定理 `direct` 直接用模式匹配写出证明项，两种写法证明同一个命题。'),
+        },
+        {
+          language: 'Spore', file: 'Switch.sp',
+          explanation: text(
+            'The result of `twice` is an identity proof (`~=`). In each branch the two flips reduce to the original value, so `refl` supplies the required evidence.',
+            '`twice` 返回相等证明，`~=` 表示恒等类型。在两个分支中，翻转两次的表达式都能归约到原值，因而可以用 `refl` 给出证明。'),
+        },
+      ],
     },
   ],
   observations: [
@@ -56,6 +65,7 @@ export const lean: Comparison = {
     ['spore check --json Stuck.sp', 'reject', 'type_mismatch'],
   ],
   references: [
+    [text('Lean · Dependent type theory', 'Lean · 依值类型论'), 'https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/'],
     [text('Lean · Tactics and proof terms', 'Lean · 策略与证明项'), 'https://lean-lang.org/theorem_proving_in_lean4/Tactics/'],
     [text('Mathlib · Lean 4 mathematical library', 'Mathlib · Lean 4 数学库'), 'https://github.com/leanprover-community/mathlib4'],
   ],

@@ -6,26 +6,33 @@ export const fstar: Comparison = {
   version: 'F* 2026.12.20',
   portrait: 'ruler',
   evidence: 'paired',
-  topic: text('Refinement types', '精化类型'),
-  question: text('Who proves that a count stays nonnegative?', '计数加一后仍然非负，谁来证明？'),
-  summary: text(
-    'F* checks this increment without a handwritten lemma. In the tested Spore preview, returning n\u00a0+\u00a01 alone leaves a proof obligation. An explicit witness closes it.',
-    'F* 能验证这次加一，作者无需手写引理。在本次测试的 Spore 预览版中，直接返回 n\u00a0+\u00a01 缺少证据，需要显式给出非负证明。'),
-  setup: text(
-    'A count may be zero. A function taking and returning a count must establish that its result is at least zero for every allowed input. This is weaker than requiring an exact increment.',
-    '计数可以为零。输入和输出都使用非负计数类型，就要求每个合法输入都得到非负结果。这个条件比“结果必须恰好多一”更弱。'),
+  topic: text('Proof automation', '证明自动化'),
+  shared: text(
+    'Both languages can restrict a count to nonnegative integers and check that a function preserves the bound.',
+    '两者都能用精化类型限定非负计数，并检查函数是否保持这个下界。'),
+  difference: text(
+    'F* automatically proves that adding one preserves this bound. In the tested Spore preview, the author supplies evidence when constructing the result.',
+    'F* 自动证明计数加一后仍然非负。实测的 Spore 预览版要求作者在构造返回值时显式给出这份证明。'),
   examples: [
     {
-      language: 'F*', file: 'Seeds.fst',
-      explanation: text(
-        'The refinement makes `n >= 0` available when checking `n + 1 >= 0`. F* discharges the obligation in its normal verification pipeline, which can use an SMT solver. This run did not trace individual solver calls.',
-        '检查 `n + 1 >= 0` 时，输入的精化条件提供了 `n >= 0`。F* 在默认验证流程中完成检查，该流程可调用 SMT 求解器。本实验没有跟踪每一步是否调用了求解器。'),
-    },
-    {
-      language: 'Spore', file: 'CountFixed.sp',
-      explanation: text(
-        'The literal zero checks directly. For the variable input, `n.valid` supplies the existing bound and `Int.succ_nonneg` derives evidence for the successor. The result packages the value with this evidence.',
-        '字面量零可以直接通过检查。对于变量，`n.valid` 提供已有的非负证据，`Int.succ_nonneg` 据此证明后继仍然非负。返回值同时包含数值和证据。'),
+      question: text('Who proves that a count stays nonnegative?', '计数加一后仍然非负，谁来证明？'),
+      setup: text(
+        'A count may be zero. A function taking and returning a count must establish that its result is at least zero for every allowed input. This is weaker than requiring an exact increment.',
+        '计数可以为零。输入和输出都使用非负计数类型，就要求每个合法输入都得到非负结果。这个条件比“结果必须恰好多一”更弱。'),
+      pair: [
+        {
+          language: 'F*', file: 'Seeds.fst',
+          explanation: text(
+            'The refinement makes `n >= 0` available when checking `n + 1 >= 0`. F* discharges the obligation in its normal verification pipeline, which can use an SMT solver. This run did not trace individual solver calls.',
+            '检查 `n + 1 >= 0` 时，输入的精化条件提供了 `n >= 0`。F* 在默认验证流程中完成检查，该流程可调用 SMT 求解器。本实验没有跟踪每一步是否调用了求解器。'),
+        },
+        {
+          language: 'Spore', file: 'CountFixed.sp',
+          explanation: text(
+            'The literal zero checks directly. For the variable input, `n.valid` supplies the existing bound and `Int.succ_nonneg` derives evidence for the successor. The result packages the value with this evidence.',
+            '字面量零可以直接通过检查。对于变量，`n.valid` 提供已有的非负证据，`Int.succ_nonneg` 据此证明后继仍然非负。返回值同时包含数值和证据。'),
+        },
+      ],
     },
   ],
   observations: [

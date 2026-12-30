@@ -1,4 +1,5 @@
 ---
+import ComparisonSummary from '../../../components/ComparisonSummary.astro';
 import SiteLayout from '../../../components/SiteLayout.astro';
 import { comparisons, comparePath, localeParam, locales } from '../../../data/comparisons';
 import { sporeVersion } from '../../../data/comparisons/model';
@@ -27,8 +28,8 @@ const description = zh
       <div class="wrap">
         <h1>{title}</h1>
         <p>{zh
-          ? 'Spore 用同一套语法写程序、规格和证明。面对同一个问题，不同语言各自能检查什么？'
-          : 'Spore uses one syntax for programs, specifications and proofs. See what each language checks on a concrete example.'}</p>
+          ? 'Spore 用同一套语法写程序、规格和证明。它和你熟悉的语言有什么共同点，又在哪些地方做了不同的选择？'
+          : 'Spore uses one syntax for programs, specifications and proofs. Compare its design with familiar languages through working examples.'}</p>
       </div>
     </div>
     <div class="wrap directory">
@@ -42,8 +43,7 @@ const description = zh
                 <span>{item.topic[locale]}</span>
               </div>
               <div class="overview">
-                <strong>{item.question[locale]}</strong>
-                <p>{item.summary[locale]}</p>
+                <ComparisonSummary {locale} {item} />
               </div>
               <span class="method" data-kind={item.evidence}>
                 {item.evidence === 'paired' ? (zh ? '双方实测' : 'Both tested') : (zh ? '文档对照' : 'From docs')}
@@ -111,8 +111,7 @@ const description = zh
   img { image-rendering: pixelated; }
   h2 { font-size: 1.65rem; font-weight: 620; letter-spacing: -0.025em; }
   .subject span { display: block; margin-top: 0.35rem; color: var(--olive); font-size: 0.92rem; }
-  strong { font-weight: 600; font-size: 1.16rem; line-height: 1.45; }
-  .overview p, aside p { color: var(--ink-soft); margin-top: 0.4rem; line-height: 1.7; text-wrap: pretty; }
+  aside p { color: var(--ink-soft); margin-top: 0.4rem; line-height: 1.7; text-wrap: pretty; }
   .method {
     display: inline-flex;
     gap: 0.5rem;
@@ -125,7 +124,7 @@ const description = zh
   .method::before { content: ''; width: 0.52rem; height: 0.52rem; border-radius: 50%; background: currentColor; }
   .method[data-kind="documented"]::before { background: transparent; border: 1.5px solid; }
   svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 0.24em; }
+  a:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: 0.24em; }
   aside { margin-top: 2.5rem; max-width: 50rem; }
   aside h2 { font-size: 1.14rem; }
 
@@ -150,7 +149,6 @@ const description = zh
     .method { grid-column: 3; align-self: center; font-size: 0.8rem; }
     svg { grid-row: 1; width: 1.1rem; }
     .overview { grid-column: 1 / -1; grid-row: 2; }
-    strong { font-size: 1.06rem; }
-    .overview p { font-size: 0.95rem; }
+    .overview { font-size: 0.95rem; }
   }
 </style>

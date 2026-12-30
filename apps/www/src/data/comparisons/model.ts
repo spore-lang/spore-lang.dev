@@ -14,15 +14,12 @@ export interface Comparison {
   portrait: 'etch' | 'ruler' | 'silk' | 'pip' | 'orbit';
   evidence: 'paired' | 'documented';
   topic: Text;
-  question: Text;
-  summary: Text;
-  setup: Text;
+  shared: Text;
+  difference: Text;
   examples: {
-    language: string;
-    file: string;
-    excerpt?: [number, number];
-    quotation?: string;
-    explanation: Text;
+    question: Text;
+    setup: Text;
+    pair: [Sample, Sample];
   }[];
   observations: { title: Text; body: Text }[];
   limit: Text;
@@ -30,4 +27,12 @@ export interface Comparison {
   chooseSpore: Text;
   checks: [command: string, expected: 'pass' | 'reject', result?: string][];
   references: [title: Text, url: string][];
+}
+
+interface Sample {
+  language: string;
+  file: string;
+  excerpt?: [number, number];
+  quotation?: string;
+  explanation: Text;
 }

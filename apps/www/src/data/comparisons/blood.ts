@@ -7,26 +7,33 @@ export const blood: Comparison = {
   version: 'anomalyco/blood 0.0.25',
   portrait: 'pip',
   evidence: 'paired',
-  topic: text('Services and platforms', '服务依赖与平台'),
-  question: text('Who gives a program access to the console?', '谁把终端接到应用上？'),
-  summary: text(
-    'Blood declares service requirements on functions. In Spore, the application selects a platform that exposes an interface and connects the entry point to its host.',
-    'Blood 在函数签名中声明所需服务。Spore 应用选择一个平台，由平台公开接口，并把应用入口接到宿主。'),
-  setup: text(
-    'The Blood project here is anomalyco/blood. Its greeter prints a fixed string. The Spore console example echoes a command-line argument. Both write “hello”, but the question is where the dependency becomes visible and who supplies it.',
-    '这里讨论的是 anomalyco/blood。Blood 程序输出固定字符串，Spore 程序回显命令行参数。两者这次都写出“hello”。我们关心输出依赖在哪里可见，由谁提供。'),
+  topic: text('Host services', '宿主服务'),
+  shared: text(
+    'Both make a program’s dependency on a host service such as console output explicit.',
+    '两者都让程序显式声明对宿主服务的依赖，例如终端输出。'),
+  difference: text(
+    'The dependency appears at different levels. Blood lists required services on each function. In Spore the application selects a platform, which exposes modules and connects the entry point to the host.',
+    'Blood 在函数签名中列出所需服务。Spore 在应用层选择平台，由平台公开模块并把应用入口接到宿主。'),
   examples: [
     {
-      language: 'Blood', file: 'greeter/main.blood',
-      explanation: text(
-        'The helper and its caller declare `Stdio` in `needs`. The separate `fails` clause describes an I/O failure. A reader can identify the required service at the function boundary.',
-        '辅助函数和调用者都在 `needs` 中声明 `Stdio`。另一个子句 `fails` 描述可能发生的输入输出错误。读函数签名就能看见这里需要哪项服务。'),
-    },
-    {
-      language: 'Spore', file: 'console/console/spore.toml', excerpt: [6, 11],
-      explanation: text(
-        'The app selects `console` in its own manifest and imports `cli`. The platform manifest above exposes that module. In `bridge.sp`, `connect` supplies a runnable entry point for the host. The platform obtains arguments and maps exit values to process codes.',
-        '应用在自己的清单中选择 `console`，并导入 `cli`。上面是平台清单，它向应用公开这个模块。`bridge.sp` 中的 `connect` 把应用入口包装成宿主可以调用的函数。平台读取参数，并把退出结果转换为进程退出码。'),
+      question: text('Who gives a program access to the console?', '谁把终端接到应用上？'),
+      setup: text(
+        'The Blood project here is anomalyco/blood. Its greeter prints a fixed string. The Spore console example echoes a command-line argument. Both write “hello”, but the question is where the dependency becomes visible and who supplies it.',
+        '这里讨论的是 anomalyco/blood。Blood 程序输出固定字符串，Spore 程序回显命令行参数。两者这次都写出“hello”。我们关心输出依赖在哪里可见，由谁提供。'),
+      pair: [
+        {
+          language: 'Blood', file: 'greeter/main.blood',
+          explanation: text(
+            'The helper and its caller declare `Stdio` in `needs`. The separate `fails` clause describes an I/O failure. A reader can identify the required service at the function boundary.',
+            '辅助函数和调用者都在 `needs` 中声明 `Stdio`。另一个子句 `fails` 描述可能发生的输入输出错误。读函数签名就能看见这里需要哪项服务。'),
+        },
+        {
+          language: 'Spore', file: 'console/console/spore.toml', excerpt: [6, 11],
+          explanation: text(
+            'The app selects `console` in its own manifest and imports `cli`. The platform manifest above exposes that module. In `bridge.sp`, `connect` supplies a runnable entry point for the host. The platform obtains arguments and maps exit values to process codes.',
+            '应用在自己的清单中选择 `console`，并导入 `cli`。上面是平台清单，它向应用公开这个模块。`bridge.sp` 中的 `connect` 把应用入口包装成宿主可以调用的函数。平台读取参数，并把退出结果转换为进程退出码。'),
+        },
+      ],
     },
   ],
   observations: [

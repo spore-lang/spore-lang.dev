@@ -1,4 +1,5 @@
 ---
+import ComparisonSummary from '../../../components/ComparisonSummary.astro';
 import SiteLayout from '../../../components/SiteLayout.astro';
 import InlineCode from '../../../components/InlineCode.astro';
 import CopyButton from '../../../components/CopyButton.astro';
@@ -25,7 +26,7 @@ const zh = locale === 'zh-CN';
 const copy = homepageCopyByLocale[locale];
 const files = filesFor(item.slug);
 const title = (zh ? 'Spore 与 ' : 'Spore vs ') + item.language;
-const description = item.summary[locale];
+const description = [item.shared[locale], item.difference[locale]].join(zh ? '' : ' ');
 const paired = item.evidence === 'paired';
 const directory = comparePath(locale);
 ---
@@ -36,37 +37,39 @@ const directory = comparePath(locale);
       <header>
         <a class="back" href={directory}>← {zh ? '全部语言对比' : 'All comparisons'}</a>
         <h1>{title}</h1>
-        <p class="lead">{description}</p>
+        <div class="lead"><ComparisonSummary {locale} {item} /></div>
         <div class="evidence">
           <strong>{paired ? (zh ? '双方实测' : 'Both tested') : (zh ? 'Spore 实测 · ' + item.language + ' 文档对照' : 'Spore tested · ' + item.language + ' from docs')}</strong>
           <span>Spore {sporeVersion}</span>
           <span>{item.version}</span>
         </div>
       </header>
-      <section id="example">
-        <h2>{item.question[locale]}</h2>
-        <p>{item.setup[locale]}</p>
-        <div class="pair">
-          {item.examples.map(({ file, language, explanation, excerpt, quotation }, index) => {
-            const id = 'code-' + index;
-            const source = quotation ?? files[file].trimEnd();
-            const code = excerpt ? source.split('\n').slice(excerpt[0] - 1, excerpt[1]).join('\n') : source;
-            return (
-              <figure>
-                <div class="code">
-                  <div class="filename">
-                    <strong>{language}</strong>
-                    <span>{file}{(excerpt || quotation) && (zh ? ' · 节选' : ' · excerpt')}</span>
-                    <CopyButton {locale} target={id} label={copy.copyCode + ' · ' + language} />
+      {item.examples.map(({ question, setup, pair }, exampleIndex) => (
+        <section id={exampleIndex === 0 ? 'example' : 'example-' + (exampleIndex + 1)}>
+          <h2>{question[locale]}</h2>
+          <p>{setup[locale]}</p>
+          <div class="pair">
+            {pair.map(({ file, language, explanation, excerpt, quotation }, index) => {
+              const id = 'code-' + exampleIndex + '-' + index;
+              const source = quotation ?? files[file].trimEnd();
+              const code = excerpt ? source.split('\n').slice(excerpt[0] - 1, excerpt[1]).join('\n') : source;
+              return (
+                <figure>
+                  <div class="code">
+                    <div class="filename">
+                      <strong>{language}</strong>
+                      <span>{file}{(excerpt || quotation) && (zh ? ' · 节选' : ' · excerpt')}</span>
+                      <CopyButton {locale} target={id} label={copy.copyCode + ' · ' + language} />
+                    </div>
+                    <pre><code id={id}>{code}</code></pre>
                   </div>
-                  <pre><code id={id}>{code}</code></pre>
-                </div>
-                <figcaption><InlineCode text={explanation[locale]} /></figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      </section>
+                  <figcaption><InlineCode text={explanation[locale]} /></figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+      ))}
       <section id="results">
         <h2>{paired ? (zh ? '改动之后' : 'What changes the result?') : (zh ? '证明覆盖的范围' : 'Scope of the proofs')}</h2>
         {item.observations.map(({ title, body }) => (
@@ -146,7 +149,7 @@ const directory = comparePath(locale);
   header, section { padding-block: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
   .back { font-weight: 550; text-decoration: none; }
   .back:hover, nav a:hover { text-decoration: underline; }
-  .lead { font-size: clamp(1.08rem, 1.6vw, 1.33rem); max-width: 47rem; }
+  .lead { font-size: clamp(1rem, 1.48vw, 1.2rem); max-width: 50rem; }
   .evidence { display: flex; flex-wrap: wrap; gap: 0.38rem 1.35rem; margin-top: 1.45rem; color: var(--olive); font-size: 0.92rem; }
   .evidence strong { color: var(--example); font-weight: 600; }
   h2 + p, .download + p { margin-top: 0.85rem; }

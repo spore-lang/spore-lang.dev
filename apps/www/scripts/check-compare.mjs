@@ -25,7 +25,13 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
     }
     if (!slug) continue;
     assert.ok(index.includes('href="' + path + '"'), 'Missing index entry for ' + path);
-    assert.equal(html.match(/<pre[ >]/g)?.length, 2, 'Expected two static code samples on ' + path);
+    const summary = html.match(/<dl[ >].*?<\/dl>/s)?.[0];
+    assert.ok(summary && index.includes(summary), 'Keep the index and article summaries in sync for ' + path);
+    for (const label of locale === 'en' ? ['In common', 'Key difference'] : ['共同点', '最大差异']) {
+      assert.ok(summary.includes(label), 'Missing ' + label + ' on ' + path);
+    }
+    const samples = html.match(/<pre[ >]/g)?.length;
+    assert.equal(samples, slug === 'rust' ? 4 : 2, 'Missing code pair on ' + path);
     assert.ok(html.includes('href="/compare/examples/' + slug + '.zip"'), path);
   }
 }
