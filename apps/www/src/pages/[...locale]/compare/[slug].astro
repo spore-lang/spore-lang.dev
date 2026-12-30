@@ -1,0 +1,212 @@
+---
+import SiteLayout from '../../../components/SiteLayout.astro';
+import InlineCode from '../../../components/InlineCode.astro';
+import CopyButton from '../../../components/CopyButton.astro';
+import { archivePath, comparisons, comparePath, localeParam, locales } from '../../../data/comparisons';
+import { filesFor } from '../../../data/comparisons/examples';
+import { type Comparison, sporeTag, sporeVersion } from '../../../data/comparisons/model';
+import { homepageCopyByLocale, type HomepageLocale } from '../../../data/homepage-content';
+import { languageRepo } from '../../../data/release.mjs';
+
+export function getStaticPaths() {
+  return locales.flatMap(locale => comparisons.map(item => ({
+    params: { locale: localeParam(locale), slug: item.slug },
+    props: { locale, item },
+  })));
+}
+
+interface Props {
+  locale: HomepageLocale;
+  item: Comparison;
+}
+
+const { locale, item } = Astro.props;
+const zh = locale === 'zh-CN';
+const copy = homepageCopyByLocale[locale];
+const files = filesFor(item.slug);
+const title = (zh ? 'Spore 与 ' : 'Spore vs ') + item.language;
+const description = item.summary[locale];
+const paired = item.evidence === 'paired';
+const directory = comparePath(locale);
+---
+
+<SiteLayout {locale} path={'compare/' + item.slug + '/'} title={title + ' · ' + item.topic[locale]} {description}>
+  <main class="wrap">
+    <article>
+      <header>
+        <a class="back" href={directory}>← {zh ? '全部语言对比' : 'All comparisons'}</a>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+        <div class="evidence">
+          <strong>{paired ? (zh ? '双方实测' : 'Both tested') : (zh ? 'Spore 实测 · ' + item.language + ' 文档对照' : 'Spore tested · ' + item.language + ' from docs')}</strong>
+          <span>Spore {sporeVersion}</span>
+          <span>{item.version}</span>
+        </div>
+      </header>
+      <section id="example">
+        <h2>{item.question[locale]}</h2>
+        <p>{item.setup[locale]}</p>
+        <div class="pair">
+          {item.examples.map(({ file, language, explanation, excerpt, quotation }, index) => {
+            const id = 'code-' + index;
+            const source = quotation ?? files[file].trimEnd();
+            const code = excerpt ? source.split('\n').slice(excerpt[0] - 1, excerpt[1]).join('\n') : source;
+            return (
+              <figure>
+                <div class="code">
+                  <div class="filename">
+                    <strong>{language}</strong>
+                    <span>{file}{(excerpt || quotation) && (zh ? ' · 节选' : ' · excerpt')}</span>
+                    <CopyButton {locale} target={id} label={copy.copyCode + ' · ' + language} />
+                  </div>
+                  <pre><code id={id}>{code}</code></pre>
+                </div>
+                <figcaption><InlineCode text={explanation[locale]} /></figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </section>
+      <section id="results">
+        <h2>{paired ? (zh ? '改动之后' : 'What changes the result?') : (zh ? '证明覆盖的范围' : 'Scope of the proofs')}</h2>
+        {item.observations.map(({ title, body }) => (
+          <div class="finding">
+            <h3>{title[locale]}</h3>
+            <p><InlineCode text={body[locale]} /></p>
+          </div>
+        ))}
+        <p class="limit">{item.limit[locale]}</p>
+      </section>
+      <section id="choice">
+        <h2>{zh ? '如何选择' : 'When to choose each language'}</h2>
+        <div class="pair">
+          <div><h3>{item.language}</h3><p>{item.choosePeer[locale]}</p></div>
+          <div><h3>Spore</h3><p>{item.chooseSpore[locale]}</p></div>
+        </div>
+      </section>
+      <section id="reproduce">
+        <div class="download">
+          <h2>{zh ? '复现实验' : 'Reproduce the results'}</h2>
+          <a href={archivePath(item.slug)} download>
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2v10m-4-4 4 4 4-4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/>
+            </svg>
+            {zh ? '下载源码' : 'Download source'} · ZIP
+          </a>
+        </div>
+        <p>{paired
+          ? (zh ? '安装上面标注的工具版本，解压后在同一目录逐行运行。标为“拒绝”的命令预期会失败。' : 'Use the tool versions above. Run each command separately in the extracted directory. Commands marked “Rejected” are expected to fail.')
+          : (zh ? '压缩包只包含 Spore 示例。解压后在同一目录运行下列命令。Rattle 契约及其前提见下方原文。' : 'This archive contains only the Spore example. Run the commands in the extracted directory. The Rattle contract and its assumptions are linked below.')}</p>
+        <table>
+          <thead><tr><th scope="col">{zh ? '命令' : 'Command'}</th><th scope="col">{zh ? '实测结果' : 'Observed'}</th></tr></thead>
+          <tbody>
+            {item.checks.map(([command, expected, result]) => (
+              <tr>
+                <td><code>{command}</code></td>
+                <td>
+                  <strong class:list={{ pass: expected === 'pass' }}>
+                    {expected === 'pass' ? (zh ? '通过' : 'Passed') : (zh ? '拒绝' : 'Rejected')}
+                  </strong>
+                  {result && <code>{result}</code>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section id="sources">
+        <h2>{zh ? '原始资料' : 'Primary sources'}</h2>
+        <ul>
+          {item.references.map(([title, url]) => <li><a href={url}>{title[locale]}</a></li>)}
+          <li><a href={languageRepo + '/blob/' + sporeTag + '/docs/verification.md'}>{zh ? 'Spore · 验证覆盖的范围' : 'Spore · What is verified?'}</a></li>
+          <li><a href={languageRepo + '/releases/tag/' + sporeTag}>Spore {sporeVersion}</a></li>
+        </ul>
+      </section>
+    </article>
+    <nav aria-label={zh ? '其他语言对比' : 'Other comparisons'}>
+      <a href={directory}>← {copy.compare}</a>
+      {comparisons.filter(other => other.slug !== item.slug).map(other =>
+        <a href={directory + other.slug + '/'}>{other.language}</a>
+      )}
+    </nav>
+  </main>
+</SiteLayout>
+
+<style>
+  main.wrap { max-width: 66rem; line-height: 1.72; overflow-wrap: anywhere; }
+  a { color: var(--example); text-underline-offset: 0.22em; }
+  a:hover { text-decoration-thickness: 2px; }
+  h1, h2, h3, p, figure, pre { margin: 0; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; font-weight: 620; }
+  h1 { margin: 1rem 0; font-size: clamp(2.3rem, 5.2vw, 4rem); letter-spacing: -0.045em; }
+  h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); letter-spacing: -0.025em; }
+  :is(h1, h2):lang(zh) { letter-spacing: 0; line-height: 1.4; }
+  h3 { font-size: 1.21rem; margin-bottom: 0.6rem; }
+  p, figcaption { max-width: 49rem; color: var(--ink-soft); text-wrap: pretty; }
+  header, section { padding-block: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+  .back { font-weight: 550; text-decoration: none; }
+  .back:hover, nav a:hover { text-decoration: underline; }
+  .lead { font-size: clamp(1.08rem, 1.6vw, 1.33rem); max-width: 47rem; }
+  .evidence { display: flex; flex-wrap: wrap; gap: 0.38rem 1.35rem; margin-top: 1.45rem; color: var(--olive); font-size: 0.92rem; }
+  .evidence strong { color: var(--example); font-weight: 600; }
+  h2 + p, .download + p { margin-top: 0.85rem; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1.75rem; }
+  figure { display: grid; grid-template-rows: 1fr auto; gap: 1rem; }
+  .code { background: var(--forest); color: #f1f5e9; border-radius: 1rem; }
+  .filename {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 3.2rem;
+    padding-inline: 1.25rem 0.5rem;
+    border-bottom: 1px solid #ffffff26;
+    font-size: 0.88rem;
+  }
+  .filename strong { color: var(--sprout); font-weight: 600; }
+  .filename span { color: #d1e0d2; margin-right: auto; }
+  code { font: 0.9rem/1.7 var(--font-code); font-variant-ligatures: none; }
+  pre { padding: 1.25rem; white-space: pre-wrap; line-height: 1.5; tab-size: 2; }
+  main :global(p code), figcaption :global(code) { white-space: normal; color: var(--example); }
+  .finding { margin-top: 1.7rem; }
+  .limit { margin-top: 1.6rem; padding-left: 1rem; border-left: 3px solid var(--olive); }
+  .download { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .download a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.15rem;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2rem;
+    font-weight: 570;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .download a:hover { background: var(--olive); }
+  .download svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  table { width: 100%; table-layout: fixed; margin-top: 1.2rem; border-collapse: collapse; }
+  th, td { padding: 0.72rem 1rem; text-align: left; vertical-align: top; }
+  th { color: var(--ink-soft); font-size: 0.92rem; font-weight: 580; background: var(--field); }
+  th:first-child { width: 61%; }
+  td { border-bottom: 1px solid var(--line); }
+  td strong { margin-right: 1rem; font-size: 0.91rem; font-weight: 580; }
+  td .pass { color: var(--example); }
+  td:last-child code { display: inline-block; max-width: 100%; }
+  ul { padding-left: 1.25rem; margin: 1rem 0 0; }
+  li { margin-block: 0.35rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.8rem 1.5rem; padding-block: 2rem; }
+  nav a { font-weight: 550; text-decoration: none; }
+  nav a:first-child { margin-right: auto; }
+
+  @media (max-width: 53rem) {
+    .pair { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .evidence { gap: 0.3rem 0.85rem; }
+    .evidence strong { flex-basis: 100%; }
+    pre { padding: 1rem; }
+    code { font-size: 0.82rem; }
+    .filename { padding-left: 1rem; }
+    th, td { padding: 0.65rem 0.4rem; }
+    td strong { display: block; }
+    nav { column-gap: 1rem; }
+  }
+</style>

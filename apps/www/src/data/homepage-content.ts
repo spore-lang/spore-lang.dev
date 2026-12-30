@@ -5,12 +5,6 @@ export const homepagePathByLocale = {
   'zh-CN': '/zh/',
 } as const;
 
-export const homepageAlternateLinks = [
-  { hreflang: 'en', href: 'https://spore-lang.dev/' },
-  { hreflang: 'zh-CN', href: 'https://spore-lang.dev/zh/' },
-  { hreflang: 'x-default', href: 'https://spore-lang.dev/' },
-] as const;
-
 export const evolutionRepo = 'https://github.com/spore-lang/spore-evolution';
 
 export const growSteps = ['signature', 'implementation', 'property', 'proof'] as const;
@@ -30,6 +24,7 @@ export const homepageCopyByLocale = {
     docs: 'Docs',
     docsUrl: 'https://docs.spore-lang.dev/',
     tour: 'Code tour',
+    compare: 'Compare',
     friends: 'Friends',
     friendsTitle: 'Orbit and friends',
     promise: 'Send Orbit a letter with `n` seeds. The reply always holds `n + 1`.',
@@ -95,6 +90,7 @@ export const homepageCopyByLocale = {
     docs: '文档',
     docsUrl: 'https://docs.spore-lang.dev/zh/',
     tour: '代码导览',
+    compare: '语言对比',
     friends: '伙伴们',
     friendsTitle: '小孢和朋友们',
     promise: '给小孢寄去 `n` 粒种子，回信里就有 `n + 1` 粒。',
