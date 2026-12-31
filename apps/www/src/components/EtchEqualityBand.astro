@@ -1,0 +1,477 @@
+---
+import { Code } from 'astro:components';
+import InlineCode from './InlineCode.astro';
+import PixelIcon from './PixelIcon.astro';
+import { friends } from '../data/friends';
+import { type HomepageLocale } from '../data/homepage-content';
+import { etchBandData } from '../data/spore-bands';
+import spore from '../../../../shared/syntax/shiki.mjs';
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const { locale } = Astro.props;
+const friend = friends[4];
+const copy = friend[locale];
+const data = etchBandData[locale];
+---
+
+<section id="etch" class="band-dark" aria-labelledby="etch-title">
+  <div class="wrap layout">
+    <div class="narrative">
+      <div class="mascot-lockup">
+        <div class="sprite-stage">
+          <img
+            class="px-sprite pose-rest"
+            src={friend.portrait}
+            alt={copy.name}
+            width="160"
+            height="160"
+            loading="lazy"
+          />
+          <img
+            class="px-sprite pose-action"
+            src={friend.actionPortrait}
+            alt=""
+            width="160"
+            height="160"
+            loading="lazy"
+            aria-hidden="true"
+          />
+        </div>
+        <div class="mascot-meta">
+          <div class="mascot-line">
+            <span class="px-tile">{friend.letter}</span>
+            <span class="mascot-name">{copy.name} · {friend.name}</span>
+            <span class="px-chip">{friend.syntax}</span>
+          </div>
+          <p class="mascot-quote">“{copy.quote}”</p>
+        </div>
+      </div>
+
+      <h2 id="etch-title">{data.title}</h2>
+      <p class="lead"><InlineCode text={data.lead} /></p>
+      <p class="story"><InlineCode text={copy.story} /></p>
+    </div>
+
+    <div class="workbench px-frame">
+      <div class="bar">
+        <div class="tabs" role="radiogroup" aria-label={copy.feature}>
+          {data.tabs.map((tab, idx) => (
+            <label>
+              <input
+                type="radio"
+                name="etch-tab"
+                value={tab.id}
+                checked={idx === 0}
+              />
+              <span>{tab.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div class="panel" data-panel="utf8">
+        <div class="subbar">
+          <span class="prompt">{data.utf8.prompt}</span>
+          <div class="chips" role="radiogroup" aria-label={data.utf8.prompt}>
+            {data.utf8.splits.map((sp, idx) => (
+              <label class="toggle-chip">
+                <input
+                  type="radio"
+                  name="etch-split"
+                  value={sp.id}
+                  checked={idx === 0}
+                />
+                <span>{sp.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="split-visualizer">
+          {data.utf8.splits.map((sp) => (
+            <div class="split-trace" data-split={sp.id}>
+              <span>feed(feed(state, <b>[{sp.left}]</b>), <b>[{sp.right}]</b>)</span>
+              <span class="eq">~=</span>
+              <span>feed(state, <b>[E5 AD A2]</b>)</span>
+            </div>
+          ))}
+        </div>
+
+        <div class="code-body spore-code-dark">
+          <Code code={data.utf8.code} lang={spore} theme="night-owl" wrap />
+        </div>
+        <div class="result-bar">
+          <span class="status-tag">
+            <PixelIcon name="ok" size={14} />
+            {data.utf8.badge}
+          </span>
+          <p><InlineCode text={data.utf8.note} /></p>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="compiler">
+        <div class="code-body spore-code-dark">
+          <Code code={data.compiler.code} lang={spore} theme="night-owl" wrap />
+        </div>
+        <div class="result-bar">
+          <span class="status-tag">
+            <PixelIcon name="ok" size={14} />
+            {data.compiler.badge}
+          </span>
+          <p><InlineCode text={data.compiler.note} /></p>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="spec">
+        <div class="subbar">
+          <span class="prompt">{data.specCheck.prompt}</span>
+          <div class="chips" role="radiogroup" aria-label={data.specCheck.prompt}>
+            {data.specCheck.modes.map((m, idx) => (
+              <label class:list={['toggle-chip', { warn: m.ok }]}>
+                <input
+                  type="radio"
+                  name="etch-spec"
+                  value={m.id}
+                  checked={idx === 0}
+                />
+                <span>{m.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {data.specCheck.modes.map((m) => (
+          <div class="spec-view" data-spec={m.id}>
+            <div class="code-body spore-code-dark">
+              <Code code={m.code} lang={spore} theme="night-owl" wrap />
+            </div>
+            <div class:list={['result-bar', { warn: m.ok }]}>
+              <span class="status-tag">
+                <PixelIcon name={m.ok ? 'warning' : 'ok'} size={14} />
+                {m.badge}
+              </span>
+              <p><InlineCode text={m.note} /></p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band-dark {
+    background: var(--forest);
+    color: var(--forest-ink);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+    border-bottom: 2px solid var(--forest-edge);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: start;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .mascot-lockup {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .sprite-stage {
+    position: relative;
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+    display: grid;
+    place-items: end center;
+    background: var(--forest-deep);
+    border: 2px solid var(--forest-edge);
+    padding: 0.35rem;
+  }
+
+  .sprite-stage img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+  }
+
+  .pose-action {
+    opacity: 0;
+  }
+
+  .layout:has([value='compiler']:checked) .pose-rest,
+  .layout:has([value='spec']:checked) .pose-rest {
+    opacity: 0;
+  }
+
+  .layout:has([value='compiler']:checked) .pose-action,
+  .layout:has([value='spec']:checked) .pose-action {
+    opacity: 1;
+  }
+
+  .mascot-meta {
+    min-width: 0;
+  }
+
+  .mascot-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    --tile-bg: var(--sprout-bright);
+    --tile-fg: #0f2e1f;
+    --tile-edge: #9ac066;
+  }
+
+  .mascot-name {
+    font-weight: 650;
+    font-size: 0.98rem;
+    color: var(--sprout-bright);
+  }
+
+  .px-chip {
+    color: var(--sprout);
+  }
+
+  .mascot-quote {
+    margin: 0.45rem 0 0;
+    font-size: 0.94rem;
+    color: var(--forest-ink-soft);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.7rem, 2.75vw, 2.3rem);
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--forest-ink);
+  }
+
+  h2:lang(zh) {
+    letter-spacing: 0;
+  }
+
+  .lead {
+    margin: 1rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: var(--forest-ink-soft);
+    text-wrap: pretty;
+  }
+
+  .story {
+    margin: 0.85rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: var(--sprout);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--forest-edge);
+  }
+
+  .narrative :global(code),
+  .result-bar :global(code) {
+    color: var(--forest-ink);
+    background: var(--forest-deep);
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--forest-edge);
+  }
+
+  .workbench {
+    min-width: 0;
+    margin: 4px;
+    --px-bg: var(--forest-deep);
+    --px-edge: var(--forest-edge);
+    --px-shadow: #07110b99;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid var(--forest-edge);
+    background: var(--forest-panel);
+    padding: 0.35rem 0.75rem 0;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+  }
+
+  .tabs label {
+    position: relative;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--forest-ink-soft);
+    padding-inline: 0.25rem;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+
+  .tabs input,
+  .chips input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .tabs label:has(:focus-visible),
+  .toggle-chip:has(:focus-visible) {
+    outline: 2px solid var(--sprout-bright);
+    outline-offset: 2px;
+  }
+
+  .tabs label:has(:checked) {
+    color: var(--sprout-bright);
+    border-bottom-color: var(--sprout-bright);
+  }
+
+  .subbar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.7rem 1.25rem;
+    border-bottom: 1px solid #2a4536;
+    background: #0c1913;
+  }
+
+  .prompt {
+    font-size: 0.86rem;
+    font-weight: 550;
+    color: var(--forest-ink-soft);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .toggle-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.65rem;
+    font: 600 0.8rem/1.2 var(--font-code);
+    font-variant-numeric: tabular-nums;
+    color: var(--forest-ink-soft);
+    background: var(--forest-panel);
+    border: 1.5px solid var(--forest-edge);
+    cursor: pointer;
+  }
+
+  .toggle-chip:has(:checked) {
+    background: var(--sprout-bright);
+    border-color: var(--sprout-bright);
+    color: #0f2e1f;
+  }
+
+  .toggle-chip.warn:has(:checked) {
+    background: #ffda81;
+    border-color: #ffda81;
+    color: #1f1705;
+  }
+
+  .split-visualizer {
+    padding: 0.65rem 1.25rem;
+    background: #0a1510;
+    border-bottom: 1px solid #2a4536;
+    font: 550 0.84rem/1.45 var(--font-code);
+    font-variant-numeric: tabular-nums;
+    color: var(--forest-ink-soft);
+  }
+
+  .split-trace {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+  }
+
+  .split-trace b {
+    font-weight: 650;
+    color: var(--sprout-bright);
+  }
+
+  .split-trace .eq {
+    color: #ffba8b;
+    font-weight: 700;
+  }
+
+  .panel,
+  .spec-view {
+    display: none;
+  }
+
+  .workbench:has([value='utf8']:checked) [data-panel='utf8'],
+  .workbench:has([value='compiler']:checked) [data-panel='compiler'],
+  .workbench:has([value='spec']:checked) [data-panel='spec'],
+  .workbench:has([value='strong']:checked) [data-spec='strong'],
+  .workbench:has([value='tautology']:checked) [data-spec='tautology'] {
+    display: block;
+  }
+
+  .workbench:has([value='2-1']:checked) [data-split='2-1'],
+  .workbench:has([value='1-2']:checked) [data-split='1-2'],
+  .workbench:has([value='3-0']:checked) [data-split='3-0'] {
+    display: flex;
+  }
+
+  .code-body {
+    padding: 1.15rem 1.25rem;
+    overflow-x: auto;
+  }
+
+  .result-bar {
+    padding: 0.9rem 1.25rem 1rem;
+    border-top: 2px solid var(--forest-edge);
+    background: var(--forest-panel);
+  }
+
+  .result-bar.warn {
+    background: #2a2211;
+    border-top-color: #9e7f34;
+  }
+
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: 600 0.86rem/1.4 var(--font-code);
+    color: var(--sprout-bright);
+  }
+
+  .result-bar.warn .status-tag {
+    color: #ffda81;
+  }
+
+  .result-bar p {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--forest-ink-soft);
+  }
+
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+</style>

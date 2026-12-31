@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Spore
-description: "Spore is a warm, organic, developer-facing design system for spore-lang.dev. It starts from the information architecture discipline of MongoDB-style developer sites, then replaces the dark infrastructure aesthetic with the approved Spore brand-board direction: warm cream canvases, layered plant greens, rounded geometry, and a calm `grow with purpose` tone. The system should feel technical, trustworthy, collaborative, and alive. It is for a programming language website, not a retail brand and not a neon AI landing page."
+description: "Spore uses a warm botanical pixel-craft design system for spore-lang.dev. It combines high-clarity developer information architecture with the 2026.12.27 Spore pixel cast and D2 brand palette: warm cream canvases, layered pine greens, stepped pixel-corner frames, crisp geometric vector wordmark, and legible modern typography."
 
 sources:
   primary-reference: "Adapted from the MongoDB DESIGN.md structure for developer-site composition"
@@ -22,19 +22,30 @@ brand-keywords:
 colors:
   ink: "#0F2E1F"
   ink-soft: "#244032"
-  olive: "#4F6C58"
-  sage: "#8BA888"
+  olive: "#47634F"
+  edge: "#335236"
+  sage: "#86A883"
   sprout: "#C7DEA6"
+  sprout-bright: "#D0E889"
   canvas: "#F6F6F1"
   canvas-soft: "#FBFBF8"
-  shell: "#EEF1E8"
-  hairline: "#D9DDD4"
+  shell: "#F1EDE0"
+  hairline: "#CAD4C4"
+  hairline-strong: "#92AA93"
   stone: "#ABAFA9"
-  on-dark: "#F6F6F1"
-  success-soft: "#E8F2DA"
-  focus-ring: "#8BA888"
-  code-surface: "#163126"
-  code-ink: "#ECF4E8"
+  on-dark: "#F1F5E9"
+  on-dark-soft: "#C9DBCC"
+  forest: "#14251C"
+  forest-panel: "#193227"
+  forest-deep: "#0E1E17"
+  forest-edge: "#3D5D49"
+  success: "#245936"
+  success-soft: "#E6F2DC"
+  warn: "#A83E20"
+  warn-soft: "#FBF0EA"
+  focus-ring: "#86A883"
+  code-surface: "#0E1E17"
+  code-ink: "#F1F5E9"
 
 typography:
   hero-display:
@@ -99,13 +110,14 @@ typography:
     lineHeight: 1.6
 
 rounded:
-  xs: 6px
-  sm: 10px
-  md: 14px
-  lg: 18px
-  xl: 24px
-  xxl: 32px
-  full: 9999px
+  none: 0px
+  xs: 0px
+  sm: 0px
+  md: 0px
+  lg: 0px
+  xl: 0px
+  xxl: 0px
+  full: 0px
 
 spacing:
   xxs: 4px
@@ -120,8 +132,8 @@ spacing:
   hero: 136px
 
 shadows:
-  soft-card: "0 8px 24px rgba(15, 46, 31, 0.06)"
-  float-soft: "0 14px 40px rgba(15, 46, 31, 0.10)"
+  pixel-frame: "0 -2px var(--px-bg), 0 2px var(--px-bg), 2px 0 var(--px-bg), -2px 0 var(--px-bg), 0 -4px var(--px-edge), 4px 0 var(--px-edge), -4px 0 var(--px-edge), 0 4px var(--px-edge), 2px 2px var(--px-edge), 2px -2px var(--px-edge), -2px 2px var(--px-edge), -2px -2px var(--px-edge), 0 7px var(--px-shadow)"
+  pixel-btn: "0 -2px var(--px-bg), 0 2px var(--px-bg), 2px 0 var(--px-bg), -2px 0 var(--px-bg), 0 -4px var(--px-edge), 4px 0 var(--px-edge), -4px 0 var(--px-edge), 0 4px var(--px-edge), 2px 2px var(--px-edge), 2px -2px var(--px-edge), -2px 2px var(--px-edge), -2px -2px var(--px-edge)"
 
 components:
   button-primary:
@@ -217,11 +229,11 @@ apps:
 
 dos:
   - "Use warm cream and plant-green surfaces as the default visual world."
-  - "Prefer rounded, seed-like, shell-like geometry over sharp enterprise rectangles."
+  - "Pair stepped pixel frames, crisp 16x16 pixel icons, and pixelated lossless sprites with crisp Geist Variable prose and Maple Mono code."
+  - "Structure the homepage around the five S-P-O-R-E companions and verified compiler workbenches."
   - "Write concise, confident product copy with gentle warmth."
   - "Preserve bilingual parity across English and Simplified Chinese pages."
-  - "Use the mascot as hero art or storytelling support, not as a repeating sticker."
-  - "Use the Hole Orbit wordmark and the small pixel sprout described below."
+  - "Keep the Hole Orbit wordmark vector-crisp and use the pixel sprout for compact marks."
 
 donts:
   - "Do not use neon green, cyber blue, or purple gradient AI cliches."
@@ -247,8 +259,10 @@ clear story about emergence from a hole into a complete, collaborative organism.
 1. **Growth over velocity.** Favor images and layouts that suggest unfolding,
    refinement, and maturity rather than hype, speed lines, or aggressive launch
    energy.
-2. **Organic geometry.** Use rounded corners, loops, capsules, seeds, shells, and
-   gentle curves. Straight lines are supporting structure, not the star.
+2. **Botanical pixel-craft.** Match interactive containers, buttons, letter
+   tiles, and 16x16 icons to the stepped pixel silhouettes of the 2026.12.27
+   sprite cast, while keeping the Hole Orbit geometric wordmark, UI prose, and
+   source code razor-sharp.
 3. **Developer clarity.** Even when the page is brand-forward, information design
    stays crisp: strong headings, short sections, clear CTA hierarchy, obvious docs
    entry points, and code that remains readable.
@@ -330,13 +344,14 @@ in dark mode. Check the live layouts before updating the image.
 
 ## Shared component behavior
 
-- **Buttons** are rounded and calm. Primary buttons should read dependable, not
-  urgent or sales-driven.
-- **Cards** are light, slightly elevated, and roomy. They should feel like calm
-  sheets or shells on a warm desk, not floating glass.
-- **Code blocks** can use a deep green-dark surface for contrast, but keep syntax
-  colors restrained and readable.
-- **Focus states** should use the sage/focus-ring range and stay accessible.
+- **Buttons** use stepped pixel frames with 2px corner notches and tactile press
+  feedback. Primary actions use pine ink on light surfaces and sprout green on
+  dark surfaces.
+- **Workbenches and ledgers** separate sections with hairline borders or deep pine
+  contrast bands rather than floating blurred cards.
+- **Code blocks** use deep pine contrast with Spore Shiki syntax highlighting.
+- **Focus states** use high-contrast olive or sprout outlines anchored to the
+  pixel perimeter.
 
 ## Page patterns
 
@@ -348,12 +363,13 @@ and dark modes. Use the same controls on the homepage, docs and blog.
 
 ### Homepage (`apps/www`)
 
-- Pair the wordmark and proof sequence with two actions. The primary action
-  leads to installation. The other copies the localized setup prompt for an agent.
-- Offer the official script first, then uv and direct downloads. Keep the full
-  prompt available for review and manual copying.
-- Show how the proof works and offer the complete example for download before
-  revealing local run commands. Keep source builds in the contributor guide.
+- Pair the hero wordmark and `GrowProof` sequence with an embedded
+  Terminal / Coding Agent quickstart widget and immediate S-P-O-R-E anchor rail.
+- Highlight each letter of **S-P-O-R-E** (Silk signatures, Pip purity and
+  platforms, Orbit open holes and `check-fill`, Ruler refinements and erasure,
+  Etch real-program equality proofs) with interactive, verifiable `.sp` examples.
+- Present an honest verification boundary pipeline and pick-your-path index,
+  closing with the five-character thread illustration above the footer.
 
 ### Docs (`apps/docs`)
 

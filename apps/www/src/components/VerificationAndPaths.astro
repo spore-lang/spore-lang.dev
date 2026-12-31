@@ -1,0 +1,433 @@
+---
+import InlineCode from './InlineCode.astro';
+import PixelIcon from './PixelIcon.astro';
+import { friends } from '../data/friends';
+import { type HomepageLocale } from '../data/homepage-content';
+import { verificationBandData } from '../data/spore-bands';
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const { locale } = Astro.props;
+const data = verificationBandData[locale];
+const friendByKey = Object.fromEntries(friends.map((f) => [f.key, f]));
+---
+
+<section id="verification" class="verify-band" aria-labelledby="verify-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="verify-title">{data.verifyTitle}</h2>
+      <p class="section-lead">{data.verifyLead}</p>
+    </div>
+
+    <div class="pipeline">
+      {data.pipeline.map((stage, index) => (
+        <div class="stage-wrap">
+          <div class="stage px-frame">
+            <div class="stage-title">{stage.title}</div>
+            <p><InlineCode text={stage.detail} /></p>
+          </div>
+          {index < data.pipeline.length - 1 && (
+            <span class="stage-arrow" aria-hidden="true">
+              <PixelIcon name="arrow-right" size={16} />
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+
+    <div class="boundaries">
+      {data.boundaries.map((col) => (
+        <div class="boundary-col">
+          <h3><InlineCode text={col.heading} /></h3>
+          <ul>
+            {col.points.map((pt) => (
+              <li><InlineCode text={pt} /></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="peers-block" id="compare">
+      <div class="subhead">
+        <h2>{data.compareTitle}</h2>
+        <p>{data.compareLead}</p>
+      </div>
+      <div class="peer-table">
+        {data.peers.map((peer) => {
+          const f = friendByKey[peer.friendKey];
+          const fc = f[locale];
+          return (
+            <div class="peer-row">
+              <div class="peer-who">
+                <span class="px-tile">{f.letter}</span>
+                <img
+                  class="px-sprite"
+                  src={f.portrait}
+                  alt={fc.name}
+                  width="36"
+                  height="36"
+                  loading="lazy"
+                />
+                <div class="peer-names">
+                  <strong>Spore vs {peer.language}</strong>
+                  <span>{peer.focus}</span>
+                </div>
+              </div>
+              <p class="peer-summary"><InlineCode text={peer.summary} /></p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="paths-block">
+      <h2>{data.pathsTitle}</h2>
+      <div class="paths-grid">
+        {data.paths.map((item) => (
+          <a class="path-row" href={item.href}>
+            <div class="path-copy">
+              <strong>{item.title}</strong>
+              <p><InlineCode text={item.detail} /></p>
+            </div>
+            <PixelIcon name="arrow-right" size={16} />
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <figure class="thread-closure">
+      <div class="thread-mat px-frame">
+        <img
+          class="px-sprite"
+          src="/thread.webp"
+          alt={data.threadAlt}
+          width="2062"
+          height="763"
+          decoding="async"
+        />
+      </div>
+      <figcaption>{data.threadCaption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .verify-band {
+    background: var(--paper);
+    color: var(--ink);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(2.5rem, 4vw, 4rem);
+  }
+
+  .section-head {
+    max-width: 46rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 2.85vw, 2.35rem);
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  h2:lang(zh) {
+    letter-spacing: 0;
+  }
+
+  .section-lead {
+    margin: 0.9rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .stage-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .stage {
+    flex: 1;
+    min-width: 0;
+    margin: 4px;
+    padding: 0.95rem 1.05rem;
+    --px-bg: var(--paper-soft);
+    --px-edge: var(--edge);
+    --px-shadow: var(--px-drop);
+  }
+
+  .stage-title {
+    font: 650 0.95rem/1.35 var(--font-ui);
+    color: var(--ink);
+  }
+
+  .stage p {
+    margin: 0.45rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .stage-arrow {
+    color: var(--olive);
+    flex: none;
+  }
+
+  .boundaries {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 2.25rem;
+    border-top: 2px solid var(--line-strong);
+    border-bottom: 2px solid var(--line-strong);
+  }
+
+  .boundary-col {
+    padding: 1.35rem 1.4rem 1.45rem;
+    border-right: 1px solid var(--line);
+  }
+
+  .boundary-col:first-child {
+    padding-left: 0;
+  }
+
+  .boundary-col:last-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .boundary-col h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.02rem;
+    font-weight: 640;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .boundary-col ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.91rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+  }
+
+  .boundary-col li + li {
+    margin-top: 0.45rem;
+  }
+
+  .verify-band :global(code) {
+    color: var(--example);
+    background: var(--field);
+    padding: 0.06em 0.32em;
+    border: 1px solid var(--line);
+  }
+
+  .peers-block,
+  .paths-block {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .subhead p {
+    margin: 0.7rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+    max-width: 44rem;
+  }
+
+  .peer-table {
+    margin-top: 1.4rem;
+    border-top: 2px solid var(--line-strong);
+  }
+
+  .peer-row {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .peer-who {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    --tile-bg: var(--field);
+    --tile-fg: var(--ink);
+    --tile-edge: var(--edge);
+  }
+
+  .peer-who img {
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: none;
+  }
+
+  .peer-names {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .peer-names strong {
+    font-size: 0.96rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .peer-names span {
+    font-size: 0.84rem;
+    color: var(--olive);
+    font-weight: 550;
+  }
+
+  .peer-summary {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.4rem;
+    border-top: 2px solid var(--line-strong);
+    border-bottom: 2px solid var(--line-strong);
+  }
+
+  .path-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.3rem 1.4rem;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color 140ms;
+  }
+
+  .path-row:nth-child(odd) {
+    padding-left: 0.25rem;
+  }
+
+  .path-row:nth-child(even) {
+    padding-right: 0.25rem;
+    border-right: 0;
+  }
+
+  .path-row:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .path-row:hover {
+    background: var(--field);
+  }
+
+  .path-copy strong {
+    display: block;
+    font-size: 1.04rem;
+    font-weight: 640;
+    color: var(--ink);
+  }
+
+  .path-copy p {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .thread-closure {
+    margin: clamp(3rem, 5vw, 4.25rem) 0 0;
+  }
+
+  .thread-mat {
+    margin: 4px;
+    padding: 0.75rem;
+    --px-bg: #faf4df;
+    --px-edge: var(--edge);
+    --px-shadow: var(--px-drop);
+  }
+
+  .thread-mat img {
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: 0.85rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--olive);
+    font-weight: 550;
+  }
+
+  @media (max-width: 64rem) {
+    .pipeline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stage-arrow {
+      display: none;
+    }
+
+    .boundaries {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .boundary-col {
+      padding: 1.15rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .boundary-col:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .pipeline,
+    .paths-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .peer-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+
+    .path-row {
+      padding: 1.1rem 0.25rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .path-row:nth-last-child(-n + 2) {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .path-row:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>

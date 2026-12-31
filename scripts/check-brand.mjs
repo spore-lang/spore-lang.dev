@@ -27,9 +27,25 @@ function checkGrid(name, width, height) {
   assert.deepEqual([(size & 0x3fff) + 1, ((size >>> 14) & 0x3fff) + 1], [width, height], name);
 }
 
-for (const name of ['silk', 'pip', 'orbit', 'ruler', 'etch']) {
+for (const name of [
+  'silk',
+  'silk-action',
+  'pip',
+  'pip-action',
+  'orbit',
+  'orbit-action',
+  'orbit-left',
+  'ruler',
+  'ruler-action',
+  'etch',
+  'etch-action',
+]) {
   checkGrid('friends/' + name, 160, 160);
 }
 checkGrid('orbit', 24 * 160, 5 * 160);
 checkGrid('clearing', 768, 320);
 checkGrid('clearing-mobile', 416, 624);
+
+const thread = asset('www/public/thread.webp');
+assert.equal(thread.toString('ascii', 0, 4), 'RIFF', 'thread.webp must have a RIFF header');
+assert.equal(thread.toString('ascii', 8, 12), 'WEBP', 'thread.webp must be a WebP image');
