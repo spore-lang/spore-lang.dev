@@ -48,3 +48,15 @@ jobs:
 
       - name: Check Cloudflare Worker bundles and static assets
         run: pnpm check:workers
+
+  required:
+    name: All Required Checks Passed (Tests)
+    needs: [workspace]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
