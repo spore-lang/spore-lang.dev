@@ -6,7 +6,6 @@ export const friends = [
     syntax: 'fn',
     anchor: '#silk',
     portrait: '/friends/silk.webp',
-    actionPortrait: '/friends/silk-action.webp',
     height: 64,
     tour: 'signature',
     en: {
@@ -36,7 +35,6 @@ export const friends = [
     syntax: '~>',
     anchor: '#pip',
     portrait: '/friends/pip.webp',
-    actionPortrait: '/friends/pip-action.webp',
     height: 84,
     example: 'effects',
     en: {
@@ -66,7 +64,6 @@ export const friends = [
     syntax: '@{}',
     anchor: '#tour',
     portrait: '/friends/orbit.webp',
-    actionPortrait: '/friends/orbit-action.webp',
     height: 100,
     tour: 'implementation',
     en: {
@@ -96,7 +93,6 @@ export const friends = [
     syntax: 'when',
     anchor: '#ruler',
     portrait: '/friends/ruler.webp',
-    actionPortrait: '/friends/ruler-action.webp',
     height: 76,
     example: 'refinement',
     en: {
@@ -126,7 +122,6 @@ export const friends = [
     syntax: '~=',
     anchor: '#etch',
     portrait: '/friends/etch.webp',
-    actionPortrait: '/friends/etch-action.webp',
     height: 79,
     tour: 'counterexample',
     en: {

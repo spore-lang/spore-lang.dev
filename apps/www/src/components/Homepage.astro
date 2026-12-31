@@ -1,6 +1,6 @@
 ---
 import '../styles/fonts.css';
-import '../styles/pixel.css';
+import '../styles/surface.css';
 import PreferenceHead from '../../../../shared/preferences/Head.astro';
 import Preferences from '../../../../shared/preferences/Preferences.astro';
 import { friends } from '../data/friends';
@@ -12,15 +12,14 @@ import {
   homepagePathByLocale,
   type HomepageLocale,
 } from '../data/homepage-content';
-import { archives, languageRepo, release, shell, uv, version } from '../data/release.mjs';
-import { agentPrompt } from '../data/release.mjs';
+import { agentPrompt, archives, languageRepo, release, shell, uv, version } from '../data/release.mjs';
 import CopyButton from './CopyButton.astro';
 import EtchEqualityBand from './EtchEqualityBand.astro';
 import FactLedger from './FactLedger.astro';
 import GrowProof from './GrowProof.astro';
+import Icon from './Icon.astro';
 import OrbitHolesBand from './OrbitHolesBand.astro';
 import PipPurityBand from './PipPurityBand.astro';
-import PixelIcon from './PixelIcon.astro';
 import RulerRefinementBand from './RulerRefinementBand.astro';
 import SilkSignatureBand from './SilkSignatureBand.astro';
 import VerificationAndPaths from './VerificationAndPaths.astro';
@@ -57,15 +56,18 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     <header>
       <nav class="wrap" aria-label={copy.nav}>
         <a class="brand-home" href="#top" aria-label="Spore">
-          <img class="px-sprite" src="/favicon.svg" width="32" height="32" alt="" />
+          <img src="/favicon.svg" width="30" height="30" alt="" />
         </a>
-        <a href="#silk">{copy.navSpore}</a>
-        <a class="verify-link" href="#verification">{copy.navVerify}</a>
         <a href={copy.docsUrl}>{copy.docs}</a>
-        <a class="blog-link" href={blogUrls[locale]}>{copy.blog}</a>
+        <a href={blogUrls[locale]}>{copy.blog}</a>
         <a href={languageRepo} aria-label="GitHub" class="github">
           <svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true">
-            <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.21-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.67 7.67 0 0 1 8 3.75c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49l-.01 2.3c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+            <path
+              fill="currentColor"
+              stroke="none"
+              fill-rule="evenodd"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.21-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.67 7.67 0 0 1 8 3.75c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.74.54 1.49l-.01 2.3c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
           </svg>
           <span>GitHub</span>
         </a>
@@ -76,16 +78,16 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     <main>
       <div class="hero">
         <picture>
-          <source media="(max-width: 47.99rem)" srcset="/clearing-mobile.webp" />
+          <source media="(max-width: 47.99rem)" srcset="/meadow-mobile.webp" />
           <img
-            src="/clearing.webp"
+            src="/meadow.webp"
             alt={copy.illustration}
-            width="768"
-            height="320"
+            width="1672"
+            height="941"
             fetchpriority="high"
           />
         </picture>
-        <div class="wrap hero-wrap">
+        <div class="wrap hero-grid">
           <div class="hero-copy">
             <h1><img src="/spore-wordmark.svg" width="4899" height="1295" alt="Spore" /></h1>
             <a class="preview-pill" href={release}>
@@ -95,75 +97,74 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
             <p class="hero-lead">{copy.lead} <span>{copy.emphasis}</span></p>
             <p class="hero-sub">{copy.sublead}</p>
 
-            <div id="install" class="quickstart px-frame">
+            <div id="install" class="quickstart card-frame">
               <div class="qs-tabs" role="radiogroup" aria-label={copy.install}>
                 <label>
                   <input type="radio" name="hero-install" value="terminal" checked />
-                  <span><PixelIcon name="terminal" size={14} />{copy.heroTabs.terminal}</span>
+                  <span><Icon name="terminal" size={15} />{copy.heroTabs.terminal}</span>
                 </label>
                 <label>
                   <input type="radio" name="hero-install" value="agent" />
-                  <span><PixelIcon name="agent" size={14} />{copy.heroTabs.agent}</span>
+                  <span><Icon name="agent" size={15} />{copy.heroTabs.agent}</span>
                 </label>
                 <label>
                   <input type="radio" name="hero-install" value="packages" />
-                  <span><PixelIcon name="package" size={14} />{copy.heroTabs.packages}</span>
+                  <span><Icon name="package" size={15} />{copy.heroTabs.packages}</span>
                 </label>
               </div>
 
-              <div class="qs-panel" data-qs="terminal">
-                <div class="qs-cmd">
-                  <code id="shell">{shell}</code>
-                  <CopyButton locale={locale} target="shell" label={copy.copyShell} />
+              <div class="qs-body scroll-area">
+                <div class="qs-panel" data-qs="terminal">
+                  <div class="qs-cmd">
+                    <code id="shell">{shell}</code>
+                    <CopyButton locale={locale} target="shell" label={copy.copyShell} />
+                  </div>
+                  <p class="qs-note">{copy.heroInstallNote}</p>
                 </div>
-                <p class="qs-note">{copy.heroInstallNote}</p>
-              </div>
 
-              <div class="qs-panel" data-qs="agent">
-                <p class="qs-agent-lead">{copy.heroAgentLead}</p>
-                <div class="qs-agent-actions">
-                  <CopyButton
-                    locale={locale}
-                    target="agent-prompt"
-                    label={copy.copyPrompt}
-                    success={copy.promptCopied}
-                  >
-                    {copy.copyPrompt}
-                  </CopyButton>
+                <div class="qs-panel" data-qs="agent">
+                  <p class="qs-agent-lead">{copy.heroAgentLead}</p>
+                  <div class="qs-agent-actions">
+                    <CopyButton
+                      locale={locale}
+                      target="agent-prompt"
+                      label={copy.copyPrompt}
+                      success={copy.promptCopied}
+                    >
+                      {copy.copyPrompt}
+                    </CopyButton>
+                  </div>
+                  <details class="prompt-details">
+                    <summary>{copy.readPrompt}</summary>
+                    <pre id="agent-prompt" class="scroll-area">{agentPrompt(locale)}</pre>
+                  </details>
                 </div>
-                <details class="prompt-details">
-                  <summary>{copy.readPrompt}</summary>
-                  <pre id="agent-prompt">{agentPrompt(locale)}</pre>
-                </details>
-              </div>
 
-              <div class="qs-panel" data-qs="packages">
-                <div class="qs-cmd">
-                  <code id="uv">{uv}</code>
-                  <CopyButton locale={locale} target="uv" label={copy.copyUv} />
-                </div>
-                <p class="qs-note">{copy.heroUvNote}</p>
-                <div class="qs-archives">
-                  {archives.map(({ name, href }) => (
-                    <a href={href}>{name}</a>
-                  ))}
+                <div class="qs-panel" data-qs="packages">
+                  <div class="qs-cmd">
+                    <code id="uv">{uv}</code>
+                    <CopyButton locale={locale} target="uv" label={copy.copyUv} />
+                  </div>
+                  <p class="qs-note">{copy.heroUvNote}</p>
+                  <div class="qs-archives">
+                    {archives.map(({ name, href }) => (
+                      <a href={href}>{name}</a>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
             <div class="actions">
-              <a class="px-btn px-btn-primary" href={copy.docsUrl}>
+              <a class="btn btn-primary" href={copy.docsUrl}>
                 {copy.getStarted}
-                <PixelIcon name="arrow-right" size={15} />
-              </a>
-              <a class="px-btn px-btn-secondary" href="#silk">
-                {copy.browseSpore}
-                <PixelIcon name="arrow-down" size={15} />
+                <Icon name="arrow-right" size={16} />
               </a>
             </div>
           </div>
+
+          <GrowProof locale={locale} />
         </div>
-        <GrowProof locale={locale} />
       </div>
 
       <nav class="anchor-rail" aria-label={copy.anchorRailLabel}>
@@ -173,18 +174,17 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
             return (
               <a class="rail-item" href={friend.anchor}>
                 <img
-                  class="px-sprite"
+                  class="mascot-img"
                   src={friend.portrait}
                   alt={fc.name}
                   width="56"
                   height="56"
-                  style={`--h-ratio: ${friend.height / 100}`}
                 />
                 <div class="rail-meta">
                   <div class="rail-top">
-                    <span class="px-tile">{friend.letter}</span>
+                    <span class="letter-badge">{friend.letter}</span>
                     <strong>{fc.name}</strong>
-                    <span class="px-chip">{friend.syntax}</span>
+                    <span class="syntax-pill">{friend.syntax}</span>
                   </div>
                   <span class="rail-feature">{fc.shortFeature}</span>
                 </div>
@@ -228,7 +228,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   :global(:focus-visible) {
-    outline: 3px solid var(--olive);
+    outline: 2.5px solid var(--olive);
     outline-offset: 3px;
   }
 
@@ -258,17 +258,17 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     top: 0;
     z-index: 30;
     background: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--line);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
   }
 
   header nav,
   footer {
     display: flex;
     align-items: center;
-    gap: clamp(1rem, 2.2vw, 2rem);
+    gap: clamp(1rem, 2.4vw, 2rem);
     white-space: nowrap;
-    min-height: 4.1rem;
+    min-height: 4rem;
     font-size: 0.94rem;
     font-weight: 560;
   }
@@ -305,28 +305,28 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   /* Hero */
   .hero {
-    --wordmark: clamp(12.5rem, 20vw, 19.5rem);
+    --wordmark: clamp(12rem, 19vw, 18.5rem);
     position: relative;
     isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    min-height: max(32.5rem, 39vw);
-    padding-block: 2rem 3rem;
+    padding-block: clamp(2.25rem, 4.5vw, 3.75rem) clamp(2.25rem, 4.5vw, 3.5rem);
     background: #f6f4e8;
     overflow-x: clip;
   }
 
-  .hero-wrap {
-    min-width: 0;
-  }
-
-  picture {
-    overflow: hidden;
-  }
-
-  picture img {
-    image-rendering: pixelated;
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      95deg,
+      rgba(246, 246, 241, 0.9) 0%,
+      rgba(246, 246, 241, 0.78) 48%,
+      rgba(246, 246, 241, 0.25) 100%
+    );
   }
 
   picture,
@@ -335,36 +335,39 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: -1;
+    z-index: -2;
     object-fit: cover;
-    object-position: 55% bottom;
+    object-position: center;
   }
 
   :root[data-theme='dark'] .hero {
-    background: #14251c;
+    background: #12271e;
   }
 
-  :root[data-theme='dark'] picture {
-    background: linear-gradient(110deg, #14251c 28%, #1c4b3e 55%, #295356 72%, #4f6b52);
+  :root[data-theme='dark'] .hero::before {
+    background: linear-gradient(
+      95deg,
+      rgba(16, 36, 27, 0.94) 0%,
+      rgba(16, 36, 27, 0.82) 52%,
+      rgba(20, 46, 35, 0.62) 100%
+    );
   }
 
   :root[data-theme='dark'] picture img {
-    mix-blend-mode: overlay;
-    opacity: 0.84;
-    filter: brightness(0.75);
-    mask-image: linear-gradient(90deg, #0002 24%, #0004 48%, black 80%);
+    opacity: 0.34;
+    filter: saturate(0.85) brightness(0.72);
   }
 
-  picture::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 4%;
-    background: linear-gradient(transparent, var(--forest));
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    min-width: 0;
   }
 
   .hero-copy {
-    max-width: min(31rem, 43%);
+    max-width: 34rem;
     min-width: 0;
   }
 
@@ -378,25 +381,28 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    margin-top: 0.75rem;
-    padding: 0.22rem 0.55rem;
-    border: 1.5px solid var(--edge);
+    margin-top: 0.85rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
     background: color-mix(in srgb, var(--paper-soft) 92%, transparent);
     font: 600 0.78rem/1.3 var(--font-code);
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
+    transition: background-color 140ms, border-color 140ms, color 140ms;
   }
 
   .preview-pill:hover {
     color: var(--ink);
     background: var(--paper-soft);
+    border-color: var(--edge);
   }
 
   .hero-lead {
-    font-size: clamp(1.25rem, 1.8vw, 1.72rem);
-    line-height: 1.32;
-    margin-top: 1.15rem;
-    font-weight: 600;
+    font-size: clamp(1.3rem, 1.9vw, 1.78rem);
+    line-height: 1.3;
+    margin-top: 1.1rem;
+    font-weight: 620;
     letter-spacing: -0.025em;
     color: var(--ink);
   }
@@ -407,33 +413,32 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   .hero-lead:lang(zh) {
     letter-spacing: 0;
-    line-height: 1.4;
+    line-height: 1.38;
   }
 
   .hero-sub {
     margin-top: 0.55rem;
-    font-size: 0.94rem;
+    font-size: 0.95rem;
     line-height: 1.58;
     color: var(--ink-soft);
-    max-width: 31rem;
+    max-width: 33rem;
   }
 
-  /* Quickstart switcher inside hero */
+  /* Fixed-height Quickstart Switcher */
   .quickstart {
-    margin: 1.15rem 4px 0;
+    margin-top: 1.15rem;
     min-width: 0;
     max-width: 100%;
-    --px-bg: color-mix(in srgb, var(--paper-soft) 95%, transparent);
-    --px-edge: var(--edge);
-    --px-shadow: var(--px-drop);
+    --frame-bg: color-mix(in srgb, var(--paper-soft) 96%, transparent);
+    --frame-edge: var(--line-strong);
   }
 
   .qs-tabs {
     display: flex;
     flex-wrap: wrap;
-    border-bottom: 2px solid var(--line);
-    padding: 0.15rem 0.7rem 0;
-    gap: 0.85rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0.15rem 0.9rem 0;
+    gap: 0.95rem;
   }
 
   .qs-tabs label {
@@ -441,7 +446,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     display: inline-flex;
     align-items: center;
     cursor: pointer;
-    min-height: 2.35rem;
+    min-height: 2.5rem;
     font-size: 0.86rem;
     font-weight: 600;
     color: var(--olive);
@@ -459,8 +464,8 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     align-items: center;
     gap: 0.4rem;
     padding-bottom: 0.35rem;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
   }
 
   .qs-tabs label:has(:focus-visible) {
@@ -472,9 +477,15 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     border-bottom-color: var(--edge);
   }
 
+  .qs-body {
+    height: 11.75rem;
+    padding: 0.85rem 0.95rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
   .qs-panel {
     display: none;
-    padding: 0.75rem 0.85rem 0.8rem;
   }
 
   .quickstart:has([value='terminal']:checked) [data-qs='terminal'],
@@ -488,10 +499,11 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.35rem 0.4rem 0.35rem 0.6rem;
+    padding: 0.32rem 0.4rem 0.32rem 0.7rem;
+    border-radius: 10px;
     background: var(--forest);
     color: var(--sprout-bright);
-    border: 1.5px solid var(--edge);
+    border: 1px solid var(--forest-edge);
   }
 
   .qs-cmd code {
@@ -505,7 +517,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
   .qs-note,
   .qs-agent-lead {
-    margin: 0.5rem 0 0;
+    margin: 0.55rem 0 0;
     font-size: 0.82rem;
     line-height: 1.5;
     color: var(--ink-soft);
@@ -524,6 +536,20 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     gap: 0.65rem;
   }
 
+  .qs-cmd :global([role='status']) {
+    bottom: auto;
+    top: 50%;
+    right: 2.85rem;
+    transform: translateY(-50%);
+  }
+
+  .qs-agent-actions :global([role='status']) {
+    bottom: auto;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    right: auto;
+  }
+
   .prompt-details {
     margin-top: 0.55rem;
     font-size: 0.83rem;
@@ -539,13 +565,14 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   .prompt-details pre {
     margin: 0.5rem 0 0;
     padding: 0.65rem 0.75rem;
-    max-height: 11rem;
+    max-height: 7.5rem;
     overflow: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     font: 500 0.78rem/1.5 var(--font-code);
     background: var(--field);
     border: 1px solid var(--line);
+    border-radius: 8px;
     color: var(--ink);
   }
 
@@ -569,15 +596,15 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 1.25rem;
+    margin-top: 1.15rem;
   }
 
   /* S-P-O-R-E Anchor Rail */
   .anchor-rail {
     background: var(--forest);
     color: var(--forest-ink);
-    border-top: 2px solid var(--forest-edge);
-    border-bottom: 2px solid var(--forest-edge);
+    border-top: 1px solid var(--forest-edge);
+    border-bottom: 1px solid var(--forest-edge);
   }
 
   .rail-grid {
@@ -608,8 +635,8 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   .rail-item img {
-    width: 3.1rem;
-    height: 3.1rem;
+    width: 3.25rem;
+    height: 3.25rem;
     flex: none;
     object-fit: contain;
     object-position: center bottom;
@@ -628,10 +655,11 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     --tile-edge: #9ac066;
   }
 
-  .rail-top .px-tile {
+  .rail-top .letter-badge {
     width: 1.45rem;
     height: 1.45rem;
-    font-size: 0.84rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
   }
 
   .rail-top strong {
@@ -640,9 +668,9 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     color: var(--forest-ink);
   }
 
-  .rail-top .px-chip {
+  .rail-top .syntax-pill {
     font-size: 0.74rem;
-    padding: 0.08rem 0.35rem;
+    padding: 0.08rem 0.42rem;
     color: var(--sprout);
   }
 
@@ -657,7 +685,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   footer {
-    border-top: 2px solid var(--line);
+    border-top: 1px solid var(--line);
     min-height: 7rem;
     font-size: 0.91rem;
   }
@@ -674,10 +702,6 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   @media (min-width: 48rem) and (max-width: 68rem) {
-    .hero-copy {
-      max-width: 44%;
-    }
-
     .rail-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -695,6 +719,17 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     }
   }
 
+  @media (max-width: 56rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .hero-copy {
+      max-width: 100%;
+    }
+  }
+
   @media (max-width: 47.99rem) {
     :global(.wrap) {
       width: calc(100% - 2rem);
@@ -702,12 +737,10 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
     header nav {
       min-height: 3.75rem;
-      font-size: 0.85rem;
-      gap: 0.55rem;
+      font-size: 0.86rem;
+      gap: 0.65rem;
     }
 
-    header nav .verify-link,
-    header nav .blog-link,
     header nav .github span,
     header nav .github::after {
       display: none;
@@ -723,21 +756,29 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
       min-width: 2.25rem;
     }
 
-    :root[data-theme='dark'] picture {
-      background: linear-gradient(#14251c 25%, #234439 54%, #295356 78%, #496440);
+    .hero::before {
+      background: linear-gradient(
+        180deg,
+        rgba(246, 246, 241, 0.9) 0%,
+        rgba(246, 246, 241, 0.78) 65%,
+        rgba(246, 246, 241, 0.55) 100%
+      );
     }
 
-    :root[data-theme='dark'] picture img {
-      mask-image: linear-gradient(transparent 0%, #0002 26%, #000 77%);
+    :root[data-theme='dark'] .hero::before {
+      background: linear-gradient(
+        180deg,
+        rgba(16, 36, 27, 0.92) 0%,
+        rgba(16, 36, 27, 0.84) 65%,
+        rgba(20, 46, 35, 0.75) 100%
+      );
     }
 
     .hero {
-      padding-block: 1.6rem calc(53vw + 10.5rem);
-      min-height: 0;
+      padding-block: 1.65rem 2.25rem;
     }
 
     .hero-copy {
-      max-width: 100%;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -746,12 +787,6 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
     .preview-pill {
       align-self: center;
-    }
-
-    picture img {
-      top: auto;
-      height: auto;
-      aspect-ratio: 2 / 3;
     }
 
     h1 img {
@@ -767,6 +802,14 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
 
     .hero-lead {
       font-size: clamp(1.15rem, 4.5vw, 1.42rem);
+    }
+
+    .quickstart {
+      text-align: left;
+    }
+
+    .qs-body {
+      height: 12.75rem;
     }
 
     .actions {

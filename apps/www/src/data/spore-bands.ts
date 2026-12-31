@@ -840,9 +840,8 @@ export const verificationBandData: Record<
         href: 'https://docs.spore-lang.dev/reference/implementation-status/',
       },
     ],
-    threadAlt:
-      'Silk, Pip, Orbit, Ruler, and Etch stand side by side holding a thread from stitched pockets to Ruler’s tape measure and Etch’s sprouting ink mark.',
-    threadCaption: 'Silk · Pip · Orbit · Ruler · Etch — from signature pockets to verified sprouts.',
+    threadAlt: 'Pip, Ruler, Orbit, Silk, and Etch standing side by side in smooth hand-inked 2D artwork.',
+    threadCaption: 'Pip · Ruler · Orbit · Silk · Etch — five companions across one unified language.',
   },
   'zh-CN': {
     verifyTitle: '从源码到可执行产物，验证边界透明写清',
@@ -950,8 +949,7 @@ export const verificationBandData: Record<
         href: 'https://docs.spore-lang.dev/zh/reference/implementation-status/',
       },
     ],
-    threadAlt:
-      '阿织、小邮、小孢、探探和墨尾站在一条长线上合作：阿织放线，小邮提线，小孢抬手招呼，探探眯眼量尺度，墨尾用长尾蘸墨画下发芽印记。',
-    threadCaption: 'S · P · O · R · E 五人成线 —— 从函数签名到落印证明。',
+    threadAlt: '小邮、探探、小孢、阿织和墨尾并肩站在平滑手绘 2D 角色群像中。',
+    threadCaption: 'Pip · Ruler · Orbit · Silk · Etch — 共属同一门语言的五位伙伴。',
   },
 };

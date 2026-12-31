@@ -10,34 +10,56 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 ---
 
 <div class="illustration">
-  <div class="frame">
+  <div class="frame grow-stage">
     <div class="speech" data-step="proof">
       <div class="caption" aria-hidden="true">
-        <svg class="seed" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-          <path fill="#805423" d="M5 12h2v-1h4v1h1v3H5z" />
-          <path fill="#efb84e" d="M6 13h2v-1h3v2H6z" />
+        <svg class="seed" viewBox="0 0 24 24" width="20" height="20">
+          <ellipse cx="12" cy="19.5" rx="4.5" ry="2.2" fill="#efb84e" stroke="#326037" stroke-width="1.5" />
           <g class="stem">
-            <path fill="#326037" d="M7 12V7h2v5zM7 9H4V8H2V6H1V3h5v1h2v2h1v3z" />
-            <path fill="#9dca52" d="M2 4h4v1h1v2H4V6H3V5H2z" />
+            <path d="M12 18.5V10" stroke="#326037" stroke-width="2" stroke-linecap="round" />
+            <path
+              d="M12 11.5C11.4 7.8 8.9 5.3 4.2 4.8c-.5 4.2 1.8 7.3 7.5 7.6z"
+              fill="#9dca52"
+              stroke="#326037"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
           </g>
           <g class="leaf">
-            <path fill="#326037" d="M8 8V4h1V3h2V2h5v3h-1v2h-2v1z" />
-            <path fill="#b4df5d" d="M9 7V5h2V4h2V3h2v2h-2v1h-2v1z" />
+            <path
+              d="M12 12c.7-4.5 3.6-7.6 8.3-8.4.5 4.5-2 7.9-7.8 8.5z"
+              fill="#b4df5d"
+              stroke="#326037"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
           </g>
-          <path class="shine" fill="#ae700a" d="M12 9h1v1h1v1h-1v1h-1v-1h-1v-1h1zM3 11h1v1H3z" />
+          <path
+            class="shine"
+            d="M19.5 14.5l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7zM4.5 15.5l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5z"
+            fill="#d99416"
+          />
         </svg>
-        {growSteps.map(step => <span class={step}>{copy.steps[step].caption}</span>)}
+        {growSteps.map((step) => <span class={step}>{copy.steps[step].caption}</span>)}
         <span class="conflict">{copy.conflict}</span>
       </div>
       <button class="playback" type="button" hidden data-pause={copy.pause} data-play={copy.play}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path class="pause" fill="currentColor" d="M3 2h3v12H3zM10 2h3v12h-3z" />
-          <path class="play" fill="currentColor" d="M3 2v12L14 8z" />
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <rect class="pause" x="3" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
+          <rect class="pause" x="10" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
+          <path class="play" fill="currentColor" d="M4 2.5v11l9-5.5z" />
         </svg>
       </button>
       <button class="replay" type="button" hidden aria-label={copy.replay}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path fill="none" stroke="currentColor" stroke-width="2" d="M2 1v5h5M2 6a6 6 0 1 1 0 4" />
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M2.5 2v4.2h4.2M2.9 6.1a5.6 5.6 0 1 1 .2 4.6"
+          />
         </svg>
       </button>
       <!-- The code tour below provides the same four steps at the reader's pace. -->
@@ -88,11 +110,14 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     step = index;
     paused = manual;
     const phase = growSteps[step];
-    const changed = tour.querySelector('[value=proof]:checked') && tour.querySelector('.experiment :checked');
+    const changed =
+      tour.querySelector('[value=proof]:checked') && tour.querySelector('.experiment :checked');
     frame.toggleAttribute('data-animated', !manual && !reduced.matches);
     speech.dataset.step = changed && phase === 'proof' ? 'conflict' : phase;
     orbit.dataset.pose = changed && phase !== 'signature' ? 'conflict' : phase;
-    speech.querySelectorAll('.amount').forEach(el => { el.textContent = changed ? '2' : '1'; });
+    speech.querySelectorAll('.amount').forEach((el) => {
+      el.textContent = changed ? '2' : '1';
+    });
     control.hidden = reduced.matches;
     replay.hidden = reduced.matches || phase !== 'proof';
     syncPlayback();
@@ -113,138 +138,157 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   // Follow a reader's choices, but never autoplay the code they might be copying.
   tour.addEventListener('change', () => {
     const choice = tour.querySelector<HTMLInputElement>('[name=step]:checked')!;
-    show(growSteps.findIndex(id => id === choice.value), true);
+    show(
+      growSteps.findIndex((id) => id === choice.value),
+      true,
+    );
   });
   const start = () => show(reduced.matches ? growSteps.length - 1 : 0);
-  reduced.addEventListener('change', () => paused ? show(step, true) : start());
+  reduced.addEventListener('change', () => (paused ? show(step, true) : start()));
   document.addEventListener('visibilitychange', syncPlayback);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= 0.8;
-    syncPlayback();
-  }, { threshold: 0.8 }).observe(speech);
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.intersectionRatio >= 0.4;
+      syncPlayback();
+    },
+    { threshold: 0.4 },
+  ).observe(speech);
   start();
 </script>
 
 <style>
   .illustration {
-    position: absolute;
-    inset: 0;
-    container-type: size;
-    overflow: hidden;
-    pointer-events: none;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
   }
 
-  /* The forest and actor share the same 55% crop anchor. */
-  .frame {
-    position: absolute;
-    bottom: 0;
-    left: 55%;
-    transform: translateX(-55%);
-    width: max(100%, 100cqh * 768 / 320);
-    aspect-ratio: 768 / 320;
+  .grow-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 24rem;
   }
 
   .speech {
     --ink: #0f2e1f;
-    --olive: #4f6c58;
-    --edge: #335236;
-    --page: #fffef1;
-    position: absolute;
-    /* Align to the forest unless the 6px border would enter the logo's
-       0.5 x-height clear space. Convert the wrap edge to crop coordinates. */
-    --gutter: max(7cqw, 50cqw - var(--wrap-max) / 2);
-    --logo-end: calc(55% - 55cqw + var(--gutter) + var(--wordmark) * 1.11);
-    left: max(65% - 16em, var(--logo-end) + 6px);
-    bottom: 67%;
-    font-size: clamp(0.875rem, 1.23vw, 1.4rem);
-    width: 16em;
-    padding: 0.65em 1.05em 0.85em;
+    --olive: #47634f;
+    --edge: #7fa280;
+    --page: #fffef6;
+    position: relative;
+    width: 100%;
+    padding: 0.9rem 1.15rem 1rem;
+    border-radius: 16px;
+    border: 1.5px solid var(--edge);
     color: var(--ink);
     background: var(--page);
     text-align: left;
-    box-shadow:
-      0 -4px var(--page), 0 4px var(--page), 4px 0 var(--page), -4px 0 var(--page),
-      0 -6px var(--edge), 6px 0 var(--edge), -6px 0 var(--edge), 0 6px var(--edge),
-      4px 4px var(--edge), 4px -4px var(--edge), -4px 4px var(--edge), -4px -4px var(--edge),
-      0 11px #55723735, 6px 5px #55723735;
+    box-shadow: 0 14px 34px rgba(15, 46, 31, 0.12);
   }
 
   .speech::after {
-    top: 100%;
-    right: 12%;
-    width: 1.7em;
-    background: var(--page);
-  }
-
-  :global([data-theme="dark"]) .speech {
-    --page: #152c21;
-    --edge: #95b791;
-    --ink: #f1f5e9;
-    --olive: #bed2bb;
-  }
-  :global([data-theme="dark"]) .speech em { color: #d0e889; }
-  :global([data-theme="dark"]) .speech :is(b, .conflict),
-  :global([data-theme="dark"]) .speech[data-step=conflict] .term { color: #ffba8b; }
-
-  .speech::before {
-    top: calc(100% + 4px);
-    right: calc(12% - 2px);
-    width: calc(1.7em + 4px);
-    background: var(--edge);
-  }
-
-  .speech::before, .speech::after {
     content: '';
     position: absolute;
-    height: 1.24em;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%);
+    left: 50%;
+    top: calc(100% - 7px);
+    width: 14px;
+    height: 14px;
+    transform: translateX(-50%) rotate(45deg);
+    background: var(--page);
+    border-right: 1.5px solid var(--edge);
+    border-bottom: 1.5px solid var(--edge);
+    border-bottom-right-radius: 3px;
+  }
+
+  :global([data-theme='dark']) .speech {
+    --page: #152c21;
+    --edge: #5c816a;
+    --ink: #f1f5e9;
+    --olive: #b4ccb7;
+    box-shadow: 0 16px 38px rgba(5, 13, 9, 0.5);
+  }
+
+  :global([data-theme='dark']) .speech em {
+    color: #d0e889;
+  }
+
+  :global([data-theme='dark']) .speech :is(b, .conflict),
+  :global([data-theme='dark']) .speech[data-step='conflict'] .term {
+    color: #ffba8b;
   }
 
   .caption {
     display: flex;
     align-items: center;
-    gap: 0.55em;
-    margin-bottom: 0.55em;
-    font-size: 0.87em;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding-right: 4rem;
+    min-height: 1.5rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--olive);
   }
 
-  @media (min-resolution: 2dppx) {
-    .seed { width: 24px; height: 24px; }
+  .seed {
+    flex: none;
   }
 
-  .caption span, .playback path { display: none; }
-  [data-step=signature] .signature,
-  [data-step=implementation] .implementation,
-  [data-step=property] .property,
-  [data-step=proof] .proof,
-  [data-step=conflict] .conflict,
-  [data-action=pause] .pause,
-  [data-action=play] .play { display: block; }
+  .caption span,
+  .playback .pause,
+  .playback .play {
+    display: none;
+  }
+
+  [data-step='signature'] .signature,
+  [data-step='implementation'] .implementation,
+  [data-step='property'] .property,
+  [data-step='proof'] .proof,
+  [data-step='conflict'] .conflict,
+  [data-action='pause'] .pause,
+  [data-action='play'] .play {
+    display: block;
+  }
 
   button {
     position: absolute;
-    top: 0;
-    right: 0;
-    width: 2.35rem;
-    height: 2.75rem;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 999px;
     background: none;
     border: none;
     cursor: pointer;
-    pointer-events: auto;
     color: var(--olive);
+    transition: background-color 140ms, color 140ms;
   }
 
-  .replay { right: 2.35rem; }
-  button svg { display: block; margin: auto; }
-  button:hover { color: var(--ink); }
-  button:focus-visible { outline-offset: -4px; }
+  .replay {
+    right: 2.55rem;
+  }
+
+  button svg {
+    display: block;
+    margin: auto;
+  }
+
+  button:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--olive) 12%, transparent);
+  }
+
+  button:focus-visible {
+    outline-offset: 0;
+  }
 
   .lines {
     display: grid;
     grid-template-rows: repeat(2, 1.55em);
-    font: 550 1em/1.55 var(--font-code);
+    font: 550 clamp(0.92rem, 1.15vw, 1.08rem) / 1.55 var(--font-code);
     font-variant-ligatures: none;
   }
 
@@ -254,29 +298,77 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     white-space: pre;
   }
 
-  .body, .reduction { grid-row: 2; }
-  .body { padding-left: 2ch; }
-  .change { display: inline-grid; }
-  .change > *, .reduction > * { grid-area: 1 / 1; }
-  mark { color: #874112; background: #ffdf8b; width: fit-content; }
-  em { font-style: normal; color: #2f6d28; }
-  b { font-weight: 600; color: #995016; }
-  /* Unfold grow(n) under the goal, then carry the same term into refl(…). */
-  .reduction { display: grid; }
-  .term { justify-self: start; }
-  .rhs { padding-left: 8ch; }
-  .closing { padding-left: 10ch; }
-  [data-step=proof] .term { transform: translateX(5ch); }
-  [data-step=conflict] :is(.term, .conflict) { color: #995016; }
+  .body,
+  .reduction {
+    grid-row: 2;
+  }
 
-  [data-step=signature] :is(.stem, .change > span:last-child),
-  .speech:not([data-step=signature]) .change > span:first-child,
-  [data-step=proof] .rhs,
-  .speech:not([data-step=proof]) :is(.prefix, .closing, .shine),
-  .speech:is([data-step=signature], [data-step=implementation]) :is(.goal, .reduction, .leaf),
-  .speech:is([data-step=property], [data-step=proof], [data-step=conflict]) .function {
+  .body {
+    padding-left: 2ch;
+  }
+
+  .change {
+    display: inline-grid;
+  }
+
+  .change > *,
+  .reduction > * {
+    grid-area: 1 / 1;
+  }
+
+  mark {
+    color: #874112;
+    background: #ffdf8b;
+    padding: 0 0.2em;
+    border-radius: 4px;
+    width: fit-content;
+  }
+
+  em {
+    font-style: normal;
+    color: #2f6d28;
+  }
+
+  b {
+    font-weight: 600;
+    color: #995016;
+  }
+
+  /* Unfold grow(n) under the goal, then carry the same term into refl(...). */
+  .reduction {
+    display: grid;
+  }
+
+  .term {
+    justify-self: start;
+  }
+
+  .rhs {
+    padding-left: 8ch;
+  }
+
+  .closing {
+    padding-left: 10ch;
+  }
+
+  [data-step='proof'] .term {
+    transform: translateX(5ch);
+  }
+
+  [data-step='conflict'] :is(.term, .conflict) {
+    color: #995016;
+  }
+
+  [data-step='signature'] :is(.stem, .change > span:last-child),
+  .speech:not([data-step='signature']) .change > span:first-child,
+  [data-step='proof'] .rhs,
+  .speech:not([data-step='proof']) :is(.prefix, .closing, .shine),
+  .speech:is([data-step='signature'], [data-step='implementation']) :is(.goal, .reduction, .leaf),
+  .speech:is([data-step='property'], [data-step='proof'], [data-step='conflict']) .function {
     opacity: 0;
-    &:not(.stem, .leaf, .shine) { transform: translateY(0.35em); }
+    &:not(.stem, .leaf, .shine) {
+      transform: translateY(0.35em);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -284,25 +376,16 @@ const copy = homepageCopyByLocale[Astro.props.locale];
       transition: opacity 180ms, transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
-    [data-animated] [data-step=property] .reduction { transition-delay: 600ms; }
-    [data-animated] [data-step=proof] .term { transition-delay: 180ms; }
-    [data-animated] [data-step=proof] :is(.prefix, .closing) { transition-delay: 440ms; }
-  }
-
-  @media (max-width: 47.99rem) {
-    .frame {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      left: 0;
-      transform: none;
+    [data-animated] [data-step='property'] .reduction {
+      transition-delay: 600ms;
     }
 
-    .speech {
-      font-size: clamp(0.875rem, 3.8vw, 1rem);
-      bottom: calc(33.5% + 2.25rem);
-      left: max(1.25rem, 41% - 8em);
+    [data-animated] [data-step='proof'] .term {
+      transition-delay: 180ms;
     }
 
-    .speech::before, .speech::after { margin-right: 43%; }
+    [data-animated] [data-step='proof'] :is(.prefix, .closing) {
+      transition-delay: 440ms;
+    }
   }
 </style>

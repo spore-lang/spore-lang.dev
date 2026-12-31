@@ -1,55 +1,89 @@
----
-import { readFileSync } from 'node:fs';
-
-const strip = readFileSync('public/orbit.webp').toString('base64');
----
-
-<div class="orbit" data-pose="proof" aria-hidden="true"
-  style={`background-image: url(data:image/webp;base64,${strip})`}></div>
+<div class="orbit" data-pose="proof" aria-hidden="true">
+  <div class="aura"></div>
+  <img
+    class="orbit-art mascot-img"
+    src="/friends/orbit.webp"
+    alt=""
+    width="512"
+    height="512"
+    decoding="async"
+  />
+</div>
 
 <style>
-  /* Five rows of 24 native 160px poses. Each row ends on its static illustration. */
   .orbit {
-    position: absolute;
+    position: relative;
+    display: grid;
+    place-items: end center;
+    width: clamp(11.5rem, 19vw, 15.5rem);
     aspect-ratio: 1;
-    left: 62.27%;
-    bottom: 22.13%;
-    width: 22.64%;
-    width: round(nearest, 22.64%, 1px);
-    image-rendering: pixelated;
-    background-size: 2400% 500%;
-    background-position: 100% 75%;
-    background-repeat: no-repeat;
+    margin-inline: auto;
+    user-select: none;
   }
 
-  @media (max-width: 47.99rem) {
-    .orbit {
-      left: 32.9%;
-      bottom: 10.55%;
-      width: 39.47%;
-      width: round(nearest, 39.47%, 1px);
-    }
+  .aura {
+    position: absolute;
+    inset: auto 14% 2%;
+    height: 18%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(139, 174, 80, 0.34), rgba(15, 46, 31, 0.08) 65%, transparent 80%);
+    transition: background 280ms ease, transform 280ms ease;
   }
 
-  [data-pose=signature] { background-position-y: 0%; }
-  [data-pose=implementation] { background-position-y: 25%; }
-  [data-pose=property] { background-position-y: 50%; }
-  [data-pose=conflict] { background-position-y: 100%; }
+  .orbit-art {
+    position: relative;
+    width: 100%;
+    height: auto;
+    transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1), filter 280ms ease;
+    transform-origin: center 92%;
+    filter: drop-shadow(0 10px 18px rgba(15, 46, 31, 0.14));
+  }
+
+  :global([data-theme='dark']) .orbit-art {
+    filter: drop-shadow(0 14px 24px rgba(5, 13, 9, 0.55));
+  }
+
+  .orbit[data-pose='signature'] .orbit-art {
+    transform: translateY(2px) scale(0.98);
+  }
+
+  .orbit[data-pose='implementation'] .orbit-art {
+    transform: translateY(-4px) rotate(-1.6deg);
+  }
+
+  .orbit[data-pose='property'] .orbit-art {
+    transform: translateY(-2px) scale(1.015);
+  }
+
+  .orbit[data-pose='proof'] .orbit-art {
+    transform: translateY(-6px) scale(1.03);
+  }
+
+  .orbit[data-pose='proof'] .aura {
+    background: radial-gradient(ellipse at center, rgba(208, 232, 137, 0.55), rgba(113, 167, 4, 0.18) 65%, transparent 80%);
+    transform: scale(1.06);
+  }
+
+  .orbit[data-pose='conflict'] .orbit-art {
+    transform: translateY(1px) rotate(2.5deg) scale(0.985);
+  }
+
+  .orbit[data-pose='conflict'] .aura {
+    background: radial-gradient(ellipse at center, rgba(223, 75, 48, 0.38), rgba(168, 62, 32, 0.12) 65%, transparent 80%);
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Distinct names restart the frame clock when the example changes phase. */
-    :global([data-animated]) .orbit {
-      animation-duration: 2875ms;
-      animation-timing-function: steps(23);
-      &[data-pose=signature] { animation-name: seek; }
-      &[data-pose=implementation] { animation-name: toss; }
-      &[data-pose=property] { animation-name: compare; }
-      &[data-pose=proof] { animation-name: sprout; }
+    :global([data-animated]) .orbit[data-pose='proof'] .orbit-art {
+      animation: orbit-sprout 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbit-sprout {
+      from {
+        transform: translateY(-4px) scale(1.015);
+      }
+      to {
+        transform: translateY(-9px) scale(1.035);
+      }
     }
   }
-
-  @keyframes seek { from { background-position-x: 0%; } }
-  @keyframes toss { from { background-position-x: 0%; } }
-  @keyframes compare { from { background-position-x: 0%; } }
-  @keyframes sprout { from { background-position-x: 0%; } }
 </style>
