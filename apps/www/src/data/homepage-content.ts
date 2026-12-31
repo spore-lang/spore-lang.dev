@@ -28,7 +28,7 @@ export const homepageCopyByLocale = {
     lead: 'One dependently typed language',
     emphasis: 'for programs, specifications, and proofs.',
     sublead:
-      'An app chooses a platform for I/O. The launcher selects a provider to implement its API and decides which permissions to grant.',
+      'An app chooses a platform for I/O. The launcher selects a provider to implement the platform’s API and decides which permissions to grant.',
     previewBadge: 'Research preview',
     illustration:
       'In a sunny woodland clearing, Orbit stands on a mossy cliff ledge and tosses a green seed from a leaf pocket. It sprouts in Orbit’s palm.',
@@ -124,7 +124,7 @@ export const homepageCopyByLocale = {
     lead: '一门依值类型语言',
     emphasis: '程序、规格与证明都用同一种语言写。',
     sublead:
-      '应用选择平台，通过平台公开的接口读写数据。启动器选择实现这些接口的提供者，并决定授予哪些权限。',
+      '应用选择平台，通过公开接口读写数据。启动器选择提供者，决定授予哪些权限。',
     previewBadge: '研究预览版',
     illustration: '阳光洒进林间空地，小孢站在苔藓崖台上，从腰间的叶兜里取出一颗绿珠，抛起又接住，掌心冒出嫩芽。',
     pause: '暂停首屏动画',
