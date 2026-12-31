@@ -4,6 +4,10 @@ import starlight from '@astrojs/starlight';
 
 export default defineConfig({
   site: 'https://docs.spore-lang.dev',
+  redirects: {
+    '/': 'https://spore-lang.dev/',
+    '/zh/': 'https://spore-lang.dev/zh/',
+  },
   integrations: [
     starlight({
       title: {
@@ -33,6 +37,16 @@ export default defineConfig({
         },
       },
       defaultLocale: 'root',
+      sidebar: [
+        'getting-started',
+        'applications',
+        'platforms',
+        {
+          label: 'Reference',
+          translations: { 'zh-CN': '参考' },
+          items: [{ autogenerate: { directory: 'reference' } }],
+        },
+      ],
       head: [
         {
           tag: 'link',

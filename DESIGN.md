@@ -350,7 +350,7 @@ and dark modes. Use the same controls on the homepage, docs and blog.
 
 - Pair the wordmark and proof sequence with two actions. The primary action
   leads to installation. The other copies the localized setup prompt for an agent.
-- Offer uv first, then the official script and direct downloads. Keep the full
+- Offer the official script first, then uv and direct downloads. Keep the full
   prompt available for review and manual copying.
 - Show how the proof works and offer the complete example for download before
   revealing local run commands. Keep source builds in the contributor guide.

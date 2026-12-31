@@ -5,7 +5,9 @@ import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import Preferences from '../../../../shared/preferences/Preferences.astro';
 
 const zh = Astro.locals.starlightRoute.locale === 'zh';
-const alternate = zh ? Astro.url.pathname.slice(3) || '/' : '/zh' + Astro.url.pathname;
+const alternate = Astro.locals.starlightRoute.entry.id === '404'
+  ? '/zh/getting-started/'
+  : zh ? Astro.url.pathname.slice(3) || '/' : '/zh' + Astro.url.pathname;
 ---
 
 <div class="bar">
