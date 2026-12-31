@@ -68,55 +68,6 @@ export default defineConfig({
             crossorigin: 'anonymous',
           },
         },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'dns-prefetch',
-            href: 'https://cdn.jsdelivr.net',
-          },
-        },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.2.8/wght.css',
-          },
-        },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://cdn.jsdelivr.net/npm/cn-fontsource-source-han-sans-sc-vf@1.0.10/font.css',
-          },
-        },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://cdn.jsdelivr.net/npm/maplemono-normal-nf-cn@1.0.0/regular.css',
-          },
-        },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://cdn.jsdelivr.net/npm/maplemono-normal-nf-cn@1.0.0/italic.css',
-          },
-        },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/latin-400.css',
-          },
-        },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/latin-400-italic.css',
-          },
-        },
       ],
       customCss: ['./src/styles/fonts.css', './src/styles/brand.css'],
       components: {

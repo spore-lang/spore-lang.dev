@@ -84,7 +84,7 @@ Runtime webfonts are delivered from pinned jsDelivr package URLs so the sites ca
 - UI: `Geist Variable` + `Source Han Sans SC VF`
 - Code: `Maple Mono Normal NF CN` + `Iosevka`
 
-For Chinese text, the current setup prefers pre-split CDN packages (especially `cn-fontsource-source-han-sans-sc-vf` and `maplemono-normal-nf-cn`) to reduce first-load font cost.
+The homepage and docs share `shared/preferences/fonts.css`. They use local fonts for Chinese and request only Latin UI and ASCII code subsets from the CDN. The blog also loads pre-split Chinese webfonts.
 
 `apps/blog` OG image generation no longer depends on host system fonts. It subsets vendored `Source Han Sans SC` OTF assets during build so CI and local builds render the same glyph set deterministically.
 
