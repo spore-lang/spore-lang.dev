@@ -10,7 +10,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 ---
 
 <div class="illustration">
-  <div class="frame grow-stage">
+  <div class="frame">
     <div class="speech" data-step="proof">
       <div class="caption" aria-hidden="true">
         <svg class="seed" viewBox="0 0 24 24" width="20" height="20">
@@ -90,11 +90,13 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   // A pausable clock preserves the remainder of a step when the scene leaves view.
   const clock = new Animation(new KeyframeEffect(null, [], 3000), document.timeline);
 
-  function syncPlayback() {
+  function syncPlayback(manualFreeze = false) {
     const running = visible && !paused && !reduced.matches && !document.hidden;
     const action = paused ? 'play' : 'pause';
     control.dataset.action = action;
     control.ariaLabel = control.dataset[action]!;
+    orbit.dataset.paused = String(!running);
+    orbit.dataset.frozen = String(manualFreeze || reduced.matches || !visible || document.hidden);
     if (running && step < growSteps.length - 1) clock.play();
     else if (clock.playState === 'running') clock.pause();
     for (const animation of frame.getAnimations({ subtree: true })) {
@@ -129,7 +131,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   control.addEventListener('click', () => {
     paused = !paused;
     frame.toggleAttribute('data-animated', true);
-    syncPlayback();
+    syncPlayback(paused);
   });
   replay.addEventListener('click', () => {
     control.focus({ preventScroll: true });
@@ -145,33 +147,34 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   });
   const start = () => show(reduced.matches ? growSteps.length - 1 : 0);
   reduced.addEventListener('change', () => (paused ? show(step, true) : start()));
-  document.addEventListener('visibilitychange', syncPlayback);
+  document.addEventListener('visibilitychange', () => syncPlayback());
   new IntersectionObserver(
     ([entry]) => {
-      visible = entry.intersectionRatio >= 0.4;
+      visible = entry.intersectionRatio >= 0.6;
       syncPlayback();
     },
-    { threshold: 0.4 },
+    { threshold: 0.6 },
   ).observe(speech);
   start();
 </script>
 
 <style>
   .illustration {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 0;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    overflow: hidden;
+    pointer-events: none;
   }
 
-  .grow-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.25rem;
-    width: 100%;
-    max-width: 24rem;
+  /* The clearing and Orbit share the same 55% crop anchor. */
+  .frame {
+    position: absolute;
+    bottom: 0;
+    left: 55%;
+    transform: translateX(-55%);
+    width: max(100%, 100cqh * 768 / 320);
+    aspect-ratio: 768 / 320;
   }
 
   .speech {
@@ -179,9 +182,14 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     --olive: #47634f;
     --edge: #7fa280;
     --page: #fffef6;
-    position: relative;
-    width: 100%;
-    padding: 0.9rem 1.15rem 1rem;
+    position: absolute;
+    --gutter: max(6cqw, 50cqw - var(--wrap-max) / 2);
+    --copy-end: calc(55% - 55cqw + var(--gutter) + min(31rem, 45cqw) + 1rem);
+    left: max(64.5% - 13.5em, var(--copy-end));
+    bottom: 66%;
+    font-size: clamp(0.875rem, 1.18vw, 1.28rem);
+    width: 16.5em;
+    padding: 0.8rem 1.05rem 0.9rem;
     border-radius: 16px;
     border: 1.5px solid var(--edge);
     color: var(--ink);
@@ -193,11 +201,11 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   .speech::after {
     content: '';
     position: absolute;
-    left: 50%;
+    right: 12%;
     top: calc(100% - 7px);
     width: 14px;
     height: 14px;
-    transform: translateX(-50%) rotate(45deg);
+    transform: rotate(45deg);
     background: var(--page);
     border-right: 1.5px solid var(--edge);
     border-bottom: 1.5px solid var(--edge);
@@ -206,7 +214,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 
   :global([data-theme='dark']) .speech {
     --page: #152c21;
-    --edge: #5c816a;
+    --edge: #6f9473;
     --ink: #f1f5e9;
     --olive: #b4ccb7;
     box-shadow: 0 16px 38px rgba(5, 13, 9, 0.5);
@@ -225,10 +233,10 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
-    padding-right: 4rem;
-    min-height: 1.5rem;
-    font-size: 0.88rem;
+    margin-bottom: 0.45rem;
+    padding-right: 3.8rem;
+    min-height: 1.45rem;
+    font-size: 0.86em;
     font-weight: 600;
     color: var(--olive);
   }
@@ -255,20 +263,21 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 
   button {
     position: absolute;
-    top: 0.35rem;
-    right: 0.35rem;
+    top: 0.3rem;
+    right: 0.3rem;
     width: 2.2rem;
     height: 2.2rem;
     border-radius: 999px;
     background: none;
     border: none;
     cursor: pointer;
+    pointer-events: auto;
     color: var(--olive);
     transition: background-color 140ms, color 140ms;
   }
 
   .replay {
-    right: 2.55rem;
+    right: 2.45rem;
   }
 
   button svg {
@@ -288,7 +297,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   .lines {
     display: grid;
     grid-template-rows: repeat(2, 1.55em);
-    font: 550 clamp(0.92rem, 1.15vw, 1.08rem) / 1.55 var(--font-code);
+    font: 550 0.96em / 1.55 var(--font-code);
     font-variant-ligatures: none;
   }
 
@@ -386,6 +395,29 @@ const copy = homepageCopyByLocale[Astro.props.locale];
 
     [data-animated] [data-step='proof'] :is(.prefix, .closing) {
       transition-delay: 440ms;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .frame {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      left: 0;
+      transform: none;
+    }
+
+    .speech {
+      font-size: clamp(0.84rem, 3.6vw, 0.98rem);
+      bottom: calc(35% + 2.4rem);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(17.5em, calc(100% - 2rem));
+    }
+
+    .speech::after {
+      right: auto;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
     }
   }
 </style>

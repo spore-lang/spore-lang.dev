@@ -28,5 +28,5 @@ for (const name of ['silk', 'pip', 'orbit', 'ruler', 'etch']) {
   checkWebp('friends/' + name, 10_000);
 }
 checkWebp('friends-lineup', 50_000);
-checkWebp('meadow', 40_000);
-checkWebp('meadow-mobile', 15_000);
+checkWebp('clearing', 40_000);
+checkWebp('clearing-mobile', 25_000);

@@ -11,13 +11,14 @@ interface Props {
 
 const { locale, target, label } = Astro.props;
 const copy = homepageCopyByLocale[locale];
+const statusId = `${target}-status-${Math.random().toString(36).slice(2, 7)}`;
 ---
 
 <button
   type="button"
   class:list={['copy', { labeled: Astro.slots.has('default') }]}
   aria-label={label}
-  aria-describedby={target + '-status'}
+  aria-describedby={statusId}
   title={label}
   data-copy={target}
   data-success={Astro.props.success ?? copy.copied}
@@ -28,13 +29,14 @@ const copy = homepageCopyByLocale[locale];
   <span class="icon-copy"><Icon name="copy" size={16} /></span>
   <slot />
 </button>
-<span role="status" id={target + '-status'}></span>
+<span role="status" class="copy-status" id={statusId}></span>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
     const source = document.getElementById(button.dataset.copy!);
-    const status = document.getElementById(button.dataset.copy + '-status');
-    if (!source || !status) return;
+    const statusId = button.getAttribute('aria-describedby');
+    const status = statusId ? document.getElementById(statusId) : button.nextElementSibling;
+    if (!source || !(status instanceof HTMLElement)) return;
 
     let timeout: number;
     button.hidden = false;
@@ -48,6 +50,12 @@ const copy = homepageCopyByLocale[locale];
         button.dataset.copied = '';
         status.textContent = button.dataset.success!;
       } catch {
+        if (source.id === 'agent-prompt') {
+          const agentTab = document.querySelector<HTMLInputElement>(
+            'input[name="install-method"][value="agent"]',
+          );
+          if (agentTab) agentTab.checked = true;
+        }
         const details = source.closest('details');
         if (details) details.open = true;
         source.scrollIntoView({ block: 'nearest' });

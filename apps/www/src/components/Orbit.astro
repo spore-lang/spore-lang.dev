@@ -1,7 +1,7 @@
-<div class="orbit" data-pose="proof" aria-hidden="true">
-  <div class="aura"></div>
+<div class="orbit" data-pose="proof" data-paused="false" aria-hidden="true">
+  <canvas class="orbit-canvas" width="960" height="960"></canvas>
   <img
-    class="orbit-art mascot-img"
+    class="orbit-fallback mascot-img"
     src="/friends/orbit.webp"
     alt=""
     width="512"
@@ -10,80 +10,840 @@
   />
 </div>
 
+<script>
+  const tau = 2 * Math.PI;
+  const sin = Math.sin;
+  const cos = Math.cos;
+  const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const smooth = (x: number) => {
+    const t = clamp(x);
+    return t * t * (3 - 2 * t);
+  };
+
+  type PoseName = 'signature' | 'implementation' | 'property' | 'proof' | 'conflict';
+
+  interface FaceState {
+    x?: number;
+    y?: number;
+    rot?: number;
+    turn?: number;
+    nod?: number;
+    leafB?: number;
+    aim?: number;
+    down?: number;
+    open?: number;
+    blink?: number;
+    worry?: number;
+    joy?: number;
+    jaw?: number;
+    round?: number;
+  }
+
+  const bark = '#444308';
+  const brow = '#302803';
+  const throat = '#55230b';
+  const moss = '#507333';
+
+  function initOrbit(container: HTMLElement) {
+    const canvas = container.querySelector<HTMLCanvasElement>('.orbit-canvas');
+    if (!canvas) return;
+    const c = canvas.getContext('2d');
+    if (!c) return;
+
+    const ctx = c;
+    const logicalSize = 960;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = logicalSize * dpr;
+    canvas.height = logicalSize * dpr;
+    container.dataset.ready = '';
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let currentPose: PoseName = (container.dataset.pose as PoseName) || 'proof';
+    let paused = container.dataset.paused === 'true';
+    let frozen = container.dataset.frozen === 'true';
+    let inView = true;
+    let rafId = 0;
+    let poseStart = performance.now();
+    let animMs = 0;
+
+    function scope(x: number, y: number, r = 0, s = 1, sy = s) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(r);
+      ctx.scale(s, sy);
+    }
+
+    function back() {
+      ctx.restore();
+    }
+
+    function shape(p: Path2D, f: string | CanvasGradient | null, b?: string | null, w = 4) {
+      if (f) {
+        ctx.fillStyle = f;
+        ctx.fill(p);
+      }
+      if (b) {
+        ctx.strokeStyle = b;
+        ctx.lineWidth = w;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke(p);
+      }
+      return p;
+    }
+
+    function path(d: string, f: string | CanvasGradient | null, b?: string | null, w = 4) {
+      return shape(new Path2D(d), f, b, w);
+    }
+
+    function line(d: string, b: string, w = 3) {
+      return path(d, null, b, w);
+    }
+
+    function el(
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      f: string | CanvasGradient | null,
+      b?: string | null,
+      l = 3,
+      r = 0,
+    ) {
+      const p = new Path2D();
+      p.ellipse(x, y, w, h, r, 0, tau);
+      return shape(p, f, b, l);
+    }
+
+    function grd(x: number, y: number, u: number, v: number, ...inks: string[]) {
+      const g = ctx.createLinearGradient(x, y, u, v);
+      inks.forEach((col, i) => g.addColorStop(i / (inks.length - 1), col));
+      return g;
+    }
+
+    function mask(d: string, g: string | CanvasGradient, stroke = bark, n = 6) {
+      const p = path(d, g, stroke, n);
+      ctx.save();
+      ctx.clip(p);
+    }
+
+    function pair(fn: (side: number) => void) {
+      fn(-1);
+      fn(1);
+    }
+
+    function blush(x: number, y: number, w: number, h: number, clr = '#ed7645') {
+      scope(x, y, 0, w, h);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, clr + '88');
+      g.addColorStop(1, clr + '00');
+      el(0, 0, 1, 1, g, null, 0);
+      back();
+    }
+
+    function cheeks(x: number, y: number, s = 1) {
+      scope(x, y, 0, s);
+      blush(0, 0, 48, 30, '#fa6838');
+      const spots: [number, number, number][] = [
+        [-17, 1, 4.5],
+        [-2, -9, 5],
+        [11, 3, 4],
+        [-7, 12, 4.1],
+      ];
+      for (const [u, v, r] of spots) el(u, v, r, r, '#e55624', null, 0);
+      back();
+    }
+
+    function eye(x: number, y: number, side: number, a: FaceState) {
+      const { aim = 0, down = 0, open = 0.9, blink = 0, worry = 0, joy = 0.35, turn = 0 } = a;
+      scope(x, y, -side * (0.132 - 0.057 * worry), 1 - side * turn * 0.09, 1);
+      const w = 51;
+      const h = 56;
+      const f = clamp(1 - blink);
+      const top = -h * f * (0.46 + 0.61 * open) + 14 * blink;
+      const bot = (h - 6 * joy) * f + 14 * blink;
+      const edge = bot * 0.32 + 5 * blink;
+      const cap =
+        'M' +
+        -w +
+        ' ' +
+        edge +
+        ' C' +
+        (-w - 3) +
+        ' ' +
+        (top * 0.52 + 9 * blink) +
+        ' ' +
+        -w * 0.53 +
+        ' ' +
+        (top - 5 * f) +
+        ' 0 ' +
+        top +
+        ' C' +
+        w * 0.66 +
+        ' ' +
+        (top + 3 * f) +
+        ' ' +
+        (w + 4) +
+        ' ' +
+        (top * 0.5 + 8 * blink) +
+        ' ' +
+        w +
+        ' ' +
+        edge;
+      if (f > 0.07) {
+        const low = bot * 1.245 - 2 * blink;
+        mask(
+          cap + ' C' + (w - 2) + ' ' + low + ' ' + (-w + 2) + ' ' + low + ' ' + -w + ' ' + edge + 'Z',
+          grd(0, top, 0, bot, '#f6d18c', '#fffbec', '#fffdf1'),
+          brow,
+          3.8,
+        );
+        scope(aim * 13.2, down * 10 + 1, -0.04, 1);
+        el(0, 0, 35, 43, grd(0, -42, 0, 45, '#132c07', '#215900', '#71a704', '#d9d624'), '#193201', 4);
+        path('M-28 10 Q-11 33 23 19 Q5 46 -19 29Z', '#8eb901', null);
+        el(0, -5, 18, 26, '#122807', null, 0);
+        el(-10, -25, 9.9, 10.7, '#fffef1', null, 0);
+        el(15, -10, 3.8, 4.4, '#fffce5', null, 0);
+        back();
+        back();
+        line(cap, '#2e2704', 8);
+      } else {
+        line('M' + (-w + 4) + ' 16 Q0 ' + (joy > 0.47 ? -11 : 35) + ' ' + (w - 4) + ' 16', brow, 8);
+      }
+      const raised = (side < 0 ? 1 : 0.07) * (0.66 + 0.34 * joy) + worry * (side > 0 ? 1 : 0);
+      scope(0, -67 - 13 * raised - 11 * worry, side * (0.27 * worry - 0.1), side, 1);
+      const up = 'M-35 17 C-30 -19 20 -26 34 -2 C12 -2 -11 -5 -35 17Z';
+      if (side < 0) {
+        path(up, brow, null);
+      } else {
+        const v = worry * 1.12 + (1 - joy) * 0.39;
+        path(
+          'M-46 ' +
+            (0 - 5 * v) +
+            ' Q-34 ' +
+            (15 - 33 * v) +
+            ' -8 ' +
+            (-4 - 8 * v) +
+            ' Q16 -21 36 ' +
+            (-2 + 14 * v) +
+            ' Q20 ' +
+            (-6 + 12 * v) +
+            ' 8 ' +
+            (9 - 5 * v) +
+            ' Q-27 ' +
+            (43 - 38 * v) +
+            ' -46 ' +
+            -5 * v +
+            'Z',
+          brow,
+          null,
+        );
+      }
+      back();
+      back();
+    }
+
+    function mouth(x: number, y: number, a: FaceState) {
+      const { jaw = 0, round = 0, joy = 0, worry = 0 } = a;
+      const w = 42 * (1 - 0.54 * round) * (0.77 + 0.24 * joy);
+      const crv = 27 * joy - worry * 13 + 5;
+      scope(x, y, 0);
+      const yTop = crv * (1 - 0.74 * jaw) - jaw * 27 * round;
+      const cap = 'M' + -w + ' 0 Q-3 ' + yTop + ' ' + w + ' -2';
+      if (jaw < 0.044) {
+        line(cap, throat, 6.4);
+      } else {
+        const b = crv * 0.42 + 64 * jaw;
+        mask(
+          cap + ' C' + w * 0.85 + ' ' + (b + 12) + ' ' + -w * 0.82 + ' ' + (b + 16) + ' ' + -w + ' 0Z',
+          grd(0, 0, 0, b, '#421806', '#9a2c0e', '#bc380e'),
+          throat,
+          5.6,
+        );
+        el(3, b * 0.89 + 4, w * 0.82, 10 + jaw * 19, '#ff7b4b', null, 0, -0.34);
+        back();
+      }
+      if (joy > 0.52) line('M' + (-w - 5) + ' 5 q 2 -9 11 -9', throat, 4.2);
+      back();
+    }
+
+    function sprout(v: number) {
+      scope(380, 370, v);
+      ctx.translate(-380, -370);
+      mask(
+        'M381 366 C363 316 330 291 288 330 C237 382 220 362 178 399 C128 445 76 447 69 399 Q108 430 116 364 C92 233 251 153 325 211 Q358 235 365 300Z',
+        grd(101, 362, 306, 300, '#bfd31a', '#fbeb47', '#bdcd0c', '#91ac00'),
+      );
+      path('M66 403 Q115 437 188 364 Q257 324 277 282 C305 238 353 285 381 361 L362 425 H64Z', '#829a00', null);
+      path('M127 351 C139 211 281 170 336 242 C200 201 160 309 127 351Z', '#fff089', null);
+      path('M146 384 C205 305 212 166 349 274 Q245 217 205 349Z', '#d2bd02', null);
+      path('M80 410 C204 435 244 163 363 294 Q302 234 236 311 Q116 460 80 410Z', '#fff675', null);
+      path('M181 276 Q242 179 317 227 Q239 206 181 276', '#fffbd2', null);
+      back();
+      mask(
+        'M380 366 C334 169 477 93 609 123 Q755 145 696 29 Q817 46 743 215 C699 324 617 351 516 310 Q434 279 380 366Z',
+        grd(530, 101, 603, 309, '#ffec56', '#c5d923', '#e6e018', '#afc206', '#7a9a05'),
+      );
+      path('M383 354 C460 47 776 328 700 35 Q757 289 585 228 C493 194 427 265 383 354Z', '#92a500', null);
+      path(
+        'M450 237 Q519 182 638 195 Q778 207 706 42 C804 126 730 237 632 220 C563 200 488 210 450 237Z',
+        '#648803',
+        null,
+      );
+      path('M382 352 Q430 241 521 263 C632 292 691 278 755 172 C689 372 510 217 382 352Z', '#fff147', null);
+      path(
+        'M422 237 Q457 142 578 128 Q449 181 422 237 M486 208 Q539 140 653 146 C592 156 517 188 486 208',
+        '#fff380',
+        null,
+      );
+      path('M462 187 Q503 135 619 132 Q524 139 462 187 M524 219 Q580 197 655 215 Q588 205 524 219', '#ffffcf', null);
+      path('M377 370 Q450 260 558 319 Q612 343 686 301 L579 369Z', '#778a00', null);
+      back();
+      line('M349 243 Q374 269 380 366', bark, 6);
+      back();
+    }
+
+    function orbitHead(a: FaceState) {
+      const { turn = 0, nod = 0, leafB = 0 } = a;
+      scope(a.x || 0, a.y || 0, (a.rot || 0) - 0.115);
+      ctx.translate(-360, -500);
+      sprout(leafB);
+      const hull =
+        'M380 369 Q433 321 480 354 Q459 352 430 376 Q489 355 524 417 Q506 404 473 402 Q514 463 561 447 Q551 476 512 483 Q546 512 564 494 Q560 524 525 523 Q546 542 562 549 L526 548 Q536 588 495 607 L501 578 C443 661 269 654 209 577 Q173 555 193 521 L174 536 Q175 505 211 488 L174 498 Q170 479 214 465 Q190 462 192 438 Q204 453 247 426 L220 425 Q224 405 263 402 Q282 371 337 381 Q328 351 303 346 Q339 320 380 369Z';
+      mask(hull, grd(290, 337, 359, 636, '#ebbe6b', '#fff5c9', '#fff0be', '#ffdf8c', '#d99738'), '#51400c');
+      path(
+        'M195 515 Q222 407 343 384 Q329 353 316 345 Q371 333 381 396 Q421 343 466 352 Q427 366 413 394 Q491 372 509 402 Q463 383 433 421 Q467 396 523 462 Q483 432 470 457 Q509 504 556 502 L501 510 Q513 540 505 558 C461 665 213 630 195 515Z',
+        grd(240, 334, 327, 634, '#fff8d7', '#ffe6a1', '#fff2bc', '#ffeaaf'),
+        null,
+      );
+      path(
+        'M246 413 Q316 370 337 394 Q306 386 246 413 M411 400 Q460 373 494 393 Q451 391 411 400 M458 588 Q508 545 496 527 L512 552 Q483 585 458 588',
+        '#fffbd8',
+        null,
+      );
+      path(
+        'M381 394 Q372 352 345 347 Q368 350 381 394 M397 391 Q434 351 465 354 Q430 363 397 391 M199 517 Q196 540 222 569 Q190 550 199 517 M468 610 Q507 567 501 546 Q515 591 468 610',
+        '#efb456',
+        null,
+      );
+      back();
+      scope(360 + turn * 32, 492 + nod * 13, 0.105);
+      ctx.translate(-346, -490);
+      cheeks(236, 532);
+      cheeks(454, 525);
+      eye(280, 461, -1, a);
+      eye(412, 460, 1, a);
+      mouth(346, 540, a);
+      back();
+      back();
+    }
+
+    function torso() {
+      mask(
+        'M-49 99 C-67 169 -169 206 -127 302 Q-113 379 7 367 C126 363 150 176 48 97Z',
+        grd(3, 127, 18, 355, '#d6d008', '#b6c412', '#90a301'),
+      );
+      path(
+        'M-35 116 Q-77 129 -117 175 L-91 163 Q-132 187 -143 227 L-120 214 Q-157 283 -104 349 L-109 325 Q-22 386 51 355 Q11 321 75 208 Q80 152 21 128Z',
+        grd(-42, 123, -9, 362, '#dd9835', '#fff1b8', '#ffe7a1', '#efb457'),
+        null,
+      );
+      path(
+        'M-57 154 Q-6 126 12 162 Q-44 153 -120 235 Q-118 208 -57 154 M-65 214 L29 152 Q-41 213 -82 291 Q-79 257 -65 214 M-43 322 Q-63 294 -35 254 Q-45 283 -43 322',
+        '#fff6d6',
+        null,
+      );
+      back();
+      path('M-114 243 Q-117 310 -35 358 Q-149 331 -114 243', '#f3bb69', null);
+    }
+
+    function feet() {
+      pair((s) => {
+        scope(80 * s, 347, 0, s, 1);
+        mask(
+          'M-31 -8 Q-17 16 -32 43 Q-52 109 24 100 Q103 104 87 66 Q80 43 36 40 L33 -19',
+          grd(1, 1, 14, 95, '#7d9500', '#bfc907', '#e6d725', '#91a30b'),
+        );
+        path('M14 70 Q34 37 69 55 Q37 50 14 70 M-21 64 Q-12 37 16 39', '#fff39a', null);
+        line('M52 80 Q52 91 44 98 M69 79 Q73 87 67 99', bark, 4);
+        back();
+        back();
+      });
+    }
+
+    function drawPearl(cx: number, cy: number, scale = 1, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      el(0, 0, 38, 34, grd(-14, -28, 16, 28, '#f8f240', '#b6ce12', '#708e00'), bark, 5.5);
+      el(-13, -14, 12, 8, '#fffab8', null, 0, -0.45);
+      ctx.restore();
+    }
+
+    function pouch(hasPearl: boolean) {
+      scope(93, 278, -0.18);
+      mask(
+        'M-104 -38 Q-62 -81 61 -34 Q128 -123 138 -75 Q106 -83 101 -30 Q127 85 1 81 Q-107 72 -104 -38Z',
+        grd(-71, -33, 81, 80, '#254003', '#144111', '#3d790d', '#0f410c'),
+      );
+      path('M-105 -55 Q-31 10 90 -50 L141 -96 L105 -9 Q-106 44 -105 -55Z', '#f4c128', null);
+      line('M-88 -33 Q-31 -10 44 -28', '#fffb7a', 6);
+      path('M-83 1 Q14 53 88 7 Q32 82 -83 1 M-35 52 Q30 81 74 43', '#59940b', null);
+      back();
+      if (hasPearl) {
+        el(-18, -48, 43, 38, grd(-32, -80, 3, -16, '#f4ee34', '#b6ce12', '#789300'), bark, 6);
+        el(-33, -65, 14, 9, '#fff8b0', null, 0, -0.49);
+      }
+      line('M-86 -27 Q-22 2 68 -26', bark, 13);
+      line('M-86 -27 Q-22 2 68 -26', '#ffde42', 8);
+      back();
+    }
+
+    function arm(
+      x: number,
+      y: number,
+      k: number,
+      h: number,
+      u: number,
+      v: number,
+      rot = 0,
+      flip = 1,
+      grip = 0,
+      size = 1,
+    ) {
+      const d = 'M' + x + ' ' + y + 'Q' + k + ' ' + h + ' ' + u + ' ' + v;
+      line(d, bark, 55 * size);
+      line(d, '#c5ca08', 46 * size);
+      line('M' + x + ' ' + (y - 8) + ' Q' + k + ' ' + (h - 12) + ' ' + u + ' ' + (v - 7), '#eee238', 18 * size);
+      scope(u, v, rot, size * flip, size);
+      path(
+        'M-20 4 Q-23 -24 -3 -32 Q10 -40 18 -32 Q25 -28 20 -22 Q35 -31 41 -18 Q45 -8 34 -4 Q48 -3 43 11 Q40 18 30 18 Q33 27 24 31 Q8 34 -5 24 Q-20 19 -20 4Z',
+        grd(2, -23, 11, 29, '#cbe666', '#9db205'),
+        bark,
+        4.2,
+      );
+      path('M-9 -12 Q3 -31 23 -24 C36 -18 28 -3 11 -2 Q7 7 -3 7', '#e6da0c', moss, 3.4);
+      line('M17 8 Q28 1 34 5 M12 18 Q23 13 30 18', moss, 3);
+      if (grip) line('M4 -2 Q10 -10 19 -10', moss, 2.5);
+      back();
+    }
+
+    function drawTag(x: number, y: number, textStr: string, bg: string, fg: string, stroke: string, scale = 1, alpha = 1) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.font = '700 44px "Maple Mono Normal NF CN", "Iosevka", monospace';
+      const tw = ctx.measureText(textStr).width;
+      const bw = Math.max(66, tw + 34);
+      const bh = 62;
+      const p = new Path2D();
+      p.roundRect(-bw / 2, -bh / 2, bw, bh, 31);
+      shape(p, bg, stroke, 5.5);
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(textStr, 0, 2);
+      ctx.restore();
+    }
+
+    function drawSproutOnSeed(cx: number, cy: number, growT: number, sparkle: number) {
+      if (growT <= 0.01) return;
+      ctx.save();
+      ctx.translate(cx, cy - 26);
+      const s = smooth(growT);
+      ctx.scale(s, s);
+      // Curved stem
+      path('M 0 4 Q -3 -38 2 -68', null, '#244b1e', 9);
+      path('M 0 4 Q -3 -38 2 -68', null, '#7ab032', 5);
+      // Left tender leaf
+      path(
+        'M -2 -36 C -14 -72 -44 -88 -74 -72 C -70 -40 -42 -26 -2 -36 Z',
+        grd(-70, -78, -2, -32, '#d5ec6a', '#96c536'),
+        '#244b1e',
+        5,
+      );
+      // Right larger leaf
+      path(
+        'M 2 -52 C 16 -96 56 -116 90 -96 C 84 -54 50 -36 2 -52 Z',
+        grd(4, -52, 86, -98, '#9fd03f', '#ebfa85'),
+        '#244b1e',
+        5,
+      );
+      if (sparkle > 0.01) {
+        const sp = Math.sin(sparkle * Math.PI);
+        const stars: [number, number, number][] = [
+          [-92, -96, 15],
+          [98, -112, 18],
+          [6, -124, 13],
+        ];
+        for (const [sx, sy, sr] of stars) {
+          const r = sr * (0.4 + 0.7 * sp);
+          ctx.save();
+          ctx.globalAlpha *= 0.85 * sp + 0.15;
+          ctx.translate(sx, sy);
+          path(
+            `M 0 ${-r} Q 0 0 ${r} 0 Q 0 0 0 ${r} Q 0 0 ${-r} 0 Q 0 0 0 ${-r} Z`,
+            '#ffe869',
+            '#c88412',
+            2.2,
+          );
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawHoleRing(cx: number, cy: number, phaseAngle: number) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(phaseAngle);
+      ctx.lineCap = 'round';
+      ctx.setLineDash([18, 16]);
+      ctx.strokeStyle = '#fffef1ee';
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, tau);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#2d633d';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, tau);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function render(now: number) {
+      const elapsed = now - poseStart;
+      // 2400ms scripted action, 100% end frame if reduced-motion
+      const dur = 2400;
+      const t = reduced.matches ? 1 : clamp(elapsed / dur);
+      const idlePhase = reduced.matches ? 0 : (elapsed * 0.0022);
+      const breath = reduced.matches ? 0 : sin(idlePhase) * 3.5;
+
+      // Exact pearl coordinates when inside pouch(93, 278, -0.18) at local (-18, -48)
+      const pCos = cos(-0.18);
+      const pSin = sin(-0.18);
+      const pocketX = 93 + (-18 * pCos - -48 * pSin);
+      const pocketY = 278 + (-18 * pSin + -48 * pCos);
+
+      // Outstretched palm cradle coordinate
+      const palmX = -268;
+      const palmY = 74;
+
+      let bodyX = 0;
+      let bodyY = breath * 0.45;
+      let headY = breath * 0.65;
+      let headRot = 0;
+      let leafB = sin(idlePhase * 1.1) * 0.035;
+      let blink = !reduced.matches && elapsed % 3800 > 3620 ? 1 : 0;
+
+      // Arms
+      let lElbow: [number, number] = [-150, 198];
+      let lWrist: [number, number] = [-242, 134];
+      let lRot = 0.22;
+      let rElbow: [number, number] = [208, 172];
+      let rWrist: [number, number] = [135, 229];
+      let rRot = 2.47;
+
+      const face: FaceState = {
+        x: bodyX,
+        y: headY,
+        rot: headRot,
+        leafB,
+        blink,
+        aim: -0.35,
+        down: 0,
+        open: 0.9,
+        joy: 0.45,
+        worry: 0,
+        jaw: 0,
+        round: 0,
+      };
+
+      let hasPearlInPocket = false;
+      let showMainPearl = true;
+      let mainPearlPos: [number, number] = [palmX, palmY];
+      let showHoleRing = false;
+      let holeAngle = 0;
+      let plusTag: { y: number; alpha: number } | null = null;
+      let shadowPearl: { x: number; y: number; alpha: number; eqAlpha: number } | null = null;
+      let sproutState: { grow: number; sparkle: number } | null = null;
+      let conflictState: { extraX: number; extraScale: number; badgeAlpha: number } | null = null;
+
+      if (currentPose === 'signature') {
+        hasPearlInPocket = true;
+        showMainPearl = false;
+        showHoleRing = true;
+        holeAngle = reduced.matches ? 0 : elapsed * 0.0018;
+        lWrist = [-242, 134 + sin(idlePhase) * 3];
+        face.aim = -0.5;
+        face.down = 0.15;
+        face.joy = 0.35;
+        face.rot = -0.03;
+      } else if (currentPose === 'implementation') {
+        if (t < 0.16) {
+          // Right hand dips to pocket, lifts pearl
+          const p = smooth(t / 0.16);
+          hasPearlInPocket = p < 0.45;
+          showMainPearl = p >= 0.45;
+          rElbow = [lerp(208, 178, p), lerp(172, 205, p)];
+          rWrist = [lerp(135, 92, p), lerp(229, 232, p)];
+          mainPearlPos = [pocketX, pocketY];
+          face.aim = 0.45;
+          face.down = 0.35;
+          face.joy = 0.55;
+        } else if (t < 0.36) {
+          // Pearl sweeps from pocket to left palm
+          const p = smooth((t - 0.16) / 0.2);
+          rElbow = [lerp(178, 208, p), lerp(205, 172, p)];
+          rWrist = [lerp(92, 135, p), lerp(232, 229, p)];
+          const px = lerp(pocketX, palmX, p);
+          const py = lerp(pocketY, palmY, p) - sin(p * Math.PI) * 165;
+          mainPearlPos = [px, py];
+          face.aim = lerp(0.4, -0.45, p);
+          face.down = lerp(0.2, -0.1, p);
+          face.joy = 0.65;
+        } else if (t < 0.82) {
+          // High parabolic toss (+ 1!)
+          const p = (t - 0.36) / 0.46;
+          const arc = sin(p * Math.PI);
+          mainPearlPos = [palmX - arc * 12, palmY - arc * 205];
+          const dip = sin(clamp(p / 0.28) * Math.PI);
+          lWrist = [-242, 134 + dip * 18 - (p > 0.7 ? sin(((p - 0.7) / 0.3) * Math.PI) * 14 : 0)];
+          bodyY += dip * 10;
+          face.y = bodyY;
+          face.aim = -0.5;
+          face.down = lerp(-0.1, -0.75, arc);
+          face.joy = 0.78;
+          face.jaw = 0.26 * arc;
+          plusTag = { y: -95 - arc * 50, alpha: sin(p * Math.PI) };
+        } else {
+          // Caught softly back in palm
+          const p = smooth((t - 0.82) / 0.18);
+          mainPearlPos = [palmX, palmY + sin(p * Math.PI) * 8];
+          lWrist = [-242, 134 + sin(p * Math.PI) * 10];
+          face.aim = -0.48;
+          face.down = 0.05;
+          face.joy = 0.72;
+        }
+      } else if (currentPose === 'property') {
+        const slide = smooth((t - 0.15) / 0.58);
+        const shiftX = lerp(palmX, -402, slide);
+        const eqAlpha = smooth((t - 0.28) / 0.35);
+        shadowPearl = { x: shiftX, y: palmY, alpha: lerp(0.25, 0.96, slide), eqAlpha };
+        face.aim = lerp(-0.45, -0.72, slide);
+        face.down = 0.08;
+        face.joy = 0.48;
+      } else if (currentPose === 'proof') {
+        if (t < 0.24) {
+          // Twin reflection slides cleanly into palm pearl
+          const p = smooth(t / 0.24);
+          const x2 = lerp(-402, palmX, p);
+          shadowPearl = { x: x2, y: palmY, alpha: 1 - p * 0.6, eqAlpha: 1 - p };
+          face.aim = -0.55;
+          face.joy = lerp(0.55, 0.85, p);
+        } else {
+          // Double leaf sprout unfurls & golden sparkles bloom
+          const growP = (t - 0.24) / 0.48;
+          const sparkleP = clamp((t - 0.35) / 0.65);
+          sproutState = { grow: clamp(growP), sparkle: sparkleP };
+          bodyY -= smooth(growP) * 6;
+          face.y = bodyY;
+          face.leafB = leafB + sin(clamp(growP) * Math.PI) * 0.06;
+          face.aim = -0.42;
+          face.down = -0.18;
+          face.joy = 1.0;
+          face.jaw = 0.32;
+        }
+      } else if (currentPose === 'conflict') {
+        const pop = smooth(t / 0.38);
+        bodyX = 12 * pop;
+        face.x = bodyX;
+        face.rot = 0.06 * pop;
+        face.aim = -0.72;
+        face.down = 0.1;
+        face.open = 1.05;
+        face.joy = 0.1;
+        face.worry = 0.92;
+        face.jaw = 0.44 * pop;
+        face.round = 0.65;
+        conflictState = {
+          extraX: lerp(palmX, -388, pop),
+          extraScale: 0.4 + 0.6 * pop,
+          badgeAlpha: smooth((t - 0.18) / 0.3),
+        };
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, logicalSize, logicalSize);
+
+      ctx.save();
+      ctx.translate(528, 505);
+      ctx.scale(0.88, 0.88);
+
+      // Soft botanical shadow right beneath Orbit's feet (grounded at y = 448)
+      el(bodyX, 448, 128, 18, 'rgba(34, 68, 30, 0.24)', null, 0);
+
+      // Rig draw order
+      ctx.save();
+      ctx.translate(bodyX, bodyY);
+      feet();
+      arm(-43, 146, lElbow[0], lElbow[1], lWrist[0], lWrist[1], lRot, -1, 0, 1);
+      torso();
+      pouch(hasPearlInPocket);
+      arm(65, 159, rElbow[0], rElbow[1], rWrist[0], rWrist[1], rRot, 1, 1, 1);
+      orbitHead(face);
+      ctx.restore();
+
+      // Foreground props & badges (untransformed relative to Orbit's center)
+      if (showHoleRing) {
+        drawHoleRing(palmX, palmY + breath * 0.45, holeAngle);
+      }
+      if (shadowPearl) {
+        drawPearl(shadowPearl.x, shadowPearl.y, 0.96, shadowPearl.alpha);
+        if (shadowPearl.eqAlpha > 0.02) {
+          drawTag(-335, palmY + 2, '~=', '#fffef4', '#995016', '#355845', 0.82, shadowPearl.eqAlpha);
+        }
+      }
+      if (showMainPearl) {
+        drawPearl(mainPearlPos[0], mainPearlPos[1], 1, 1);
+      }
+      if (sproutState) {
+        drawSproutOnSeed(palmX, palmY, sproutState.grow, sproutState.sparkle);
+      }
+      if (plusTag) {
+        drawTag(palmX + 78, plusTag.y, '+ 1', '#fffef4', '#2f6d28', '#355845', 0.92, plusTag.alpha);
+      }
+      if (conflictState) {
+        drawPearl(conflictState.extraX, palmY, conflictState.extraScale, 1);
+        drawTag(
+          (palmX + conflictState.extraX) / 2,
+          palmY - 82,
+          '!',
+          '#df4b30',
+          '#fffef4',
+          '#7b2313',
+          0.95,
+          conflictState.badgeAlpha,
+        );
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now: number) {
+      rafId = 0;
+      render(now);
+      const keepRunning = !frozen && inView && !document.hidden && !reduced.matches && (!paused || now - poseStart < 2600);
+      if (keepRunning) {
+        animMs = now - poseStart;
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function startLoop(resetClock = false) {
+      if (resetClock) {
+        poseStart = performance.now();
+        animMs = 0;
+      } else {
+        poseStart = performance.now() - animMs;
+      }
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    const mo = new MutationObserver(() => {
+      const nextPose = (container.dataset.pose as PoseName) || 'proof';
+      const nextPaused = container.dataset.paused === 'true';
+      const nextFrozen = container.dataset.frozen === 'true';
+      const poseChanged = nextPose !== currentPose;
+      const wasFrozen = frozen;
+      currentPose = nextPose;
+      paused = nextPaused;
+      frozen = nextFrozen;
+      if (poseChanged) {
+        startLoop(true);
+      } else if (!frozen && wasFrozen && !paused) {
+        startLoop(false);
+      } else if (!frozen && !rafId && inView && !document.hidden && !reduced.matches) {
+        if (!paused || performance.now() - poseStart < 2600) {
+          startLoop(false);
+        } else {
+          render(performance.now());
+        }
+      } else if (frozen) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        render(poseStart + animMs);
+      }
+    });
+    mo.observe(container, { attributes: true, attributeFilter: ['data-pose', 'data-paused', 'data-frozen'] });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !frozen && !rafId && !document.hidden && !reduced.matches && (!paused || performance.now() - poseStart < 2600)) {
+          startLoop(false);
+        } else if (!inView && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.05 },
+    ).observe(container);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !frozen && !paused && inView && !rafId && !reduced.matches) {
+        startLoop(false);
+      }
+    });
+
+    reduced.addEventListener('change', () => render(performance.now()));
+    startLoop(true);
+  }
+
+  document.querySelectorAll<HTMLElement>('.orbit').forEach(initOrbit);
+</script>
+
 <style>
   .orbit {
-    position: relative;
-    display: grid;
-    place-items: end center;
-    width: clamp(11.5rem, 19vw, 15.5rem);
+    position: absolute;
     aspect-ratio: 1;
-    margin-inline: auto;
+    left: 61.5%;
+    bottom: 23%;
+    width: 24.5%;
     user-select: none;
   }
 
-  .aura {
-    position: absolute;
-    inset: auto 14% 2%;
-    height: 18%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(139, 174, 80, 0.34), rgba(15, 46, 31, 0.08) 65%, transparent 80%);
-    transition: background 280ms ease, transform 280ms ease;
-  }
-
-  .orbit-art {
-    position: relative;
+  .orbit-canvas,
+  .orbit-fallback {
+    display: block;
     width: 100%;
-    height: auto;
-    transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1), filter 280ms ease;
-    transform-origin: center 92%;
-    filter: drop-shadow(0 10px 18px rgba(15, 46, 31, 0.14));
+    height: 100%;
+    object-fit: contain;
   }
 
-  :global([data-theme='dark']) .orbit-art {
-    filter: drop-shadow(0 14px 24px rgba(5, 13, 9, 0.55));
+  .orbit:not([data-ready]) .orbit-canvas {
+    display: none;
   }
 
-  .orbit[data-pose='signature'] .orbit-art {
-    transform: translateY(2px) scale(0.98);
+  .orbit[data-ready] .orbit-fallback {
+    display: none;
   }
 
-  .orbit[data-pose='implementation'] .orbit-art {
-    transform: translateY(-4px) rotate(-1.6deg);
-  }
-
-  .orbit[data-pose='property'] .orbit-art {
-    transform: translateY(-2px) scale(1.015);
-  }
-
-  .orbit[data-pose='proof'] .orbit-art {
-    transform: translateY(-6px) scale(1.03);
-  }
-
-  .orbit[data-pose='proof'] .aura {
-    background: radial-gradient(ellipse at center, rgba(208, 232, 137, 0.55), rgba(113, 167, 4, 0.18) 65%, transparent 80%);
-    transform: scale(1.06);
-  }
-
-  .orbit[data-pose='conflict'] .orbit-art {
-    transform: translateY(1px) rotate(2.5deg) scale(0.985);
-  }
-
-  .orbit[data-pose='conflict'] .aura {
-    background: radial-gradient(ellipse at center, rgba(223, 75, 48, 0.38), rgba(168, 62, 32, 0.12) 65%, transparent 80%);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :global([data-animated]) .orbit[data-pose='proof'] .orbit-art {
-      animation: orbit-sprout 2.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes orbit-sprout {
-      from {
-        transform: translateY(-4px) scale(1.015);
-      }
-      to {
-        transform: translateY(-9px) scale(1.035);
-      }
+  @media (max-width: 47.99rem) {
+    .orbit {
+      left: 30%;
+      bottom: 11.5%;
+      width: 44%;
     }
   }
 </style>

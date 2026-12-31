@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Spore
-description: "Spore uses a warm botanical 2D hand-inked & editorial design system for spore-lang.dev. It pairs high-clarity developer information architecture with smooth non-pixelated 2D mascot artwork (`spore-five.png`, `meadow.png`), rounded editorial surfaces matching the flagship videos, crisp geometric vector marks, fixed-height scrollable workbenches, and legible modern typography."
+description: "Spore uses a warm botanical 2D hand-inked & editorial design system for spore-lang.dev. It pairs high-clarity developer information architecture with smooth non-pixelated 2D woodland clearing plates (`clearing.webp`, `clearing-mobile.webp`), the 60fps vector Canvas Orbit proof walkthrough, the `spore-five` character cast, rounded editorial surfaces matching the flagship videos, fixed-height scrollable workbenches, and legible modern typography."
 
 sources:
   primary-reference: "Adapted from the MongoDB DESIGN.md structure for developer-site composition"
@@ -211,9 +211,9 @@ apps:
     role: "Primary brand and product narrative surface"
     rules:
       - "Lead with the language story: hole -> seed point -> sprout -> Spore."
-      - "Use large warm hero surfaces, restrained copy blocks, and clear real-page CTAs without unnecessary scroll-down buttons."
-      - "Use smooth hand-inked 2D mascot artwork (`spore-five.png`, `meadow.png`) aligned with flagship videos, avoiding pixelation or glossy 3D chrome."
-      - "Keep interactive code workbenches and quickstart panels at fixed heights with internal scrollbars so switching tabs or modes causes zero layout shift."
+      - "Pair the compact hero wordmark, subtitle, and two action buttons (Install Spore + Copy agent prompt) over the smooth hand-painted clearing plates (`clearing.webp`, `clearing-mobile.webp`) with the animated vector Canvas Orbit sequence grounded on the mossy ledge."
+      - "Place multi-tab installation methods (`#install`) and interactive S-P-O-R-E workbenches in fixed-height frames with internal scrollbars so switching tabs causes zero layout shift."
+      - "Avoid pixelation across icons, borders, backgrounds, and illustrations."
   docs:
     role: "Reference and onboarding surface"
     rules:
@@ -230,18 +230,18 @@ apps:
 
 dos:
   - "Use warm cream and deep pine botanical surfaces as the default visual world."
-  - "Pair rounded 14px frames, crisp vector icons, and smooth 2D hand-inked mascot portraits with Geist Variable prose and Maple Mono code."
-  - "Structure the homepage around the five S-P-O-R-E companions and fixed-height scrollable workbenches."
+  - "Pair smooth hand-painted 2D clearing backdrops and 60fps vector Canvas Orbit proof choreography with rounded 14px frames, crisp vector icons, Geist Variable prose, and Maple Mono code."
+  - "Keep the Hero compact with two actions (Install Spore + Copy agent prompt) and place the full tabbed installer in a dedicated fixed-height `#install` workbench."
   - "Keep top navigation strictly to real pages (Docs, Blog, GitHub) so users never confuse in-page anchors with cross-site routes."
   - "Preserve bilingual parity across English and Simplified Chinese pages."
   - "Keep the Hole Orbit wordmark vector-crisp and use the smooth vector sprout for compact marks."
 
 donts:
   - "Do not use pixelated UI borders, stepped corners, crispEdges icons, or image-rendering: pixelated sprites."
+  - "Do not embed oversized multi-tab install boxes inside the Hero over the clearing sky."
   - "Do not resize interactive code frames when switching tabs, values, or modes; keep container heights fixed with internal scrollbars."
-  - "Do not mix in-page section anchors into the sticky top navigation bar or add unnecessary hero scroll-down buttons."
+  - "Do not mix in-page section anchors into the sticky top navigation bar."
   - "Do not use neon green, cyber blue, or purple gradient AI cliches."
-  - "Do not use glassmorphism, heavy blur cards, or noisy mesh gradients."
   - "Do not turn the mascot into the whole identity; the symbol and wordmark stay primary."
 ---
 
@@ -252,21 +252,22 @@ donts:
 Spore should feel like a programming language that grows with intent. The brand is
 soft without being childish, technical without becoming cold, and organic without
 drifting into lifestyle marketing. Warm paper-like backgrounds, deep botanical
-greens, smooth hand-inked 2D character linework, and a clear story about
-emergence from a hole into a complete, collaborative organism establish the tone.
+greens, smooth hand-inked 2D character linework, the sunny woodland clearing, and
+a clear story about emergence from a hole into a complete, collaborative organism
+establish the tone.
 
 ## Visual principles
 
 1. **Growth over velocity.** Favor images and layouts that suggest unfolding,
    refinement, and maturity rather than hype, speed lines, or aggressive launch
    energy.
-2. **Smooth 2D botanical craft.** Pair hand-inked 2D illustrations (`spore-five`
-   cast and sunlit woodland meadow plates) with clean rounded containers (`14px`
-   radius), pill controls, smooth vector icons, and razor-sharp Geist Variable +
-   Maple Mono typography. Avoid pixelation across icons, borders, and artwork.
-3. **Calm, zero-shift interactivity.** Interactive workbenches and quickstart
-   switchers use fixed heights with quiet custom scrollbars so toggling tabs,
-   values, or diagnostics never pushes content down the page.
+2. **Smooth 2D botanical craft.** Pair hand-inked 2D illustrations (`clearing`,
+   `spore-five`, and the 60fps vector Canvas `Orbit`) with clean rounded containers
+   (`14px` radius), pill controls, smooth vector icons, and razor-sharp Geist
+   Variable + Maple Mono typography. Avoid pixelation everywhere.
+3. **Calm, zero-shift interactivity.** The `#install` workbench and S-P-O-R-E
+   code workbenches use fixed heights with quiet custom scrollbars so toggling
+   tabs, values, or diagnostics never pushes content down the page.
 4. **Unambiguous navigation.** The sticky top header links only to separate site
    pages (`Docs`, `Blog`, `GitHub`), while the in-page S-P-O-R-E anchor rail
    immediately below the hero provides clear, explicit section previews.
@@ -274,13 +275,14 @@ emergence from a hole into a complete, collaborative organism establish the tone
 ## Color usage
 
 - **Canvas** starts with `{colors.canvas}` or `{colors.canvas-soft}` in light mode.
-  Use deep pine (`{colors.forest}`) and the reversed wordmark for the dark homepage.
+  Use deep pine (`{colors.forest}`) and the reversed wordmark with twilight meadow
+  lighting for the dark homepage.
 - **Ink** is the primary heading, nav, and CTA color.
 - **Olive** and **sage** are support tones for section accents, icons, and
   highlighted borders.
 - **Sprout** (`#D0E889` / `#D1ED56`) marks active controls and primary actions against
   deep pine.
-- **Dark surfaces** connect the quickstart block, code workbenches, and verification
+- **Dark surfaces** connect the `#install` workbench, code workbenches, and verification
   contrast bands cleanly in both themes.
 
 ## Typography rules
@@ -310,16 +312,19 @@ a preview can build independently. Update all matching copies together and run
 
 ## Imagery and illustration
 
-Use the unified hand-inked 2D cast for the hero and S-P-O-R-E companion flow.
-Read in S·P·O·R·E order: Silk (signatures), Pip (purity), Orbit (open holes),
-Ruler (refinement), and Etch (equality proofs).
+The hero uses the smooth hand-inked 2D woodland clearing (`clearing.webp` on
+desktop, `clearing-mobile.webp` on narrow viewports) paired with the 60fps
+smooth vector Canvas `Orbit` rig anchored to the sunlit mossy cliff ledge.
+Orbit plays the five proof states (`signature`, `implementation`, `property`,
+`proof`, `conflict`), showing the pearl lifted from Orbit's leaf pocket, tossed
+with `+ 1`, mirrored for `~=`, sprouting into two leaves on reflexivity, or
+halting with an extra mismatched seed and vermilion alert on `n + 2`.
 
-- Export individual transparent character portraits (`friends/*.webp`) at `512 × 512`
-  from clean anti-aliased silhouettes with de-haloed alpha, alongside the full
-  panoramic cast (`friends-lineup.webp`) and sunlit woodland backdrop plates
-  (`meadow.webp`, `meadow-mobile.webp`).
-- Keep lighting warm, soft, and painterly—matching the flagship video direction—with
-  no pixelation and no glossy 3D chrome.
+Below the hero, the S-P-O-R-E cast reads Silk (signatures), Pip (purity),
+Orbit (open holes), Ruler (refinement), and Etch (equality proofs), exported at
+`512 × 512` smooth transparent WebP (`friends/*.webp`) alongside the five-character
+lineup (`friends-lineup.webp`). Keep lighting warm, soft, and painterly—matching
+the flagship video direction—with zero pixelation and zero glossy 3D chrome.
 
 [Desktop and mobile reference](docs/spore-sites.webp) tracks layout across
 1440 and 390 CSS px with docs and blog in sync. Check the live layouts before
@@ -351,10 +356,11 @@ so users always know top links navigate to real pages. On narrow screens, keep a
 
 ### Homepage (`apps/www`)
 
-- Pair the hero wordmark, primary `Get started ->` action, and fixed-height
-  `Terminal / Coding Agent / uv / Archives` quickstart card with the `GrowProof`
-  sequence in a 2-column above-the-fold layout, followed immediately by the
-  S-P-O-R-E five-mascot overview strip. Avoid redundant jump-down buttons in Hero.
+- Pair the hero wordmark, two primary actions (`Install Spore` and `Copy agent prompt`),
+  and the clearing + animated vector Canvas `Orbit` + `GrowProof` speech walkthrough,
+  followed immediately by the S-P-O-R-E five-mascot overview rail.
+- Present `FactLedger` and the dedicated fixed-height `#install` workbench (`Shell script`,
+  `uv`, `Archives`, `Agent prompt`).
 - Highlight each letter of **S-P-O-R-E** (Silk signatures, Pip purity and
   platforms, Orbit open holes and `check-fill`, Ruler refinements and erasure,
   Etch real-program equality proofs) with fixed-height, internally scrollable
