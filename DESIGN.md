@@ -314,11 +314,13 @@ a preview can build independently. Update all matching copies together and run
 
 The hero uses the smooth hand-inked 2D woodland clearing (`clearing.webp` on
 desktop, `clearing-mobile.webp` on narrow viewports) paired with the 60fps
-smooth vector Canvas `Orbit` rig anchored to the sunlit mossy cliff ledge.
-Orbit plays the five proof states (`signature`, `implementation`, `property`,
-`proof`, `conflict`), showing the pearl lifted from Orbit's leaf pocket, tossed
-with `+ 1`, mirrored for `~=`, sprouting into two leaves on reflexivity, or
-halting with an extra mismatched seed and vermilion alert on `n + 2`.
+smooth 2D painted-puppet Canvas `Orbit` compositor (`orbit-parts.webp` seven-part
+cutout atlas animated in `Orbit.astro` following `pixel-kit/motion.mjs`) anchored
+to the sunlit mossy cliff ledge. Orbit plays the five proof states (`signature`,
+`implementation`, `property`, `proof`, `conflict`), showing the dashed hole with
+pearl tucked in Orbit's leaf pouch, tossed with `+ 1`, mirrored for `~=`,
+sprouting into two sunlit leaves on reflexivity, or halting with an extra
+mismatched pearl and vermilion alert on `n + 2`.
 
 Below the hero, the S-P-O-R-E cast reads Silk (signatures), Pip (purity),
 Orbit (open holes), Ruler (refinement), and Etch (equality proofs), exported at
@@ -357,8 +359,8 @@ so users always know top links navigate to real pages. On narrow screens, keep a
 ### Homepage (`apps/www`)
 
 - Pair the hero wordmark, two primary actions (`Install Spore` and `Copy agent prompt`),
-  and the clearing + animated vector Canvas `Orbit` + `GrowProof` speech walkthrough,
-  followed immediately by the S-P-O-R-E five-mascot overview rail.
+  and the clearing + animated 2D cutout-puppet Canvas `Orbit` + `GrowProof` speech
+  walkthrough, followed immediately by the S-P-O-R-E five-mascot overview rail.
 - Present `FactLedger` and the dedicated fixed-height `#install` workbench (`Shell script`,
   `uv`, `Archives`, `Agent prompt`).
 - Highlight each letter of **S-P-O-R-E** (Silk signatures, Pip purity and

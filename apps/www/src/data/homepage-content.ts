@@ -120,8 +120,8 @@ export const homepageCopyByLocale = {
   'zh-CN': {
     pageTitle: 'Spore 编程语言',
     metaDescription:
-      '程序、规格与证明都用同一种依赖类型语言编写。通过 S·P·O·R·E 五位伙伴认识 Spore 的签名、调用纯度、类型洞、类型精化与等式证明。',
-    lead: '一门依赖类型编程语言',
+      '程序、规格与证明都用同一种依值类型语言编写。通过 S·P·O·R·E 五位伙伴认识 Spore 的签名、调用纯度、类型洞、类型精化与等式证明。',
+    lead: '一门依值类型语言',
     emphasis: '程序、规格与证明都用同一种语言写。',
     sublead:
       '编译器直接核验等式与精化证明并在运行前彻底擦除，编译到原生可执行文件、WebAssembly 或 C 目标模块。',

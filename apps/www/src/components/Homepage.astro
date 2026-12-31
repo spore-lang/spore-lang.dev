@@ -44,6 +44,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     <meta name="description" content={copy.metaDescription} />
     <meta name="theme-color" content="#f6f6f1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/orbit-parts.webp" type="image/webp" />
     <link rel="canonical" href={canonicalUrl} />
     {
       homepageAlternateLinks.map(({ hreflang, href }) => (
