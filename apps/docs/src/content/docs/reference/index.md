@@ -1,17 +1,26 @@
 ---
 title: Reference
-description: Reference entry points for the Spore project docs.
+description: Find the API for your installed compiler, look up language rules and check what Spore verifies.
 sidebar:
+  label: Overview
   order: 3
 ---
 
-The detailed reference still lives in the main language repository while this docs site is being assembled.
+## Look up a library function
 
-## Primary sources
+Use the API bundled with your compiler. These commands work offline.
 
-- [Spore README](https://github.com/spore-lang/spore/blob/main/README.md)
-- [Spore design overview](https://github.com/spore-lang/spore/blob/main/docs/DESIGN.md)
-- [Spore evolution SEPs](https://github.com/spore-lang/spore-evolution/tree/main/seps)
-- [Spore evolution roadmap](https://github.com/spore-lang/spore-evolution/blob/main/ROADMAP.md)
+```sh
+spore doc List.fold_left_append
+spore doc -f html -o stdlib.html
+```
 
-As the docs site matures, key reference material will move here in a form optimized for the web.
+The [streaming UTF-8 decoder](https://github.com/spore-lang/spore/blob/main/examples/formats/text/src/utf8.sp) uses this list theorem to show that splitting a byte stream across two reads leaves the decoder in the same state as one read.
+
+## Find the right source
+
+- [Implementation and verification](/reference/implementation-status/): distinguish the release, compiler and formal model.
+- [Subtype relations](/reference/subtype-relations/): read an inheritance declaration and follow a specialized method.
+- [Docstrings and translations](/reference/docstrings-i18n/): document a public definition and keep translations current.
+- [Language specification](https://github.com/spore-lang/spore-spec): check the rule or conformance case that defines expected behavior.
+- [Design history](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md): follow changes in direction and the reasons behind them.

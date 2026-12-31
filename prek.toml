@@ -59,7 +59,7 @@ hooks = [
   {
     id = "lychee",
     name = "lychee",
-    entry = 'mise exec -- lychee --no-progress --exclude=^https://spore-lang\.dev/ --exclude=^https://github\.com/spore-lang/(spore|spore-evolution)(/.*)?$',
+    entry = 'mise exec -- lychee --no-progress --root-dir apps/docs/src/content/docs --fallback-extensions md --exclude=^https://spore-lang\.dev/ --exclude=^https://github\.com/spore-lang/(spore|spore-evolution)(/.*)?$',
     language = "system",
     files = '\.md$',
     exclude = '^\.github/styles/',

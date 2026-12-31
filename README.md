@@ -5,7 +5,7 @@ Monorepo for the public Spore websites.
 ## Apps
 
 - `apps/www` - `spore-lang.dev`, the primary public site and future product-facing pages, with route-based homepage locales and browser-language auto-detect on `/`.
-- `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with a English and Simplified Chinese guides.
+- `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with English and Simplified Chinese guides. The docs roots return to the localized homepage; link directly to `/getting-started/` or `/zh/getting-started/` to start reading.
 - `apps/blog` - `blog.spore-lang.dev`, the official blog, using an AstroPaper-derived shell for Spore essays and draft series.
 
 ## Stack
@@ -100,7 +100,11 @@ This repository follows the same baseline as sibling Spore repositories:
 
 All three headers use the language and appearance controls in `shared/preferences`. A manual choice applies across the Spore domains via first-party cookies. Local builds and Worker preview URLs remember choices only on their own origin. Explicit translated paths still work. Only the homepage checks the browser language on a first visit to `/`.
 
-When upgrading Spore, update `apps/www/src/data/release.mjs`, copy the tagged `examples/grow.sp` into `apps/www/public/` and update both getting started guides and their index links. Check that the release includes all three binary archives and the skill files named in the prompts. Run `pnpm check:onboarding` and try both installation methods in clean directories. The downloaded program should pass `spore check` and print `42` when run.
+When upgrading Spore, update `apps/www/src/data/release.mjs`, copy the tagged `examples/grow.sp` into `apps/www/public/` and update both translations of the getting started, application and platform guides. Check the example lockfiles against the matching platform version. Check that the release includes all three binary archives and the skill files named in the prompts. Run `pnpm check:onboarding` and try both installation methods in clean directories. The downloaded program should pass `spore check` and print `42` when run.
+
+## Where to edit documentation
+
+Keep installation, application and platform guides in both languages under `apps/docs/src/content/docs/`. Link to tagged examples for released behavior. The [compiler repository](https://github.com/spore-lang/spore) owns executable examples, CLI protocols, development and release procedures. The [specification](https://github.com/spore-lang/spore-spec) owns language rules, conformance cases and Agda models.
 
 ## Blog drafts
 
