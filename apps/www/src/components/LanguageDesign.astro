@@ -1,6 +1,8 @@
 ---
+import { Code } from 'astro:components';
 import InlineCode from './InlineCode.astro';
 import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+import spore from '../../../../shared/syntax/shiki.mjs';
 
 interface Props {
   locale: HomepageLocale;
@@ -51,7 +53,14 @@ static next: step = step(2);`,
     {examples.map(({ id, title, code, text }, i) => (
       <details open={i === 0}>
         <summary>{title}</summary>
-        <code id={id}>{code}</code>
+        <Code
+          id={id}
+          code={code}
+          lang={spore}
+          themes={{ light: 'min-light', dark: 'night-owl' }}
+          defaultColor={false}
+          wrap
+        />
         <p><InlineCode text={text} /></p>
       </details>
     ))}
@@ -101,13 +110,29 @@ static next: step = step(2);`,
 
   details[open] summary::after { background-size: 100% 2px, 0 0; }
 
-  code {
-    display: block;
+  details :global(.astro-code) {
+    margin: 0;
+    padding: 0;
+    background-color: transparent !important;
+    color: var(--shiki-light);
     scroll-margin-top: 8rem;
-    color: var(--example);
     white-space: pre-wrap;
     font: 550 clamp(0.84rem, 4vw, 1rem)/1.5 var(--font-code);
     font-variant-ligatures: none;
+  }
+
+  details :global(.astro-code code) {
+    font: inherit;
+    background: transparent;
+  }
+
+  details :global(.astro-code span) {
+    color: var(--shiki-light);
+  }
+
+  :global(:root[data-theme="dark"]) details :global(.astro-code),
+  :global(:root[data-theme="dark"]) details :global(.astro-code span) {
+    color: var(--shiki-dark);
   }
 
   @media (max-width: 55rem) {
