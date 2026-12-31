@@ -167,12 +167,13 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
         </div>
       </div>
 
+      <div class="rail-sentinel" aria-hidden="true"></div>
       <nav class="anchor-rail" aria-label={copy.anchorRailLabel}>
         <div class="wrap rail-grid">
           {friends.map((friend) => {
             const fc = friend[locale];
             return (
-              <a class="rail-item" href={friend.anchor}>
+              <a class="rail-item" href={friend.anchor} data-rail-target={friend.anchor.slice(1)}>
                 <img
                   class="mascot-img"
                   src={friend.portrait}
@@ -217,6 +218,162 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   </body>
 </html>
 
+<script>
+  const rail = document.querySelector<HTMLElement>('.anchor-rail');
+  const railGrid = rail?.querySelector<HTMLElement>('.rail-grid');
+  const sentinel = document.querySelector<HTMLElement>('.rail-sentinel');
+
+  if (rail && railGrid) {
+    const root = document.documentElement;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const links = Array.from(
+      railGrid.querySelectorAll<HTMLAnchorElement>('.rail-item[data-rail-target]'),
+    );
+    const sections = links
+      .map((link) => {
+        const id = link.dataset.railTarget!;
+        const element = document.getElementById(id);
+        return element ? { id, link, element } : null;
+      })
+      .filter(
+        (entry): entry is { id: string; link: HTMLAnchorElement; element: HTMLElement } =>
+          entry !== null,
+      );
+
+    const syncRailHeight = () => {
+      const height = Math.ceil(rail.getBoundingClientRect().height);
+      if (height > 0) {
+        root.style.setProperty('--rail-height', `${height}px`);
+      }
+    };
+
+    syncRailHeight();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(syncRailHeight).observe(rail);
+    } else {
+      addEventListener('resize', syncRailHeight, { passive: true });
+    }
+
+    let currentId: string | null = null;
+    let pendingTargetId: string | null = null;
+    let pendingTimer = 0;
+    let rafId = 0;
+
+    const syncStuck = () => {
+      if (!sentinel) return;
+      if (sentinel.getBoundingClientRect().top < 0) {
+        rail.dataset.stuck = 'true';
+      } else {
+        delete rail.dataset.stuck;
+      }
+    };
+
+    const clearPending = () => {
+      pendingTargetId = null;
+      if (pendingTimer) {
+        clearTimeout(pendingTimer);
+        pendingTimer = 0;
+      }
+    };
+
+    const applyActive = (nextId: string | null, scrollRail: boolean) => {
+      if (nextId === currentId) return;
+      currentId = nextId;
+
+      let activeLink: HTMLAnchorElement | null = null;
+      for (const section of sections) {
+        if (section.id === nextId) {
+          section.link.setAttribute('aria-current', 'location');
+          activeLink = section.link;
+        } else {
+          section.link.removeAttribute('aria-current');
+        }
+      }
+
+      if (scrollRail && activeLink && railGrid.scrollWidth > railGrid.clientWidth) {
+        const gridRect = railGrid.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        const targetLeft =
+          railGrid.scrollLeft +
+          (linkRect.left - gridRect.left) -
+          (gridRect.width - linkRect.width) / 2;
+        railGrid.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        });
+      }
+    };
+
+    const updateActive = () => {
+      rafId = 0;
+      syncStuck();
+      if (sections.length === 0) return;
+
+      const railHeight = rail.getBoundingClientRect().height;
+      const probeY = railHeight + Math.min(window.innerHeight * 0.22, 160);
+      const firstTop = sections[0].element.getBoundingClientRect().top;
+      const lastBottom = sections[sections.length - 1].element.getBoundingClientRect().bottom;
+
+      let detectedId: string | null = null;
+      if (firstTop <= probeY && lastBottom > probeY) {
+        for (const section of sections) {
+          if (section.element.getBoundingClientRect().top <= probeY) {
+            detectedId = section.id;
+          }
+        }
+      }
+
+      if (pendingTargetId !== null) {
+        if (detectedId === pendingTargetId) {
+          clearPending();
+        } else {
+          return;
+        }
+      }
+
+      applyActive(detectedId, true);
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActive);
+      }
+    };
+
+    for (const section of sections) {
+      section.link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        clearPending();
+        pendingTargetId = section.id;
+        applyActive(section.id, false);
+        pendingTimer = window.setTimeout(() => {
+          clearPending();
+          updateActive();
+        }, 900);
+      });
+    }
+
+    const cancelPendingOnManualScroll = () => {
+      if (pendingTargetId !== null) {
+        clearPending();
+        scheduleUpdate();
+      }
+    };
+
+    updateActive();
+    addEventListener('scroll', scheduleUpdate, { passive: true });
+    addEventListener('resize', scheduleUpdate, { passive: true });
+    addEventListener('wheel', cancelPendingOnManualScroll, { passive: true });
+    addEventListener('touchstart', cancelPendingOnManualScroll, { passive: true });
+    addEventListener('scrollend', () => {
+      if (pendingTargetId !== null) {
+        clearPending();
+        updateActive();
+      }
+    });
+  }
+</script>
+
 <style>
   :global(*) {
     box-sizing: border-box;
@@ -230,6 +387,24 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   :global(:focus-visible) {
     outline: 2.5px solid var(--olive);
     outline-offset: 3px;
+  }
+
+  :global(:root) {
+    --rail-height: 5rem;
+  }
+
+  :global(html) {
+    scroll-padding-top: var(--rail-height);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :global(#compare) {
+    scroll-margin-top: 1.5rem;
   }
 
   :global(.wrap) {
@@ -254,11 +429,7 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter: blur(10px);
+    background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
 
@@ -599,12 +770,31 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     margin-top: 1.15rem;
   }
 
+  .rail-sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
+
   /* S-P-O-R-E Anchor Rail */
   .anchor-rail {
+    position: sticky;
+    top: 0;
+    z-index: 30;
     background: var(--forest);
     color: var(--forest-ink);
     border-top: 1px solid var(--forest-edge);
     border-bottom: 1px solid var(--forest-edge);
+    transition:
+      border-top-color 160ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .anchor-rail[data-stuck='true'] {
+    border-top-color: var(--forest);
+    box-shadow:
+      0 10px 26px rgba(7, 17, 11, 0.24),
+      0 2px 6px rgba(7, 17, 11, 0.16);
   }
 
   .rail-grid {
@@ -613,33 +803,67 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
   }
 
   .rail-item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    padding: 0.85rem 0.75rem;
+    padding: 0.8rem 0.7rem;
     border-right: 1px solid var(--forest-edge);
     transition: background-color 140ms;
   }
 
-  .rail-item:first-child {
-    padding-left: 0;
+  .rail-item::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--sprout-bright);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .rail-item:last-child {
-    padding-right: 0;
     border-right: 0;
   }
 
-  .rail-item:hover {
+  .rail-item:hover,
+  .rail-item[aria-current='location'] {
     background: var(--forest-panel);
   }
 
+  .rail-item[aria-current='location']::after {
+    transform: scaleX(1);
+  }
+
+  .rail-item[aria-current='location'] .rail-top .syntax-pill {
+    color: var(--sprout-bright);
+    border-color: color-mix(in srgb, var(--sprout-bright) 65%, transparent);
+  }
+
+  .rail-item[aria-current='location'] .rail-feature {
+    color: var(--forest-ink);
+  }
+
+  .rail-item:focus-visible {
+    outline: 2px solid var(--sprout-bright);
+    outline-offset: -3px;
+  }
+
   .rail-item img {
-    width: 3.25rem;
-    height: 3.25rem;
+    width: 3.1rem;
+    height: 3.1rem;
     flex: none;
     object-fit: contain;
     object-position: center bottom;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anchor-rail,
+    .rail-item,
+    .rail-item::after {
+      transition: none;
+    }
   }
 
   .rail-meta {
@@ -701,21 +925,51 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
     color: var(--olive);
   }
 
-  @media (min-width: 48rem) and (max-width: 68rem) {
+  @media (max-width: 68rem) {
+    :global(:root) {
+      --rail-height: 4.1rem;
+    }
+
     .rail-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+      max-width: none;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: max(1rem, 6%);
+      scrollbar-width: none;
+    }
+
+    .rail-grid::-webkit-scrollbar {
+      display: none;
     }
 
     .rail-item {
-      border-bottom: 1px solid var(--forest-edge);
+      flex: 0 0 auto;
+      padding: 0.65rem 0.9rem;
+      border-right: 1px solid var(--forest-edge);
+      scroll-snap-align: start;
     }
 
-    .rail-item:nth-child(3n) {
+    .rail-item:first-child {
+      padding-left: max(1rem, 6%);
+    }
+
+    .rail-item:last-child {
+      padding-right: max(1rem, 6%);
       border-right: 0;
     }
 
-    .rail-item:nth-last-child(-n + 2) {
-      border-bottom: 0;
+    .rail-item img {
+      width: 2.55rem;
+      height: 2.55rem;
+    }
+
+    .rail-feature {
+      overflow: visible;
+      text-overflow: clip;
     }
   }
 
@@ -816,22 +1070,55 @@ const canonicalUrl = new URL(homepagePathByLocale[locale], Astro.site);
       justify-content: center;
     }
 
+    :global(:root) {
+      --rail-height: 3.75rem;
+    }
+
     .rail-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      scroll-padding-inline: 1rem;
     }
 
     .rail-item {
-      padding: 0.75rem 0.6rem;
-      border-bottom: 1px solid var(--forest-edge);
+      gap: 0.55rem;
+      padding: 0.55rem 0.8rem;
     }
 
-    .rail-item:nth-child(even) {
-      border-right: 0;
+    .rail-item:first-child {
+      padding-left: 1rem;
     }
 
     .rail-item:last-child {
-      grid-column: 1 / -1;
-      border-bottom: 0;
+      padding-right: 1rem;
+    }
+
+    .rail-item img {
+      width: 2.35rem;
+      height: 2.35rem;
+    }
+
+    .rail-top {
+      gap: 0.35rem;
+    }
+
+    .rail-top .letter-badge {
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 5px;
+      font-size: 0.78rem;
+    }
+
+    .rail-top strong {
+      font-size: 0.86rem;
+    }
+
+    .rail-top .syntax-pill {
+      font-size: 0.7rem;
+      padding: 0.05rem 0.36rem;
+    }
+
+    .rail-feature {
+      margin-top: 0.16rem;
+      font-size: 0.75rem;
     }
 
     footer {
