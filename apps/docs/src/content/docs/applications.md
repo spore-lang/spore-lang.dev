@@ -150,4 +150,11 @@ Spore resolves inputs on each invocation. Reuse requires the same toolchain, ord
 
 `spore doc -f json` lists the [bundled API](/reference/) and deprecations. Add `-l zh-Hans` for Simplified Chinese. `builtin` loads automatically. Import `numeric` for fixed-width integers and floating-point numbers. Import `os` for byte paths and directories or `task` for tasks and cleanup. Keep the experimental library with its compiler release.
 
-For pure scalar functions, see [C objects](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-c), [`sporec build --wasm`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-webassembly) and [column inputs with `--wasm-batch`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#process-columns-of-inputs-in-webassembly).
+## Call a scalar function from another program
+
+Build native applications with `spore build` and use a [platform](/platforms/) for I/O. To call a single pure function from another program, try the experimental `sporec` commands below. They support first-order computations over `Int`, `Bool` and `Unit` with checked signed 64-bit arithmetic.
+
+- [`sporec build --object`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-c) writes machine code directly to a native object file. A C program can link to it and call `spore_main` using the C ABI.
+- [`sporec build --wasm`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-webassembly) exports the function as a WebAssembly module. Use [`--wasm-batch`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#process-columns-of-inputs-in-webassembly) to pass columns of inputs.
+
+These scalar exports have no access to platform I/O.

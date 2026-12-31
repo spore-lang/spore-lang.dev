@@ -150,4 +150,11 @@ spore cache gc --dry-run
 
 `spore doc -f json` 列出[随附的 API](/zh/reference/) 和弃用说明，加 `-l zh-Hans` 查看简体中文。`builtin` 自动加载。定宽整数和浮点数需要导入 `numeric`。用 `import os;` 处理字节路径和目录，用 `import task;` 组合任务和清理操作。标准库仍在实验阶段，请和编译器使用同一发行版。
 
-要导出纯标量函数，参阅 [C 目标文件](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-c)、[`sporec build --wasm`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-webassembly) 和[用 `--wasm-batch` 按列传入参数](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#process-columns-of-inputs-in-webassembly)。
+## 从其他程序调用标量函数
+
+用 `spore build` 构建原生应用时，应用通过[平台](/zh/platforms/)读写数据。如果其他程序只需调用一个纯函数，可以用下面的实验性 `sporec` 命令。它们只支持涉及 `Int`、`Bool` 和 `Unit` 的一阶纯计算。整数运算使用有符号 64 位整数，并检查溢出。
+
+- [`sporec build --object`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-c) 直接把机器码写入原生目标文件。C 程序可以链接这个文件，按 C ABI 调用 `spore_main`。
+- [`sporec build --wasm`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-webassembly) 将函数导出为 WebAssembly 模块。要按列传入多组参数，可以用 [`--wasm-batch`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#process-columns-of-inputs-in-webassembly)。
+
+这些标量导出不提供平台 I/O。

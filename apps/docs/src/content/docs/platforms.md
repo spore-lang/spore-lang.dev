@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+The application chooses a platform in `spore.toml`. The platform defines what the app can call and how the host starts it. The launcher chooses a provider to implement the operations and decides which permissions to grant.
+
 ## Run the console example
 
 [Install Spore](/getting-started/) and open the matching examples. If you already have the checkout from [Build an application](/applications/), start at its root and skip the first two commands. The console and write-cli examples use local paths, so neither needs a registry fetch.
