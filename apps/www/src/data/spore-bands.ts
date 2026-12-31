@@ -119,6 +119,24 @@ static next: step = step(2);`,
   },
 };
 
+// Excerpts from examples/write-cli and its audit with --host host.toml --json.
+const writeCli = {
+  app: String.raw`import cli;
+
+fn main() ~> Int {
+    if cli.write("Hi, 孢子!\n") { 0 } else { 1 }
+}`,
+  platform: `pub extern fn write(text: Str) ~> Bool;`,
+  provider: `pub fn provide(out: Output) -> ports.Provider {
+    ports.Provider { write: text => write(out, text) }
+}`,
+  audit: `{
+  "target": "write-cli-v1",
+  "required_capabilities": ["stdout.write"],
+  "unresolved": 0
+}`,
+};
+
 export const pipBandData: Record<
   HomepageLocale,
   {
@@ -144,11 +162,11 @@ export const pipBandData: Record<
   }
 > = {
   en: {
-    title: 'Pure logic, runtime arrows, and auditable platform boundaries',
-    lead: 'Spore keeps pure `->` computations isolated from runtime state (`~>`), pushes OS/IO capabilities behind explicit platform contracts, and verifies resource cleanup across raced tasks.',
+    title: 'How does an app write to the terminal?',
+    lead: 'A pure function (`->`) can format a message. Writing it to the terminal takes a runtime function (`~>`). The arrow alone grants no access to the terminal.',
     tabs: {
-      arrowsLabel: 'Arrow comparison',
-      platformLabel: 'Platform & Task',
+      arrowsLabel: 'Arrows',
+      platformLabel: 'Platform & tasks',
     },
     arrowPrompt: 'Choose the function arrow on count(box):',
     arrowOptions: [
@@ -183,43 +201,54 @@ fn count(box: Ref[Int]) -> Int {
     ],
     platformViews: [
       {
-        id: 'native',
-        label: 'platform/native.sp',
-        code: `pub extern fn write(text: Str) ~> Bool;`,
+        id: 'app',
+        label: 'App',
+        code: writeCli.app,
         caption:
-          'Apps import only the safe `cli` module exposed by their platform; host operations stay internal to `native.sp` without an implementation body.',
+          'In `write-cli`, the app selects a platform in `spore.toml` and imports `cli`.',
+      },
+      {
+        id: 'native',
+        label: 'Platform',
+        code: writeCli.platform,
+        caption:
+          '`cli.write` calls `native.write`, declared here in the private `native` module.',
+      },
+      {
+        id: 'provider',
+        label: 'Provider',
+        code: writeCli.provider,
+        caption:
+          'With `--host host.toml`, the launcher gives `provider.sp` a callback for stdout.',
       },
       {
         id: 'audit',
-        label: 'spore audit --json',
-        code: `{
-  "external": "write-cli::native.write",
-  "provider": "provider.provide.write -> stdout.write_some",
-  "unresolved": 0
-}`,
+        label: 'Audit excerpt',
+        code: writeCli.audit,
         caption:
-          '`spore audit` traces every declared `extern` and `axiom` statically—including erased proof dependencies—without executing user code.',
+          '`spore audit` lists stdout as a requirement without running the app.',
       },
       {
         id: 'task',
-        label: 'Task.race cleanup',
+        label: 'Task.race',
         code: `let open = task.Task.with_resource[Int, Reply, Int](
     1,
     _ => driver.issue(2),
     handle => task.Cleanup.request[Int, Reply](handle),
 );
-task.run(host, task.Task.race(open, timeout));`,
+let timeout = task.Task.done[Int, Reply, Int](0);
+task.run(host, task.Task.race[Int, Reply, Int, Int](open, timeout));`,
         caption:
-          'When `timeout` wins a `Task.race`, the runtime cancels the losing branch and awaits `Cleanup.request` before continuing.',
+          'In `cancellation.sp`, the executor waits for any open handle to close.',
       },
     ],
   },
   'zh-CN': {
-    title: '严格区分纯计算与运行时，宿主能力可审计、竞态必清理',
-    lead: '纯函数 `->` 不能读取可变状态或触发系统副作用；I/O 权限收口在显式平台契约中，可用 `spore audit` 离线追踪；并发任务在失败或超时退出前先完成资源清理。',
+    title: '应用怎样把一行字写到终端？',
+    lead: '纯函数 `->` 可以把消息排好版。写到终端要用运行时函数 `~>`。这个箭头本身不授予终端访问权限。',
     tabs: {
       arrowsLabel: '箭头纯度对比',
-      platformLabel: '平台隔离与 Task 清理',
+      platformLabel: '平台与任务',
     },
     arrowPrompt: '切换 count(box) 的函数箭头：',
     arrowOptions: [
@@ -235,7 +264,7 @@ fn count(box: Ref[Int]) ~> Int {
 }`,
         badge: '✓ 检查通过',
         diagnostic:
-          '运行时箭头 `~>` 允许通过 `Ref.get` 读取可变状态；而标注了 `->` 的纯函数无法调用 `count`。',
+          '运行时函数 `~>` 可以通过 `Ref.get` 读取可变状态。纯函数 `->` 无法调用这里的 `count`。',
       },
       {
         id: 'pure',
@@ -253,34 +282,45 @@ fn count(box: Ref[Int]) -> Int {
     ],
     platformViews: [
       {
-        id: 'native',
-        label: 'platform/native.sp',
-        code: `pub extern fn write(text: Str) ~> Bool;`,
+        id: 'app',
+        label: '应用',
+        code: writeCli.app,
         caption:
-          '应用只能导入平台公开的安全接口（如 `cli`），私有 `native.sp` 里的 `extern` 签名与宿主绑定对应用不可见。',
+          '在 `write-cli` 里，应用在 `spore.toml` 中选择平台，再导入 `cli`。',
+      },
+      {
+        id: 'native',
+        label: '平台',
+        code: writeCli.platform,
+        caption:
+          '`cli.write` 调用 `native.write`。这条声明位于平台的私有模块 `native` 中。',
+      },
+      {
+        id: 'provider',
+        label: '提供者',
+        code: writeCli.provider,
+        caption:
+          '指定 `--host host.toml` 后，启动器把输出回调交给 `provider.sp`。',
       },
       {
         id: 'audit',
-        label: 'spore audit --json',
-        code: `{
-  "external": "write-cli::native.write",
-  "provider": "provider.provide.write -> stdout.write_some",
-  "unresolved": 0
-}`,
+        label: '审计节选',
+        code: writeCli.audit,
         caption:
-          '执行 `spore audit` 不运行代码即可静态列出所有 `extern` 与 `axiom` 依赖路径，在运行前确认宿主授权边界。',
+          '`spore audit` 无需执行应用就能列出它可能需要的标准输出能力。',
       },
       {
         id: 'task',
-        label: 'Task.race 资源清理',
+        label: 'Task.race',
         code: `let open = task.Task.with_resource[Int, Reply, Int](
     1,
     _ => driver.issue(2),
     handle => task.Cleanup.request[Int, Reply](handle),
 );
-task.run(host, task.Task.race(open, timeout));`,
+let timeout = task.Task.done[Int, Reply, Int](0);
+task.run(host, task.Task.race[Int, Reply, Int, Int](open, timeout));`,
         caption:
-          '`Task.race` 中即便 `timeout` 立即胜出，执行器仍会取消败者分支并等待 `Cleanup.request` 释放已打开的句柄后才继续。',
+          '在 `cancellation.sp` 里，如果超时前宿主已打开句柄，执行器会等待释放。',
       },
     ],
   },
@@ -395,11 +435,11 @@ export const rulerBandData: Record<
   }
 > = {
   en: {
-    title: 'Exact boundaries with `when`, zero runtime cost with `erased`',
-    lead: 'Constrain valid inputs right in the type—even down to `0` on Ruler’s tape—and erase checked `erased` witness fields before machine code or Wasm generation.',
+    title: 'Check the proof, keep the value',
+    lead: 'Use `when` to require a nonnegative count. Mark the proof field `erased` so the program stores just the count at runtime.',
     tabs: {
-      boundary: 'Boundary check (when)',
-      erasure: 'Zero-cost erasure (erased)',
+      boundary: 'Refinement',
+      erasure: 'Erasure',
     },
     valuePrompt: 'Pick a value for received: Count:',
     values: [
@@ -437,40 +477,38 @@ static received: Count = 1;`,
     Int when (self >= 0);
 static received: Count = 42;`,
         badge: '✓ 42 >= 0 checked',
-        note: 'Valid Count constant; passes compile-time refinement and leaves no runtime check overhead.',
+        note: 'The compiler checks `42 >= 0` when it checks the declaration.',
       },
     ],
-    erasurePrompt: 'Inspect what stays in memory:',
+    erasurePrompt: 'Stage',
     erasureModes: [
       {
         id: 'check',
-        label: 'Compile time (Check)',
+        label: 'Check',
         code: `type NonNeg {
     pub field value: Int;
     pub erased field valid: when (value >= 0);
 }
-# Verified via Int.succ_nonneg(x.value, x.valid)`,
-        badge: '✓ Proof verified in typeck',
-        note: 'The compiler verifies `valid` on construction and every step, even for unused or erased fields.',
+static zero = NonNeg { value: 0, valid: () };`,
+        badge: '✓ Proof checked',
+        note: '`()` proves `0 >= 0`. Try `-1` and the proof fails.',
       },
       {
         id: 'runtime',
-        label: 'Runtime layout (Native / Wasm)',
-        code: `# After erasure before codegen:
-NonNeg {
-    value: Int   # valid proof field removed: 0 bytes at runtime
-}`,
-        badge: '0 runtime overhead',
-        note: 'All `erased` proof fields and arguments are stripped cleanly before native Cranelift or WebAssembly codegen.',
+        label: 'Runtime',
+        code: `# Data retained for zero
+value: 0`,
+        badge: 'One data field',
+        note: 'The record stores `value` and omits `valid`.',
       },
     ],
   },
   'zh-CN': {
-    title: '用 `when` 守住边界刻度，`erased` 证明在运行前零开销擦除',
-    lead: '直接把合法范围写进类型里——哪怕是卷尺起点上的 `0`——通过静态核验后，`erased` 证明字段会在生成原生代码或 Wasm 前完全抹去。',
+    title: '检查证明，保留数值',
+    lead: '用 `when` 要求计数非负。把证明字段标成 `erased`，程序运行时就只需保存计数。',
     tabs: {
-      boundary: '精化边界检查（when）',
-      erasure: '运行前证明擦除（erased）',
+      boundary: '精化条件',
+      erasure: '证明擦除',
     },
     valuePrompt: '选择赋给 received: Count 的整数：',
     values: [
@@ -508,31 +546,29 @@ static received: Count = 1;`,
     Int when (self >= 0);
 static received: Count = 42;`,
         badge: '✓ 42 >= 0 检查通过',
-        note: '类型检查阶段完成边界验证，不会为已知满足的常量在运行时插入多余检查。',
+        note: '编译器检查这条声明时，就能确认 `42 >= 0`。',
       },
     ],
-    erasurePrompt: '对比编译期检查与运行时内存布局：',
+    erasurePrompt: '阶段',
     erasureModes: [
       {
         id: 'check',
-        label: '编译期类型检查',
+        label: '编译期',
         code: `type NonNeg {
     pub field value: Int;
     pub erased field valid: when (value >= 0);
 }
-# 通过 Int.succ_nonneg(x.value, x.valid) 延续非负证据`,
-        badge: '✓ typeck 核验全部 erased 证明',
-        note: '构造与递增时编译器严格核验 `valid` 证明；就算只改了证明本身，缓存也会按输入严格重新校验。',
+static zero = NonNeg { value: 0, valid: () };`,
+        badge: '✓ 证明通过检查',
+        note: '`()` 能证明 `0 >= 0`。换成 `-1` 就无法通过。',
       },
       {
         id: 'runtime',
-        label: '运行时内存布局（原生 / Wasm）',
-        code: `# 代码生成前完成擦除：
-NonNeg {
-    value: Int   # valid 证明字段已移除：运行时占用 0 字节
-}`,
-        badge: '0 运行时开销',
-        note: '所有 `erased` 字段与证明参数只在编译期生效，运行前彻底擦除，不拖慢执行速度或增加二进制体积。',
+        label: '运行时',
+        code: `# zero 在运行时保留的数据
+value: 0`,
+        badge: '保留一个数据字段',
+        note: '记录保留 `value`，省去证明字段 `valid`。',
       },
     ],
   },
@@ -571,10 +607,10 @@ export const etchBandData: Record<
 > = {
   en: {
     title: 'Equality proofs on real programs—not toy math alone',
-    lead: 'Write algebraic laws and compiler theorems directly in Spore with `~=` and `refl`, then verify them offline with the Spore compiler itself.',
+    lead: 'Use `~=` to state what stays the same when you split a byte stream or compile an arithmetic expression to stack instructions.',
     tabs: [
       { id: 'utf8', label: 'Streaming UTF-8' },
-      { id: 'compiler', label: 'Verified Compiler' },
+      { id: 'compiler', label: 'Stack compiler' },
       { id: 'spec', label: 'Spec Discipline' },
     ],
     utf8: {
@@ -596,7 +632,7 @@ pub fn chunks(state: Decoder, a: List[os.Byte], b: List[os.Byte]) -> (
       note: 'Real theorem from examples/formats/text/src/utf8.sp using stdlib theorem List.fold_left_append.',
     },
     compiler: {
-      code: `# Real theorem from examples/exprc.sp:
+      code: `# examples/exprc.sp (proof body omitted)
 fn correct(e: Expr, k: Code, s: Stack) ->
     (execute(compile(e, k), s) ~= execute(k, push(eval(e), s))) {
     # Structural induction + Id.compose / Id.map / step
@@ -606,7 +642,7 @@ fn correct(e: Expr, k: Code, s: Stack) ->
 fn main() -> (: Int, : Stack) {
     (eval(sample), execute(compile(sample, Code.Halt {}), []))
 }`,
-      badge: '✓ eval(sample) = -41  ~=  execute(compile(sample), []) = [-41]',
+      badge: '✓ Value: -41 · Final stack: [-41]',
       note: 'Proves that compiling expression trees into continuation-style stack code agrees with direct evaluation.',
     },
     specCheck: {
@@ -639,10 +675,10 @@ fn grows_by_one(n: Int)
   },
   'zh-CN': {
     title: '给真实程序写的相等证明，不止算“一加一”',
-    lead: '直接在同一个 `.sp` 源文件里用 `~=` 和 `refl` 证明流式解码分块不变性与编译器语义等价，并由 Spore 编译器离线一次核验。',
+    lead: '把字节流拆成两段，或把算术表达式编成栈机指令，结果会变吗？用 `~=` 写出你要证明的等式。',
     tabs: [
       { id: 'utf8', label: 'UTF-8 流式分块证明' },
-      { id: 'compiler', label: '经证明栈机编译器' },
+      { id: 'compiler', label: '栈机编译器' },
       { id: 'spec', label: '为什么仍要审规格' },
     ],
     utf8: {
@@ -664,7 +700,7 @@ pub fn chunks(state: Decoder, a: List[os.Byte], b: List[os.Byte]) -> (
       note: '节选自真实示例 examples/formats/text/src/utf8.sp，调用标准库定理 List.fold_left_append 完成证明。',
     },
     compiler: {
-      code: `# 节选自真实示例 examples/exprc.sp：
+      code: `# examples/exprc.sp 节选，省略证明过程
 fn correct(e: Expr, k: Code, s: Stack) ->
     (execute(compile(e, k), s) ~= execute(k, push(eval(e), s))) {
     # 对表达式树做结构归纳，结合 Id.compose / Id.map
@@ -674,7 +710,7 @@ fn correct(e: Expr, k: Code, s: Stack) ->
 fn main() -> (: Int, : Stack) {
     (eval(sample), execute(compile(sample, Code.Halt {}), []))
 }`,
-      badge: '✓ 直接求值 eval(sample) = -41  ~=  栈机执行结果 [-41]',
+      badge: '✓ 直接求值为 -41，执行后的栈为 [-41]',
       note: '在语言内部直接证明将表达式树编译为栈机指令后，执行结果与树求值语义等价。',
     },
     specCheck: {
@@ -733,47 +769,47 @@ export const verificationBandData: Record<
   }
 > = {
   en: {
-    verifyTitle: 'From source to verified execution—with clear boundaries',
+    verifyTitle: 'Follow a message from the app to the host',
     verifyLead:
-      'Every check on this page corresponds to real compiler features. Just as important: Spore is transparent about what compiler checks establish and what still calls for human review.',
+      'In `examples/write-cli`, run `spore audit app`. Add `--host host.toml` to see which provider connects the app to standard output. Use `--json` for the full report.',
     pipeline: [
       {
-        title: 'Single .sp source',
-        detail: 'Code, `when` refinements, and `~=` proofs in one syntax',
+        title: 'Application',
+        detail: 'The app selects a platform in `spore.toml` and calls `cli.write`.',
       },
       {
-        title: 'Compiler check',
-        detail: 'Rejects `@{}` holes, `purity_mismatch`, `missing_evidence`, `type_mismatch`',
+        title: 'Platform',
+        detail: 'The public function calls `native.write`, an `extern` in a private module.',
       },
       {
-        title: 'Proof erasure',
-        detail: 'Strips all `erased` proofs & witness terms',
+        title: 'Provider',
+        detail: 'The launcher selects `provider.sp` via `host.toml`. The provider encodes the text as UTF-8.',
       },
       {
-        title: 'Native / Wasm / C',
-        detail: 'Standalone binaries, `--wasm-batch`, or scalar C objects',
+        title: 'Host',
+        detail: 'The host supplies `stdout.write_some` to write the bytes to standard output.',
       },
     ],
     boundaries: [
       {
-        heading: 'Verified by `spore check` (no Agda needed)',
+        heading: 'What Spore checks',
         points: [
-          'Type soundness, purity arrows (`->` vs `~>`), `when` refinements, `~=` equality proofs, and closing every `@{}` hole.',
-          '`spore audit` statically resolves every declared `extern` and `axiom` dependency path offline.',
+          '`spore check` checks types, purity, refinements and proofs. With a provider, it also checks the implementation against the platform signatures.',
+          '`spore audit` reports logical and runtime dependencies without executing the app. An unresolved binding is visible before you try to run it.',
         ],
       },
       {
-        heading: 'Modeled in `spore-spec` Agda suites',
+        heading: 'What the launcher controls',
         points: [
-          'Core pure language consistency, purity isolation, and `Task.race` zero-leak cancellation properties.',
-          'Rust conformance tests (`observe` / `observe_native`) cross-check compiler behavior against specification cases—not a full-compiler formal proof.',
+          'The launcher chooses the provider and controls access to host resources. An app cannot grant itself permissions in its manifest.',
+          'The audit lists capabilities the app may need. Review the actual grants and host implementation before running the app.',
         ],
       },
       {
-        heading: 'Always reviewed by humans',
+        heading: 'What the evidence covers',
         points: [
-          'Signature and property intent (so nobody weakens `grow(n) ~= n + 1` to `grow(n) ~= grow(n)`).',
-          'Host driver behavior, process-level grants, and external C / Wasm boundaries.',
+          'Review the claim itself. A proof of `grow(n) ~= grow(n)` says nothing about whether the result increased by one.',
+          'The Agda models in `spore-spec` cover specific language properties. Conformance tests compare the Rust implementation with individual specification cases.',
         ],
       },
     ],
@@ -793,7 +829,7 @@ export const verificationBandData: Record<
         language: 'Blood',
         focus: 'Services vs platforms',
         summary:
-          'Blood tracks `needs` services per function; Spore isolates OS capabilities at explicit platform contracts verified by `spore audit`.',
+          'Blood lists required services on each function with `needs`. In Spore, the app selects a platform and imports its public API.',
       },
       {
         friendKey: 'orbit',
@@ -812,9 +848,9 @@ export const verificationBandData: Record<
       {
         friendKey: 'etch',
         language: 'Lean',
-        focus: 'Programs with platforms first',
+        focus: 'Proofs in applications',
         summary:
-          'Lean excels at formalized mathematics; Spore pairs built-in equality proofs with first-class platform isolation and native/Wasm targets.',
+          'Lean and Spore both express theorems as types. In Spore, you can prove a law about a pure function and use it in an app that gets I/O from a platform.',
       },
     ],
     pathsTitle: 'Pick your path',
@@ -826,12 +862,12 @@ export const verificationBandData: Record<
       },
       {
         title: 'Applications & Scripts',
-        detail: 'Create Unix projects, run `# /// script` files, manage lockfiles, or export C and WebAssembly.',
+        detail: 'Choose a platform, lock dependencies and build a native executable with `spore build`.',
         href: 'https://docs.spore-lang.dev/applications/',
       },
       {
         title: 'Platforms & Host Audit',
-        detail: 'See how `pub extern fn`, providers, `spore audit`, and host grants isolate real I/O.',
+        detail: 'Compare `spore audit` results before and after selecting a provider for `write-cli`.',
         href: 'https://docs.spore-lang.dev/platforms/',
       },
       {
@@ -844,47 +880,47 @@ export const verificationBandData: Record<
     threadCaption: 'Pip · Ruler · Orbit · Silk · Etch — five companions across one unified language.',
   },
   'zh-CN': {
-    verifyTitle: '从源码到可执行产物，验证边界透明写清',
+    verifyTitle: '从应用到宿主，追踪一次输出',
     verifyLead:
-      '本页展示的每一项特性都来自真实 `.sp` 代码。Spore 同时明确区分：哪些保证由编译器直接核验，哪些停留在规范与 Agda 模型层，哪些仍须由人复核。',
+      '在 `examples/write-cli` 里运行 `spore audit app`。加上 `--host host.toml` 再运行一次，就能看到哪个提供者把应用接到标准输出。用 `--json` 查看完整报告。',
     pipeline: [
       {
-        title: '单一 .sp 源码',
-        detail: '实现、`when` 精化与 `~=` 等式同属一门语法',
+        title: '应用',
+        detail: '应用在 `spore.toml` 里选择平台，调用平台公开的 `cli.write`。',
       },
       {
-        title: '编译器核验',
-        detail: '拦截 `@{}` 未填洞、`purity_mismatch`、`missing_evidence`、`type_mismatch`',
+        title: '平台',
+        detail: '公开函数调用 `native.write`。平台在私有模块里用 `extern` 声明它的签名。',
       },
       {
-        title: '证明运行前擦除',
-        detail: '剥离所有 `erased` 证明与见证字段',
+        title: '提供者',
+        detail: '启动器通过 `host.toml` 选择 `provider.sp`。提供者把文本编码为 UTF-8 字节。',
       },
       {
-        title: '原生 / Wasm / C',
-        detail: '生成独立二进制、`--wasm-batch` 或 C 标量目标文件',
+        title: '宿主',
+        detail: '宿主提供 `stdout.write_some`，把字节写入标准输出。',
       },
     ],
     boundaries: [
       {
-        heading: '由 spore check 直接核验（无需安装 Agda）',
+        heading: '编译器检查什么',
         points: [
-          '依值类型、`->` / `~>` 纯度隔离、`when` 精化条件、`~=` 相等证明，以及拒绝任何未关闭的 `@{}` 洞。',
-          '`spore audit` 在不执行程序的前提下离线追踪所有 `extern` 与 `axiom` 能力链。',
+          '`spore check` 检查类型、纯度、精化条件和证明。指定提供者后，还会检查实现是否符合平台声明的签名。',
+          '`spore audit` 无需执行应用就能列出逻辑依赖和运行时依赖。哪些外部操作还没绑定，运行前就能看到。',
         ],
       },
       {
-        heading: '在 spore-spec 的 Agda 模型中证明',
+        heading: '启动器决定什么',
         points: [
-          '纯核心语言一致性、纯度隔离性质，以及 `Task.race` 资源零泄漏取消模型。',
-          'Rust 符合性套件（`observe` / `observe_native`）逐项核对规范案例与实现观察，但不是整套 Rust 编译器的端到端机器证明。',
+          '启动器选择提供者，决定授予哪些宿主资源的访问权限。应用无法通过清单自行授权。',
+          '审计列出程序可能需要的能力。运行前仍要核对实际授权和宿主实现。',
         ],
       },
       {
-        heading: '仍须人工审阅的边界',
+        heading: '证明和测试覆盖什么',
         points: [
-          '签名与性质是否表达真实意图（防止把 `grow(n) ~= n + 1` 偷改弱成 `grow(n) ~= grow(n)`）。',
-          '宿主驱动真实实现、操作系统级授权参数以及外部 C / Wasm 调用契约。',
+          '先核对命题本身。即使证明了 `grow(n) ~= grow(n)`，也无法据此断定结果比输入大一。',
+          '`spore-spec` 中的 Agda 模型证明特定的语言性质。符合性测试逐例核对 Rust 实现的行为是否符合规范。',
         ],
       },
     ],
@@ -902,7 +938,7 @@ export const verificationBandData: Record<
         language: 'Blood',
         focus: '逐函数服务 vs 平台契约',
         summary:
-          'Blood 在函数签名上标注 `needs`；Spore 把系统 I/O 边界收口在平台契约与 `spore audit` 审计里。',
+          'Blood 在函数上用 `needs` 标明所需服务。Spore 应用在清单里选择平台，导入平台公开的接口。',
       },
       {
         friendKey: 'orbit',
@@ -921,9 +957,9 @@ export const verificationBandData: Record<
       {
         friendKey: 'etch',
         language: 'Lean',
-        focus: '面向应用与平台工程',
+        focus: '应用里的证明',
         summary:
-          'Lean 擅长形式化数学定理库；Spore 在内置相等证明之外，把平台权限隔离和原生 / Wasm / C 作为一等目标。',
+          'Lean 和 Spore 都能用类型表达定理。在 Spore 里，可以证明纯函数的性质，再把它用在通过平台读写数据的应用中。',
       },
     ],
     pathsTitle: '选择你的下一步',
@@ -935,12 +971,12 @@ export const verificationBandData: Record<
       },
       {
         title: '开发应用、脚本与构建导出',
-        detail: '新建 Unix 项目、运行 `# /// script` 单文件、锁文件管理以及 Wasm / C 导出。',
+        detail: '选择平台，锁定依赖，用 `spore build` 构建原生可执行文件。',
         href: 'https://docs.spore-lang.dev/zh/applications/',
       },
       {
         title: '开发平台与宿主审计',
-        detail: '了解 `pub extern fn`、Spore Provider、`spore audit` 与细粒度宿主授权。',
+        detail: '给 `write-cli` 选择提供者，对比选择前后 `spore audit` 的结果。',
         href: 'https://docs.spore-lang.dev/zh/platforms/',
       },
       {

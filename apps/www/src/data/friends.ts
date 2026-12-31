@@ -40,21 +40,21 @@ export const friends = [
     en: {
       name: 'Pip',
       role: 'Mushroom courier',
-      feature: 'Purity',
+      feature: 'Platforms and purity',
       shortFeature: 'Purity & platforms',
       quote: 'Let me count again.',
       story:
-        'Pure `->` work cannot read a changing mailbox. Runtime `~>`, platform `extern` signatures, and `Task.race` cleanup stay isolated.',
-      action: 'Compare arrows with Pip',
+        'Pip needs a runtime function (`~>`) to read a changing mailbox. To print the count, the app calls the platform’s `cli.write`.',
+      action: 'Trace a write with Pip',
     },
     'zh-CN': {
       name: '小邮',
       role: '蘑菇信使',
-      feature: '调用纯度',
-      shortFeature: '纯度与宿主隔离',
+      feature: '平台与纯度',
+      shortFeature: '纯度与平台接口',
       quote: '等我再数一遍。',
-      story: '纯箭头 `->` 不能读取随时会变的信箱；运行时 `~>`、宿主 `extern` 边界和 `Task.race` 资源清理各自清晰隔离。',
-      action: '跟小邮看纯度边界',
+      story: '小邮用运行时函数 `~>` 查看信箱里有几封信，再调用平台公开的 `cli.write` 打印数量。',
+      action: '跟小邮追踪一次输出',
     },
   },
   {
@@ -102,7 +102,7 @@ export const friends = [
       shortFeature: 'when & erased',
       quote: 'Zero counts, too.',
       story:
-        'Check boundaries like `when (self >= 0)` directly in types, then erase verified `erased` proof fields before native or Wasm execution.',
+        'Ruler starts at zero. Write `when (self >= 0)` in the type to rule out negative counts before the program runs.',
       action: 'Test boundaries with Ruler',
     },
     'zh-CN': {
@@ -111,7 +111,7 @@ export const friends = [
       feature: '类型精化',
       shortFeature: '精化边界与擦除',
       quote: '零也算呀。',
-      story: '直接把 `when (self >= 0)` 这类边界约束写进类型里；检查通过后，`erased` 证明在运行前彻底擦除。',
+      story: '探探的卷尺从零开始。把 `when (self >= 0)` 写进类型里，编译器就能在运行前排除负数。',
       action: '跟探探试零刻度约束',
     },
   },
@@ -131,7 +131,7 @@ export const friends = [
       shortFeature: 'Equality proofs',
       quote: 'And the next hundred letters?',
       story:
-        'Prove streaming UTF-8 chunk invariance and compiler correctness directly in Spore with `~=` and `refl`—no separate proof language.',
+        'Use `~=` to prove that splitting a UTF-8 stream preserves its result, or that a small stack compiler preserves the value of an expression.',
       action: 'Inspect real proofs with Etch',
     },
     'zh-CN': {
@@ -140,7 +140,7 @@ export const friends = [
       feature: '相等证明',
       shortFeature: '真实程序相等证明',
       quote: '那下一百封呢？',
-      story: '用同一门 Spore 语言直接写出 UTF-8 分块不变性与栈机编译器正确性等式 `~=`，不用另学第二套证明助手。',
+      story: '用 `~=` 证明 UTF-8 数据分块后解码结果不变，或证明一个小型栈机编译器保留了表达式的值。',
       action: '跟墨尾看工程证明',
     },
   },

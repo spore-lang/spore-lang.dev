@@ -24,12 +24,12 @@ const data = pipBandData[locale];
       <div class="bar">
         <div class="tabs" role="radiogroup" aria-label={copy.feature}>
           <label>
-            <input type="radio" name="pip-section" value="arrows" checked />
-            <span>{data.tabs.arrowsLabel}</span>
+            <input type="radio" name="pip-section" value="platform" checked />
+            <span>{data.tabs.platformLabel}</span>
           </label>
           <label>
-            <input type="radio" name="pip-section" value="platform" />
-            <span>{data.tabs.platformLabel}</span>
+            <input type="radio" name="pip-section" value="arrows" />
+            <span>{data.tabs.arrowsLabel}</span>
           </label>
         </div>
       </div>
@@ -371,7 +371,9 @@ const data = pipBandData[locale];
   .workbench:has([value='platform']:checked) [data-section='platform'],
   .workbench:has([value='runtime']:checked) [data-arrow='runtime'],
   .workbench:has([value='pure']:checked) [data-arrow='pure'],
+  .workbench:has([value='app']:checked) [data-platform='app'],
   .workbench:has([value='native']:checked) [data-platform='native'],
+  .workbench:has([value='provider']:checked) [data-platform='provider'],
   .workbench:has([value='audit']:checked) [data-platform='audit'],
   .workbench:has([value='task']:checked) [data-platform='task'] {
     display: flex;
@@ -440,8 +442,8 @@ const data = pipBandData[locale];
       order: -1;
     }
 
-    .workbench {
-      height: 25.5rem;
+    .toggle-chip {
+      padding-inline: 0.55rem;
     }
   }
 </style>

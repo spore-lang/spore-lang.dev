@@ -24,11 +24,11 @@ export const homepageCopyByLocale = {
   en: {
     pageTitle: 'Spore programming language',
     metaDescription:
-      'One dependently typed language for programs, specifications, and proofs. Explore Spore through the S·P·O·R·E mascots: signatures, purity, open holes, refinements, and equality proofs.',
+      'Write programs, specifications, and proofs in Spore. See how a platform defines an app’s I/O interface and how the launcher selects a provider.',
     lead: 'One dependently typed language',
     emphasis: 'for programs, specifications, and proofs.',
     sublead:
-      'The compiler checks proofs directly, erases them before execution, and compiles to native binaries, WebAssembly, or C objects.',
+      'An app chooses a platform for I/O. The launcher selects a provider to implement its API and decides which permissions to grant.',
     previewBadge: 'Research preview',
     illustration:
       'In a sunny woodland clearing, Orbit stands on a mossy cliff ledge and tosses a green seed from a leaf pocket. It sprouts in Orbit’s palm.',
@@ -56,16 +56,16 @@ export const homepageCopyByLocale = {
     factsLabel: 'Spore at a glance',
     facts: [
       {
-        title: 'One surface language',
-        body: 'Programs, refinement conditions, and equality proofs live in the same `.sp` file with no separate proof language.',
+        title: 'Programs and proofs',
+        body: 'Write a function and prove a property of its result in the same `.sp` file.',
       },
       {
-        title: 'Erased before runtime',
-        body: 'Mark proof fields `erased`: checked at compile time and stripped before native executables, `--wasm-batch`, or C scalars.',
+        title: 'Checked before erasure',
+        body: 'Spore checks a proof field marked `erased` at compile time. The running program stores no value for that field.',
       },
       {
-        title: 'Explicit host boundaries',
-        body: 'Applications select platforms; `pub extern fn` capabilities stay traceable offline with `spore audit`.',
+        title: 'Trace a write',
+        body: 'In `write-cli`, use `spore audit` to trace the path from `cli.write` to standard output without running the app.',
       },
       {
         title: 'Hole-driven workflow',
@@ -120,11 +120,11 @@ export const homepageCopyByLocale = {
   'zh-CN': {
     pageTitle: 'Spore 编程语言',
     metaDescription:
-      '程序、规格与证明都用同一种依值类型语言编写。通过 S·P·O·R·E 五位伙伴认识 Spore 的签名、调用纯度、类型洞、类型精化与等式证明。',
+      '用 Spore 编写程序、规格与证明。跟着一次文本输出，了解平台如何定义接口、启动器如何选择提供者，以及怎样在运行前审计应用所需的能力。',
     lead: '一门依值类型语言',
     emphasis: '程序、规格与证明都用同一种语言写。',
     sublead:
-      '编译器直接核验等式与精化证明并在运行前彻底擦除，编译到原生可执行文件、WebAssembly 或 C 目标模块。',
+      '应用选择平台，通过平台公开的接口读写数据。启动器选择实现这些接口的提供者，并决定授予哪些权限。',
     previewBadge: '研究预览版',
     illustration: '阳光洒进林间空地，小孢站在苔藓崖台上，从腰间的叶兜里取出一颗绿珠，抛起又接住，掌心冒出嫩芽。',
     pause: '暂停首屏动画',
@@ -151,16 +151,16 @@ export const homepageCopyByLocale = {
     factsLabel: '核心工程定位一览',
     facts: [
       {
-        title: '同一门表面语言',
-        body: '程序逻辑、精化条件和等式证明写在同一个 `.sp` 文件里，无需再学一套独立的证明助手语言。',
+        title: '程序与证明',
+        body: '在同一个 `.sp` 文件里写下函数，再证明它的返回值满足哪些性质。',
       },
       {
-        title: '证明零开销擦除',
-        body: '`erased` 证明仅在编译期核验，代码生成前彻底擦除，支持原生二进制、`--wasm-batch` 与 C 导出。',
+        title: '先检查，再擦除',
+        body: '编译器会检查标记为 `erased` 的证明字段。程序运行时无需存储这个字段的值。',
       },
       {
-        title: '宿主权限显式隔离',
-        body: '应用只面向平台契约；每条 `pub extern fn` 能力都可用 `spore audit` 离线追踪，纯 `->` 函数无法偷做 I/O。',
+        title: '追踪一次输出',
+        body: '在 `write-cli` 中，用 `spore audit` 查看 `cli.write` 到标准输出的依赖路径，整个过程无需运行应用。',
       },
       {
         title: '类型洞人机协作闭环',
