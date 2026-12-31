@@ -8,14 +8,14 @@ sidebar:
 
 ## Look up a library function
 
-Use the API bundled with your compiler. These commands work offline.
+[Browse the standard library](/reference/stdlib/) by module, or look up a declaration in your installed compiler. These commands work offline.
 
 ```sh
 spore doc List.fold_left_append
 spore doc -f html -o stdlib.html
 ```
 
-The [streaming UTF-8 decoder](https://github.com/spore-lang/spore/blob/main/examples/formats/text/src/utf8.sp) uses this list theorem to show that splitting a byte stream across two reads leaves the decoder in the same state as one read.
+The [streaming UTF-8 decoder](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/formats/text/src/utf8.sp) uses this list theorem to show that splitting a byte stream across two reads leaves the decoder in the same state as one read.
 
 ## Find the right source
 
@@ -23,4 +23,5 @@ The [streaming UTF-8 decoder](https://github.com/spore-lang/spore/blob/main/exam
 - [Subtype relations](/reference/subtype-relations/): read an inheritance declaration and follow a specialized method.
 - [Docstrings and translations](/reference/docstrings-i18n/): document a public definition and keep translations current.
 - [Language specification](https://github.com/spore-lang/spore-spec): check the rule or conformance case that defines expected behavior.
+- [Language comparisons](https://github.com/spore-lang/spore#how-spore-compares): compare how seven languages express requirements.
 - [Design history](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md): follow changes in direction and the reasons behind them.

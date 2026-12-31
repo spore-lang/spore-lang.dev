@@ -39,12 +39,24 @@ export default defineConfig({
       defaultLocale: 'root',
       sidebar: [
         'getting-started',
+        'language',
+        'tooling',
         'applications',
         'platforms',
         {
           label: 'Reference',
           translations: { 'zh-CN': '参考' },
-          items: [{ autogenerate: { directory: 'reference' } }],
+          items: [
+            'reference',
+            {
+              label: 'Standard library',
+              translations: { 'zh-CN': '标准库' },
+              items: [{ autogenerate: { directory: 'reference/stdlib' } }],
+            },
+            'reference/implementation-status',
+            'reference/subtype-relations',
+            'reference/docstrings-i18n',
+          ],
         },
       ],
       head: [

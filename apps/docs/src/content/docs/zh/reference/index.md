@@ -8,14 +8,14 @@ sidebar:
 
 ## 查询标准库函数
 
-下面的命令读取编译器自带的文档，不需要联网。加上 `-l zh-Hans` 可优先查看简体中文译文。
+可以[按模块浏览标准库](/zh/reference/stdlib/)，也可以用下面的命令读取编译器自带的文档，不需要联网。加上 `-l zh-Hans` 可优先查看简体中文译文。
 
 ```sh
 spore doc List.fold_left_append
 spore doc -f html -o stdlib.html
 ```
 
-[UTF-8 流式解码器](https://github.com/spore-lang/spore/blob/main/examples/formats/text/src/utf8.sp)用这条列表定理证明：把字节流分成两次读取，解码器的最终状态与一次读完相同。
+[UTF-8 流式解码器](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/formats/text/src/utf8.sp)用这条列表定理证明：把字节流分成两次读取，解码器的最终状态与一次读完相同。
 
 ## 按问题查找
 
@@ -23,4 +23,5 @@ spore doc -f html -o stdlib.html
 - [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
 - [文档注释与翻译](/zh/reference/docstrings-i18n/)：如何为公开定义编写文档并同步译文？
 - [语言规范](https://github.com/spore-lang/spore-spec)：哪条规则或符合性案例规定了预期行为？
+- [语言对比](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md#与其他语言对比)：其他七门语言怎样表达同一类要求？
 - [设计演进](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md)：语言为什么改变设计方向？

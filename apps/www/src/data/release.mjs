@@ -2,8 +2,8 @@ export const site = 'https://spore-lang.dev';
 export const languageRepo = 'https://github.com/spore-lang/spore';
 
 // Pin the fallback version, Python package, examples and agent instructions to the same preview.
-export const version = '0.0.1-alpha.5';
-export const packageVersion = '0.0.1a5';
+export const version = '0.0.1-alpha.6';
+export const packageVersion = '0.0.1a6';
 export const release = languageRepo + '/releases/tag/v' + version;
 const assets = languageRepo + '/releases/download/v' + version + '/';
 export const installer = site + '/install.sh';

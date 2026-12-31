@@ -10,7 +10,7 @@ sidebar:
 [Install Spore](/getting-started/) and open the matching examples. If you already have the checkout from [Build an application](/applications/), start at its root and skip the first two commands. The console and write-cli examples use local paths, so neither needs a registry fetch.
 
 ```bash
-git clone --depth 1 --branch v0.0.1-alpha.5 https://github.com/spore-lang/spore.git spore-examples
+git clone --depth 1 --branch v0.0.1-alpha.6 https://github.com/spore-lang/spore.git spore-examples
 cd spore-examples
 spore check examples/platform
 spore audit examples/platform
@@ -19,17 +19,17 @@ spore run examples/platform/spore.toml -- hello
 
 The program prints `hello` without a newline. Replace `hello` with `--help`: it prints the literal argument. With no user argument or more than one, it exits with status 2.
 
-Follow the call through three parts of the [console project](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/platform):
+Follow the call through three parts of the [console project](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/examples/platform):
 
-1. The **application** selects one direct platform dependency and an entry in `spore.toml`. The [entry module](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/src/main.sp) imports `cli`. Its `main` function receives the package name followed by user arguments and returns `cli.Exit`.
-2. The **platform** exposes `cli` but keeps the host module `native` private. The pure [connect adapter](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/console/src/bridge.sp) takes `main` and returns a record with `run: () ~> Int`. Only calling `run` reads arguments, invokes the app and translates its exit value.
-3. The **host** supplies the operations and calls `run`. Here the launcher binds `argv` and `stdout_write` to its built-in `spore-console-v1` provider. The audit marks both as implicit externals because the private signatures omit `extern`.
+1. The **application** selects one direct platform dependency and an entry in `spore.toml`. The [entry module](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/src/main.sp) imports `cli`. Its `main` function receives the package name followed by user arguments and returns `cli.Exit`.
+2. The **platform** exposes `cli` but keeps the host module `native` private. The pure [connect adapter](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/console/src/bridge.sp) takes `main` and returns a record with `run: () ~> Int`. Only calling `run` reads arguments, invokes the app and translates its exit value.
+3. The **host** supplies the operations and calls `run`. Here the launcher binds `argv` and `stdout_write` to its built-in `spore-console-v1` provider. The audit lists `stdout.write` for the reachable write operation and marks both functions as implicit externals because the private signatures omit `extern`.
 
 An application can’t import `native` through `cli` or gain access by copying the module. A platform-specific library needs the same direct platform dependency and selection, and the app must list the library in `[project].platform-packages`. If a callback suffices, pass just that function instead.
 
 ## Bind a provider written in Spore
 
-In [write-cli](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/write-cli), the application calls `cli.write`. The platform’s private `native.sp` declares the operation without an implementation:
+In [write-cli](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/examples/write-cli), the application calls `cli.write`. The platform’s private `native.sp` declares the operation without an implementation:
 
 ```text
 pub extern fn write(text: Str) ~> Bool;
@@ -51,7 +51,7 @@ The first audit reports one unresolved binding. The app type-checks, but it can�
 
 ### Match the platform and provider
 
-The [platform manifest](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/write-cli/platform/spore.toml) names the contract, adapter, host module and target:
+The [platform manifest](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/write-cli/platform/spore.toml) names the contract, adapter, host module and target:
 
 ```toml
 [platform]
@@ -62,7 +62,7 @@ exposes = ["cli"]
 target = "write-cli-v1"
 ```
 
-The launcher, not the app, selects [host.toml](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/write-cli/host.toml). Paths resolve relative to this file. Review it and [provider.sp](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/write-cli/provider.sp) before running:
+The launcher, not the app, selects [host.toml](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/write-cli/host.toml). Paths resolve relative to this file. Review it and [provider.sp](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/write-cli/provider.sp) before running:
 
 ```toml
 [provider]
@@ -93,7 +93,7 @@ Try changing only the return type of `write` in `examples/write-cli/platform/src
 
 ## Grant only the I/O an application needs
 
-The Unix `basic-cli` platform used by `spore new` has a different interface. It provides arguments, console output and cancellable delays by default. To let the [UTF-8 checker](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/utf8check) read one file, run from the checkout root:
+The Unix `basic-cli` platform used by `spore new` has a different interface. It provides arguments, console output and cancellable delays by default. To let the [UTF-8 checker](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/examples/utf8check) read one file, run from the checkout root:
 
 ```bash
 spore fetch --locked examples/utf8check
@@ -101,16 +101,16 @@ spore run --allow-argv-read examples/utf8check -- README.md
 ```
 
 - `--allow-argv-read` permits literal path arguments and `-` for stdin. Normal symlink resolution applies. This isn’t a directory sandbox.
-- `--allow-output-file` lets the caller supply `--output-file PATH --` before the app arguments to [save stdout on success](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#save-stdout-on-success) to a new file.
+- `--allow-output-file` lets the caller supply `--output-file PATH --` before the app arguments to [save stdout on success](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#save-stdout-on-success) to a new file.
 - `--allow-terminal` permits reading a submitted line from `/dev/tty`, not redirected stdin.
-- With `--allow-argv-exec '1,:::'`, the launcher skips [Sprout’s](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/sprout) timeout argument and splits the rest at `:::`. Each command must use an absolute path and can run once with the specified arguments. Only grant this for trusted arguments. Child processes aren’t sandboxed.
+- With `--allow-argv-exec '1,:::'`, the launcher skips [Sprout’s](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/examples/sprout) timeout argument and splits the rest at `:::`. Each command must use an absolute path and can run once with the specified arguments. Only grant this for trusted arguments. Child processes aren’t sandboxed.
 
-Grants apply to the whole instance. A built executable applies the selected rules to each launch’s arguments. A manifest can’t grant access or load a native plugin. The separate `--allow-file-read` flag is for a [standalone directory example](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/README.md#read-directory-metadata), not platform projects.
+Grants apply to the whole instance. A built executable applies the selected rules to each launch’s arguments. A manifest can’t grant access or load a native plugin. The separate `--allow-file-read` flag is for a [standalone directory example](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/README.md#read-directory-metadata), not platform projects.
 
 ## Implement a different host protocol
 
-For other targets, use the [Rust embedding API](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#supply-an-event-driven-host). Load the checked project, verify the platform origin and link typed callbacks and exports. Each instance owns its state and accepts one active export call at a time.
+For other targets, use the [Rust embedding API](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#supply-an-event-driven-host). Load the checked project, verify the platform origin and link typed callbacks and exports. Each instance owns its state and accepts one active export call at a time.
 
-- The [event loop](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/crates/sporec-driver/examples/platform_events.rs) resumes a suspended call with its wake token and a typed reply. The host must eventually answer, including confirming cancellation.
-- The [buffer and clock](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#combine-a-buffer-service-and-a-clock) reuse a slot. The host checks each handle’s generation so the old handle still returns `StaleHandle`.
-- The [Unix batch host](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/batch/README.md) combines child processes with CPU work and waits for cancelled workers before reporting completion.
+- The [event loop](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/crates/sporec-driver/examples/platform_events.rs) resumes a suspended call with its wake token and a typed reply. The host must eventually answer, including confirming cancellation.
+- The [buffer and clock](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#combine-a-buffer-service-and-a-clock) reuse a slot. The host checks each handle’s generation so the old handle still returns `StaleHandle`.
+- The [Unix batch host](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/batch/README.md) combines child processes with CPU work and waits for cancelled workers before reporting completion.

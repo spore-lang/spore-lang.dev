@@ -7,7 +7,7 @@ sidebar:
 
 ## Create a Unix project
 
-[Install Spore](/getting-started/) and run `spore --version`. This guide pairs `0.0.1-alpha.5` with `basic-cli` `0.0.1-alpha.3`. If your compiler is newer, use its template and matching examples rather than copying older platform pins. You’ll need Git and network access for the first fetch.
+[Install Spore](/getting-started/) and run `spore --version`. This guide pairs `0.0.1-alpha.6` with `basic-cli` `0.0.1-alpha.4`. If your compiler is newer, use its template and matching examples rather than copying older platform pins. You’ll need Git and network access for the first fetch.
 
 ```bash
 spore new hello-app
@@ -34,7 +34,7 @@ spore build hello-app
 - `run` defaults to native code. If caching is off or unavailable, it uses a temporary executable. A failed build never switches to the interpreter.
 - `build` checks the entry, proofs and host interface without running the app. It writes `target/<name>` in the working directory unless you specify `-o`. It can replace a recognized Spore executable, not an unrelated file.
 
-The installed CLI includes the runtime. You don’t need Rust or a separate linker. The [native size limit](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/applications.md#build-machine-code) is 32 MiB for the header, code and constants combined, including for native tests. On macOS, `/usr/bin/codesign` provides ad hoc signing, not distribution signing or notarization.
+The installed CLI includes the runtime. You don’t need Rust or a separate linker. The [native size limit](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#build-machine-code) is 32 MiB for the header, code and constants combined, including for native tests. On macOS, `/usr/bin/codesign` provides ad hoc signing, not distribution signing or notarization.
 
 ## Manage dependencies and the lockfile
 
@@ -58,16 +58,16 @@ spore sync --locked hello-app
 
 Both `sync` and `update` accept `--dry-run --json`. Previews can read the index but don’t edit the project or download sources. A requirement change alone can yield `lock_changed: true` with no version changes.
 
-See [local paths and pinned Git sources](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#package-sources) for unpublished code. If your registry supports [signed publication](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#signed-publication), preview a registered project with `spore publish --dry-run`. `spore publish` pushes a signed tag and submits a signed request. Check `spore publish --status` if the reply is lost. Only an indexed release is published.
+See [local paths and pinned Git sources](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#package-sources) for unpublished code. If your registry supports [signed publication](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#signed-publication), preview a registered project with `spore publish --dry-run`. `spore publish` pushes a signed tag and submits a signed request. Check `spore publish --status` if the reply is lost. Only an indexed release is published.
 
 ## Run a script
 
 In the directory containing `grow.sp` from the first tutorial, use `spore run --script grow.sp`. A plain file needs no manifest and the standalone binary has no host capabilities. If you left a hole in `grow`, get its ID with `spore check --json grow.sp`. Substitute it for `ID` in `spore check-fill grow.sp --hole ID --expr 'n + 1'` to check a candidate without editing the file.
 
-For arguments and I/O, see [argc.sp](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/scripts/argc.sp). Run the remaining examples from the root of the matching release:
+For arguments and I/O, see [argc.sp](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/scripts/argc.sp). Run the remaining examples from the root of the matching release:
 
 ```bash
-git clone --depth 1 --branch v0.0.1-alpha.5 https://github.com/spore-lang/spore.git spore-examples
+git clone --depth 1 --branch v0.0.1-alpha.6 https://github.com/spore-lang/spore.git spore-examples
 cd spore-examples
 spore fetch --locked --script examples/scripts/argc.sp
 spore check examples/scripts/argc.sp
@@ -86,30 +86,32 @@ The script starts with commented TOML before any import or declaration:
 # platform = "basic-cli"
 #
 # [dependencies]
-# basic-cli = "=0.0.1-alpha.3"
+# basic-cli = "=0.0.1-alpha.4"
 # ///
 ```
 
-The CLI recognizes the [script header](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/schemas/spore-script.schema.json) automatically. It also accepts `entry` (default `main`) and `platform-packages`. As in `[package]`, `requires-spore` checks the installed version without installing a compiler. Paths and sibling imports resolve beside the script, independently of any surrounding project. After editing registry dependencies, run `spore sync --script FILE.sp` and commit `FILE.sp.lock` with the script.
+The CLI recognizes the [script header](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/schemas/spore-script.schema.json) automatically. It also accepts `entry` (default `main`) and `platform-packages`. As in `[package]`, `requires-spore` checks the installed version without installing a compiler. Paths and sibling imports resolve beside the script, independently of any surrounding project. After editing registry dependencies, run `spore sync --script FILE.sp` and commit `FILE.sp.lock` with the script.
 
 Use `--script` to isolate a plain file or pass **everything** after the path to the program, even `--` and `--allow-*`. Put [host grants](/platforms/) before the path. Metadata can’t grant permissions. Only run `./examples/scripts/argc.sp --help` directly if you trust the command and options in its first line.
 
 ## Install a tool without adding a dependency
 
-Check the source and version first. The indexed [`semver` tool](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/semver) at `0.0.1-alpha.2` pins `basic-cli` `0.0.1-alpha.3`. Use Spore `0.0.1-alpha.5` for these commands.
+Check the dependencies first. The indexed `semver@0.0.1-alpha.2` uses an older platform and needs Spore alpha.5. On alpha.6, run the [updated tool](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/examples/semver) from the release checkout above:
 
 ```bash
 spore search semver --json
-spore install semver@0.0.1-alpha.2
-spx semver@0.0.1-alpha.2 compare 1.0.0 2.0.0  # less
-spx semver@0.0.1-alpha.2 validate 1.0.0       # valid
+spore fetch --locked examples/semver
+spx ./examples/semver compare 1.0.0 2.0.0  # less
+spx ./examples/semver validate 1.0.0       # valid
 ```
 
+For a compatible registry tool, run `spore install NAME`, then `spx NAME`.
+
 - `install` fetches, verifies and builds without running or editing your project or `PATH`. Repeat to update the offline default. It prefers the newest active stable release, then prereleases. `spore install NAME@VERSION` prepares an exact version without changing the default.
-- `spx NAME` runs offline. It never searches for a local program. `spx --fetch NAME` downloads **and runs** the tool. Put grants before the target. `spx --help` describes the runner, while `spx semver@0.0.1-alpha.2 --help` forwards the flag. The version and commit go to stderr. The tool owns stdout and the exit status.
+- `spx NAME` runs offline. It never searches for a local program. `spx --fetch NAME` downloads **and runs** the tool. Put grants before the target. `spx --help` describes the runner, while `spx NAME --help` forwards the flag. The version and commit go to stderr. The tool owns stdout and the exit status.
 - `spore uninstall NAME` removes all prepared versions offline, leaving shared caches intact. Append `@VERSION` to remove one. Removing the default clears it until you select another with `install`.
 
-To run the checkout instead, use `spore fetch --locked examples/semver` and `spx ./examples/semver compare 1.0.0 2.0.0`. Try [four applications together](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/applications.md) to check versions, validate UTF-8 and run parallel jobs.
+Try [four applications together](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md) to check versions, validate UTF-8 and run parallel jobs.
 
 ## Configure local caches
 
@@ -146,6 +148,6 @@ Spore resolves inputs on each invocation. Reuse requires the same toolchain, ord
 
 `sp` is short for `spore`. Use `sp c`, `sp t`, `sp r` and `sp b` to check, test, run and build. `spx` and `sporex` mean `spore x`. `spc` starts `sporec`. Keep the shortcuts with their companion binaries.
 
-`spore doc -f json` lists the [bundled API](/reference/) and deprecations. Add `-l zh-Hans` for Simplified Chinese. `builtin` loads automatically. Import `os` for byte paths and directories or `task` for tasks and cleanup. Keep the experimental library with its compiler release.
+`spore doc -f json` lists the [bundled API](/reference/) and deprecations. Add `-l zh-Hans` for Simplified Chinese. `builtin` loads automatically. Import `numeric` for fixed-width integers and floating-point numbers. Import `os` for byte paths and directories or `task` for tasks and cleanup. Keep the experimental library with its compiler release.
 
-For pure scalar functions, see [C objects](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/applications.md#export-a-scalar-function-to-c), [`sporec build --wasm`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/applications.md#export-a-scalar-function-to-webassembly) and [column inputs with `--wasm-batch`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/applications.md#process-columns-of-inputs-in-webassembly).
+For pure scalar functions, see [C objects](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-c), [`sporec build --wasm`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#export-a-scalar-function-to-webassembly) and [column inputs with `--wasm-batch`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/applications.md#process-columns-of-inputs-in-webassembly).
