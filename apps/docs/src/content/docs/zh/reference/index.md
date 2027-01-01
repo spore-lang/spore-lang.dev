@@ -23,6 +23,7 @@ spore doc -f html -o stdlib.html
 - [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
 - [文档注释与翻译](/zh/reference/docstrings-i18n/)：如何为公开定义编写文档并同步译文？
 - [使用 guard 与 return 提前返回](/zh/reference/control-exit/)：如何用守卫语句展平前置检查、从控制位置提前返回并保留证明性质？
+- [内存模型与字节数组](/zh/reference/memory-and-bytes/)：为什么 `~>` 原语收敛为 `Ref` 与 `HostHandle`，以及纯函数 `ByteArray` 与 `bytes` 如何就地写时复制？
 - [语言规范](https://github.com/spore-lang/spore-spec)：哪条规则或符合性案例规定了预期行为？
 - [语言对比](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md#与其他语言对比)：其他七门语言怎样表达同一类要求？
 - [设计演进](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md)：语言为什么改变设计方向？
