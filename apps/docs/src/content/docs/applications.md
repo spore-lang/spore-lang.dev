@@ -79,7 +79,7 @@ spore build examples/scripts/argc.sp -o target/argc
 
 The script starts with commented TOML before any import or declaration:
 
-```text
+```spore
 #!/usr/bin/env -S spore run --script
 # /// script
 # requires-spore = ">=0.0.1-alpha.1"

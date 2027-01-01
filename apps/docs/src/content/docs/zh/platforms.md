@@ -31,7 +31,7 @@ spore run examples/platform/spore.toml -- hello
 
 在 [write-cli](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/write-cli) 里，应用调用 `cli.write`。平台的私有模块 `native.sp` 只声明操作，不提供函数体：
 
-```text
+```spore
 pub extern fn write(text: Str) ~> Bool;
 ```
 

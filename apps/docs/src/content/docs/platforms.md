@@ -31,7 +31,7 @@ An application can’t import `native` through `cli` or gain access by copying t
 
 In [write-cli](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/examples/write-cli), the application calls `cli.write`. The platform’s private `native.sp` declares the operation without an implementation:
 
-```text
+```spore
 pub extern fn write(text: Str) ~> Bool;
 ```
 

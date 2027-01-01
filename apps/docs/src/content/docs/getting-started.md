@@ -53,7 +53,7 @@ The program prints `42`. That tells you `grow(41)` worked. Does `grow` add exact
 
 Open `grow.sp`:
 
-```text
+```spore
 fn grow(n: Int) -> Int { n + 1 }
 
 fn grows_by_one(n: Int)
@@ -84,7 +84,7 @@ Next, replace `n + 2` with `@{}` on the first line. This leaves a hole for an un
 
 Suppose `n` counts seeds. A packet can be empty, and its contents can change. Append these lines to `grow.sp` and run `check` again:
 
-```text
+```spore
 static Count = Int when (self >= 0);
 static received: Count = 0;
 

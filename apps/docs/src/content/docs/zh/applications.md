@@ -79,7 +79,7 @@ spore build examples/scripts/argc.sp -o target/argc
 
 脚本在第一条导入或声明前，用注释写了一段 TOML：
 
-```text
+```spore
 #!/usr/bin/env -S spore run --script
 # /// script
 # requires-spore = ">=0.0.1-alpha.1"
