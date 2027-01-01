@@ -58,7 +58,11 @@ spore sync --locked hello-app
 
 Both `sync` and `update` accept `--dry-run --json`. Previews can read the index but don’t edit the project or download sources. A requirement change alone can yield `lock_changed: true` with no version changes.
 
-See [local paths and pinned Git sources](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#package-sources) for unpublished code. If your registry supports [signed publication](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#signed-publication), preview a registered project with `spore publish --dry-run`. `spore publish` pushes a signed tag and submits a signed request. Check `spore publish --status` if the reply is lost. Only an indexed release is published.
+For unpublished code, use [local paths or pinned Git sources](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#package-sources).
+
+[Trusted publication](https://github.com/spore-lang/spore/blob/main/examples/platform/README.md#trusted-publication) requires a registry that supports GitHub Actions OIDC. The alpha.6 CLI predates this workflow. For this step, build Spore from `main`.
+
+Commit your changes and run `spore publish --dry-run` to preview the release. Push the matching tag to trigger the registered GitHub Actions workflow. It uses OIDC to submit the release. Check `spore publish --status` to confirm that the registry has indexed the version.
 
 ## Run a script
 
@@ -79,7 +83,7 @@ spore build examples/scripts/argc.sp -o target/argc
 
 The script starts with commented TOML before any import or declaration:
 
-```text
+```spore
 #!/usr/bin/env -S spore run --script
 # /// script
 # requires-spore = ">=0.0.1-alpha.1"

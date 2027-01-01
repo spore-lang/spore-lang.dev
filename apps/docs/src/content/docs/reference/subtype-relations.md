@@ -9,7 +9,7 @@ sidebar:
 
 ## Satisfy a function field
 
-```text
+```spore
 type Display {
     pub field render: () -> Str;
 }
@@ -40,7 +40,7 @@ A field with a default still lets the caller supply a value. A method fixes the 
 
 A parent belongs in the original `type` or `case` header. If you cannot change `Ticket`, wrap it in a type you define. Add this code below the first example.
 
-```text
+```spore
 type Ticket {
     pub field code: Str;
 }

@@ -32,7 +32,7 @@ for (const [locale, folder] of [['en', ''], ['zh-CN', 'zh/']]) {
     'references/errors.md', 'references/stdlib.md', ...commands]) {
     assert.ok(prompt.includes(text), 'Missing from the ' + locale + ' prompt: ' + text);
   }
-  const examples = [...guide.matchAll(/```text\n([\s\S]*?)\n```/g)];
+  const examples = [...guide.matchAll(/```spore\n([\s\S]*?)\n```/g)];
   assert.ok(examples.some(([, code]) => normalize(code) === normalize(program)),
     'The complete example in the ' + locale + ' guide differs from grow.sp');
 }

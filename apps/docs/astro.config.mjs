@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import spore from '../../shared/syntax/shiki.mjs';
 
 export default defineConfig({
   site: 'https://docs.spore-lang.dev',
@@ -37,6 +38,11 @@ export default defineConfig({
         },
       },
       defaultLocale: 'root',
+      expressiveCode: {
+        shiki: {
+          langs: [spore],
+        },
+      },
       sidebar: [
         'getting-started',
         'language',

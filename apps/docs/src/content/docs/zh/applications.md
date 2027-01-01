@@ -58,7 +58,11 @@ spore sync --locked hello-app
 
 `sync` 和 `update` 都支持 `--dry-run --json`。预览可能读取索引，但不改项目文件，也不下载包源码。只改了版本要求时，即使选中的版本没变，也可能看到 `lock_changed: true`。
 
-还没发布的代码可以用[本地路径或固定的 Git 提交](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#package-sources)。索引启用[签名发布](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#signed-publication)后，已登记的项目可以用 `spore publish --dry-run` 预览。`spore publish` 推送签名标签，再提交签名请求。没收到回执时，用 `spore publish --status` 查询。只有索引收录才算发布。
+还没发布的代码可以用[本地路径或固定的 Git 提交](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#package-sources)。
+
+[可信发布](https://github.com/spore-lang/spore/blob/main/examples/platform/README.md#trusted-publication)要求注册表支持 GitHub Actions OIDC。alpha.6 的命令行工具尚未支持这一流程。发布时请使用从 Spore 的 `main` 分支构建的版本。
+
+提交改动后，用 `spore publish --dry-run` 预览发布内容。推送匹配的版本标签，触发已登记的 GitHub Actions 工作流。工作流通过 OIDC 提交发布请求。用 `spore publish --status` 查询状态，确认注册表已将该版本收录到索引中。
 
 ## 运行脚本
 
@@ -79,7 +83,7 @@ spore build examples/scripts/argc.sp -o target/argc
 
 脚本在第一条导入或声明前，用注释写了一段 TOML：
 
-```text
+```spore
 #!/usr/bin/env -S spore run --script
 # /// script
 # requires-spore = ">=0.0.1-alpha.1"

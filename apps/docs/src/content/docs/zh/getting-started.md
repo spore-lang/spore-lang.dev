@@ -53,7 +53,7 @@ spore run grow.sp
 
 打开 `grow.sp`：
 
-```text
+```spore
 fn grow(n: Int) -> Int { n + 1 }
 
 fn grows_by_one(n: Int)
@@ -84,7 +84,7 @@ spore check grow.sp
 
 假设 `n` 是种子的数量。袋子可以是空的，里面的种子也可能被人取走。把下面几行加到 `grow.sp` 末尾，再运行一次 `check`：
 
-```text
+```spore
 static Count = Int when (self >= 0);
 static received: Count = 0;
 
