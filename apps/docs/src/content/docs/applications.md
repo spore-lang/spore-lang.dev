@@ -58,7 +58,7 @@ spore sync --locked hello-app
 
 Both `sync` and `update` accept `--dry-run --json`. Previews can read the index but don’t edit the project or download sources. A requirement change alone can yield `lock_changed: true` with no version changes.
 
-See [local paths and pinned Git sources](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#package-sources) for unpublished code. If your registry supports [signed publication](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#signed-publication), preview a registered project with `spore publish --dry-run`. `spore publish` pushes a signed tag and submits a signed request. Check `spore publish --status` if the reply is lost. Only an indexed release is published.
+See [local paths and pinned Git sources](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.5/examples/platform/README.md#package-sources) for unpublished code. If your registry supports [trusted publication](https://github.com/spore-lang/spore/blob/main/examples/platform/README.md#trusted-publication), preview a registered project with `spore publish --dry-run`. Push the release tag to trigger the registered GitHub Actions workflow, which submits the release via GitHub Actions OIDC. Check `spore publish --status` if the reply is lost. Only an indexed release is published.
 
 ## Run a script
 
