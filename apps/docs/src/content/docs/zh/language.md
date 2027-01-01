@@ -221,4 +221,5 @@ fn main() ~> Int {
 
 - 阅读[工具指南](/zh/tooling/)，学习查看诊断信息和格式化文件。
 - 在[标准库参考](/zh/reference/stdlib/)里查阅 `List.fold_left` 和 `Ref`。
+- 阅读[使用 guard 与 return 提前返回](/zh/reference/control-exit/)，了解如何展平前置检查与提前返回。
 - 继续[开发应用](/zh/applications/)，让程序接收外部输入。

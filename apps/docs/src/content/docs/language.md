@@ -221,4 +221,5 @@ Restore `~>`. Add a third call to `receive` with two full trays of three rows an
 
 - [Use the tools](/tooling/) to inspect diagnostics and format your file.
 - Look up `List.fold_left` and `Ref` in the [standard library](/reference/stdlib/).
+- Flatten precondition checks with [guard and return](/reference/control-exit/).
 - [Build an application](/applications/) to take input from outside the program.
