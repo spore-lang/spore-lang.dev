@@ -45,6 +45,17 @@ interface Props {
     const system = matchMedia('(prefers-color-scheme: dark)');
     const stored = read('spore-theme') || read('starlight-theme') || read('theme');
     let choice = stored === 'dark' || stored === 'light' ? stored : 'auto';
+
+    function closeAll(doc = document, except = null) {
+      doc.querySelectorAll('[data-pref-group]').forEach((group) => {
+        if (group === except) return;
+        const trigger = group.querySelector('[data-pref-trigger]');
+        const menu = group.querySelector('.pref-menu');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        if (menu) menu.hidden = true;
+      });
+    }
+
     function apply(doc = document) {
       const root = doc.documentElement;
       const theme = choice === 'auto' ? (system.matches ? 'dark' : 'light') : choice;
@@ -53,31 +64,169 @@ interface Props {
       root.style.colorScheme = theme;
       const color = doc.querySelector('meta[name="theme-color"]');
       if (color) color.content = theme === 'dark' ? '#14251c' : '#f6f6f1';
-      const picker = doc.querySelector('select[data-appearance]');
-      if (picker) picker.value = choice;
+      doc.querySelectorAll('[data-appearance-option]').forEach((option) => {
+        option.setAttribute(
+          'aria-checked',
+          String(option.getAttribute('data-appearance-option') === choice),
+        );
+      });
     }
+
+    function menuOptions(group) {
+      return [...group.querySelectorAll('[role="menuitemradio"]')];
+    }
+
+    function openGroup(group, focusIndex = -1) {
+      closeAll(document, group);
+      const trigger = group.querySelector('[data-pref-trigger]');
+      const menu = group.querySelector('.pref-menu');
+      if (!trigger || !menu) return;
+      trigger.setAttribute('aria-expanded', 'true');
+      menu.hidden = false;
+      const options = menuOptions(group);
+      if (!options.length) return;
+      if (focusIndex === -2) {
+        const checked = options.findIndex(option => option.getAttribute('aria-checked') === 'true');
+        options[checked >= 0 ? checked : 0].focus();
+      } else if (focusIndex === -3) {
+        options[options.length - 1].focus();
+      } else if (focusIndex >= 0 && focusIndex < options.length) {
+        options[focusIndex].focus();
+      }
+    }
+
     apply();
     document.addEventListener('DOMContentLoaded', () => apply());
-    document.addEventListener('astro:before-swap', e => apply(e.newDocument));
+    document.addEventListener('astro:before-swap', (e) => {
+      closeAll(e.newDocument);
+      apply(e.newDocument);
+    });
     system.addEventListener('change', () => apply());
     window.addEventListener('pageshow', () => {
-      const language = document.querySelector('select[data-language]');
-      if (language) language.value = '';
+      closeAll();
       apply();
     });
-    document.addEventListener('change', ({ target }) => {
-      if (!(target instanceof HTMLSelectElement)) return;
-      if (target.hasAttribute('data-appearance')) {
-        choice = target.value;
-        save('spore-theme', choice);
-        apply();
-      } else if (target.hasAttribute('data-language') && target.value) {
-        const next = new URL(target.value, location.href);
-        next.search = location.search;
-        next.searchParams.set('lang', document.documentElement.lang.startsWith('zh') ? 'en' : 'zh');
-        next.hash = location.hash;
-        location.assign(next);
-      }
-    });
+
+    if (!window.__sporePrefBound) {
+      window.__sporePrefBound = true;
+
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        const trigger = target.closest('[data-pref-trigger]');
+        if (trigger) {
+          const group = trigger.closest('[data-pref-group]');
+          if (!group) return;
+          const expanded = trigger.getAttribute('aria-expanded') === 'true';
+          if (expanded) {
+            closeAll();
+          } else {
+            openGroup(group, e.detail === 0 ? -2 : -1);
+          }
+          return;
+        }
+
+        const appearanceOption = target.closest('[data-appearance-option]');
+        if (appearanceOption) {
+          const value = appearanceOption.getAttribute('data-appearance-option');
+          const group = appearanceOption.closest('[data-pref-group]');
+          const triggerEl = group?.querySelector('[data-pref-trigger]');
+          if (value) {
+            choice = value;
+            save('spore-theme', choice);
+            apply();
+          }
+          closeAll();
+          if (e.detail === 0) triggerEl?.focus();
+          return;
+        }
+
+        const languageOption = target.closest('[data-language-option]');
+        if (languageOption) {
+          if (
+            languageOption.tagName === 'A' &&
+            (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+          ) {
+            closeAll();
+            return;
+          }
+          e.preventDefault();
+          const group = languageOption.closest('[data-pref-group]');
+          const triggerEl = group?.querySelector('[data-pref-trigger]');
+          const href = languageOption.getAttribute('data-language-option');
+          closeAll();
+          if (!href) {
+            if (e.detail === 0) triggerEl?.focus();
+            return;
+          }
+          const next = new URL(href, location.href);
+          next.search = location.search;
+          next.searchParams.set('lang', document.documentElement.lang.startsWith('zh') ? 'en' : 'zh');
+          next.hash = location.hash;
+          location.assign(next);
+          return;
+        }
+
+        if (!target.closest('[data-pref-group]')) {
+          closeAll();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        const trigger = target.closest('[data-pref-trigger]');
+        if (trigger) {
+          const group = trigger.closest('[data-pref-group]');
+          if (!group) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            openGroup(group, -2);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            openGroup(group, -3);
+          } else if (e.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+            e.preventDefault();
+            closeAll();
+          }
+          return;
+        }
+
+        const option = target.closest('.pref-menu [role="menuitemradio"]');
+        if (option) {
+          const group = option.closest('[data-pref-group]');
+          if (!group) return;
+          const options = menuOptions(group);
+          const index = options.indexOf(option);
+          if (index === -1) return;
+
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            options[(index + 1) % options.length].focus();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            options[(index - 1 + options.length) % options.length].focus();
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            options[0].focus();
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            options[options.length - 1].focus();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            const groupTrigger = group.querySelector('[data-pref-trigger]');
+            closeAll();
+            groupTrigger?.focus();
+          } else if (e.key === 'Tab') {
+            closeAll();
+          } else if (e.key === ' ' && option.tagName === 'A') {
+            e.preventDefault();
+            option.click();
+          }
+        }
+      });
+    }
   })();
 </script>
