@@ -1,0 +1,123 @@
+---
+import InlineCode from '../../../../components/InlineCode.astro';
+import SiteLayout from '../../../../components/SiteLayout.astro';
+import { comparisons, comparePath, localeParam, locales } from '../../../../data/comparisons';
+import {
+  includesLanguage,
+  languageList,
+  useCaseRoute,
+  useCases,
+  type UseCase,
+} from '../../../../data/comparisons/use-cases';
+import type { HomepageLocale } from '../../../../data/homepage-content';
+
+export function getStaticPaths() {
+  return locales.flatMap(locale => useCases.map(item => ({
+    params: { locale: localeParam(locale), slug: item.slug },
+    props: { locale, item },
+  })));
+}
+
+interface Props {
+  locale: HomepageLocale;
+  item: UseCase;
+}
+
+const { locale, item } = Astro.props;
+const zh = locale === 'zh-CN';
+const directory = comparePath(locale);
+const peers = comparisons.filter(peer => includesLanguage(item, peer.language));
+const title = item.title[locale] + ' · ' + languageList(item);
+---
+
+<SiteLayout {locale} path={useCaseRoute(item.slug)} {title} description={item.question[locale] + (zh ? '' : ' ') + item.when[locale]}>
+  <main class="wrap">
+    <article>
+      <header>
+        <a href={directory}>← {zh ? '全部语言对比' : 'All comparisons'}</a>
+        <p class="topic">{title}</p>
+        <h1>{item.question[locale]}</h1>
+        <p><InlineCode text={item.problem[locale]} /></p>
+      </header>
+      <table aria-label={item.title[locale]}>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '语言' : 'Language'}</th>
+            <th scope="col">{zh ? '需求与适用场景' : 'Priorities and use cases'}</th>
+            <th scope="col">{zh ? '设计如何满足需求' : 'How the design helps'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {item.choices.map(choice => (
+            <tr>
+              <th scope="row">{choice.language}</th>
+              <td>{choice.priority[locale]}<span>{choice.applications[locale]}</span></td>
+              <td><InlineCode text={choice.approach[locale]} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <section id="spore">
+        <h2>{zh ? '什么时候更适合用 Spore？' : 'When is Spore a good fit?'}</h2>
+        <p><InlineCode text={item.when[locale]} /></p>
+        <p><InlineCode text={item.boundary[locale]} /></p>
+      </section>
+      <section id="sources">
+        <h2>{zh ? '设计依据' : 'Design references'}</h2>
+        <ul>
+          {item.references.map(([label, url]) => <li><a href={url}>{label[locale]}</a></li>)}
+        </ul>
+      </section>
+    </article>
+    <nav aria-label={zh ? '相关语言对比' : 'Related comparisons'}>
+      <a href={directory + '#use-cases'}>← {zh ? '其他场景' : 'Other use cases'}</a>
+      {peers.map(peer => (
+        <a href={directory + peer.slug + '/'}>{(zh ? 'Spore 与 ' : 'Spore vs ') + peer.language} →</a>
+      ))}
+    </nav>
+  </main>
+</SiteLayout>
+
+<style>
+  main.wrap { max-width: 64rem; line-height: 1.7; overflow-wrap: anywhere; }
+  a { color: var(--example); text-underline-offset: 0.22em; }
+  a:hover { text-decoration-thickness: 2px; }
+  header, section { padding-block: clamp(1.75rem, 3vw, 2.5rem); }
+  header a, nav a { text-decoration: none; font-weight: 550; }
+  header a:hover, nav a:hover { text-decoration: underline; }
+  h1, h2, p, ul { margin: 0; }
+  h1, h2 { font-weight: 620; line-height: 1.24; letter-spacing: -0.035em; text-wrap: balance; }
+  h1 { font-size: clamp(1.8rem, 3.5vw, 2.85rem); max-width: 22em; }
+  h2 { font-size: clamp(1.42rem, 2.8vw, 1.95rem); }
+  :is(h1, h2):lang(zh) { letter-spacing: 0; line-height: 1.38; }
+  p { color: var(--ink-soft); max-width: 49rem; margin-top: 0.9rem; text-wrap: pretty; }
+  header p { font-size: clamp(1rem, 1.35vw, 1.14rem); }
+  .topic { text-wrap: balance; font-size: 0.97rem; margin-block: 1.6rem 0.5rem; color: var(--olive); font-weight: 570; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  th, td { padding: 1.3rem 1rem; text-align: left; vertical-align: top; }
+  tr, section { border-bottom: 1px solid var(--line); }
+  thead th { padding-block: 0.8rem; color: var(--olive); font-size: 0.94rem; font-weight: 570; }
+  thead { background: color-mix(in srgb, var(--example) 6%, transparent); }
+  thead th:first-child { width: 8.5rem; }
+  thead th:nth-child(2) { width: 30%; }
+  tbody th { font-size: 1.22rem; line-height: 1.42; font-weight: 620; color: var(--example); }
+  td:first-of-type { font-weight: 560; }
+  td span { display: block; margin-top: 0.3rem; font-size: 0.91rem; font-weight: 440; color: var(--olive); }
+  td:last-of-type { color: var(--ink-soft); }
+  article :global(code) { white-space: normal; color: var(--example); }
+  ul { padding-left: 1.2rem; margin-top: 1rem; }
+  li { margin-block: 0.3rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.8rem 1.5rem; padding-block: 2rem; }
+  nav a:first-child { margin-right: auto; }
+
+  @media (max-width: 53rem) {
+    header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, th, td { display: block; }
+    tbody tr { padding-block: 1.2rem; }
+    th, td { padding: 0; }
+    td { margin-top: 0.35rem; }
+    nav { column-gap: 1rem; }
+    nav a:first-child { flex-basis: 100%; }
+  }
+</style>

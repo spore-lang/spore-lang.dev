@@ -1,0 +1,40 @@
+---
+import type { Comparison } from '../data/comparisons/model';
+import type { HomepageLocale } from '../data/homepage-content';
+
+interface Props {
+  item: Comparison;
+  locale: HomepageLocale;
+}
+
+const { item, locale } = Astro.props;
+const zh = locale === 'zh-CN';
+---
+
+<dl>
+  <dt>{zh ? '共同点' : 'In common'}</dt>
+  <dd>{item.shared[locale]}</dd>
+  <dt>{zh ? '最大差异' : 'Key difference'}</dt>
+  <dd>{item.difference[locale]}</dd>
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.45rem 1.1rem;
+    margin: 0;
+    line-height: 1.65;
+  }
+  dt { font-weight: 600; color: var(--olive); }
+  dd { color: var(--ink-soft); margin: 0; text-wrap: pretty; }
+  dt:last-of-type { color: var(--example); }
+  dd:last-of-type { color: var(--ink); font-weight: 520; }
+  @media (max-width: 64rem) {
+    dl { column-gap: 0.75rem; }
+  }
+  @media (max-width: 62rem) {
+    dl:lang(en) { grid-template-columns: 1fr; row-gap: 0.15rem; }
+    dt:lang(en):last-of-type { margin-top: 0.45rem; }
+  }
+</style>

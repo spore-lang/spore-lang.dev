@@ -5,12 +5,6 @@ export const homepagePathByLocale = {
   'zh-CN': '/zh/',
 } as const;
 
-export const homepageAlternateLinks = [
-  { hreflang: 'en', href: 'https://spore-lang.dev/' },
-  { hreflang: 'zh-CN', href: 'https://spore-lang.dev/zh/' },
-  { hreflang: 'x-default', href: 'https://spore-lang.dev/' },
-] as const;
-
 export const evolutionRepo = 'https://github.com/spore-lang/spore-evolution';
 export const specRepo = 'https://github.com/spore-lang/spore-spec';
 export const blogUrls: Record<HomepageLocale, string> = {
@@ -39,6 +33,7 @@ export const homepageCopyByLocale = {
     docs: 'Docs',
     docsUrl: 'https://docs.spore-lang.dev/getting-started/',
     blog: 'Blog',
+    compare: 'Compare',
     tour: 'Code tour',
     friends: 'S·P·O·R·E',
     friendsTitle: 'Explore Spore via S·P·O·R·E',
@@ -134,6 +129,7 @@ export const homepageCopyByLocale = {
     docs: '文档',
     docsUrl: 'https://docs.spore-lang.dev/zh/getting-started/',
     blog: '博客',
+    compare: '语言对比',
     tour: '代码导览',
     friends: 'S·P·O·R·E',
     friendsTitle: '从 S·P·O·R·E 五位伙伴认识 Spore',
