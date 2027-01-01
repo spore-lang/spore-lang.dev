@@ -1,25 +1,565 @@
----
-import { readFileSync } from 'node:fs';
+<div class="orbit" data-pose="proof" data-paused="false" aria-hidden="true">
+  <canvas class="orbit-canvas" width="1280" height="1280"></canvas>
+  <img
+    class="orbit-fallback mascot-img"
+    src="/friends/orbit.webp"
+    alt=""
+    width="512"
+    height="512"
+    decoding="async"
+  />
+</div>
 
-const strip = readFileSync('public/orbit.webp').toString('base64');
----
+<script>
+  const tau = 2 * Math.PI;
+  const sin = Math.sin;
+  const cos = Math.cos;
+  const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const smooth = (x: number) => {
+    const t = clamp(x);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutBack = (x: number) => {
+    const t = clamp(x);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
 
-<div class="orbit" data-pose="proof" aria-hidden="true"
-  style={`background-image: url(data:image/webp;base64,${strip})`}></div>
+  type PoseName = 'signature' | 'implementation' | 'property' | 'proof' | 'conflict';
+  type PartName = 'crown' | 'head' | 'body' | 'arm' | 'pocket' | 'foot' | 'pearl';
+
+  interface PartRect {
+    sx: number;
+    sy: number;
+    sw: number;
+    sh: number;
+    dx: number;
+    dy: number;
+    dw: number;
+    dh: number;
+  }
+
+  // Packed smooth 2D cutout regions in /orbit-parts.webp mapped into 160x160 puppet space.
+  const PARTS: Record<PartName, PartRect> = {
+    crown: { sx: 12, sy: 12, sw: 385, sh: 212, dx: 53, dy: 9, dw: 96.25, dh: 53.0 },
+    head: { sx: 413, sy: 12, sw: 260, sh: 219, dx: 62, dy: 46, dw: 65.0, dh: 54.75 },
+    body: { sx: 689, sy: 12, sw: 244, sh: 259, dx: 71, dy: 87, dw: 61.0, dh: 64.75 },
+    arm: { sx: 12, sy: 287, sw: 208, sh: 177, dx: 34, dy: 76, dw: 52.0, dh: 44.25 },
+    pocket: { sx: 236, sy: 287, sw: 204, sh: 157, dx: 90, dy: 91, dw: 51.0, dh: 39.25 },
+    foot: { sx: 456, sy: 287, sw: 144, sh: 139, dx: 48, dy: 107, dw: 36.0, dh: 34.75 },
+    pearl: { sx: 616, sy: 287, sw: 72, sh: 72, dx: 92, dy: 101, dw: 18.0, dh: 18.0 },
+  };
+
+  // Keyframe arrays from canonical pixel-kit/motion.mjs, sampled smoothly via Catmull-Rom.
+  const DURATION_MS = 2875;
+  const MAX_FRAME = 23;
+  const BOUNCE = [0, 0, 0, 1, 1, 0, 0, -1, -2, -2, -2, -1, -1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0];
+  const HAND = [0, 4, 9, 7, 2, 0, 2, -1, -3, -3, -3, -2, -2, -1, 2, 3, 1, 0, 0, 0, 0, 0, 0, 0];
+  const TOSS_PATH: readonly [number, number][] = [
+    [101, 110],
+    [98, 106],
+    [82, 97],
+    [63, 89],
+    [47, 80],
+    [44, 69],
+    [43, 72],
+    [42, 60],
+    [40, 49],
+    [38, 42],
+    [36, 40],
+    [35, 42],
+    [34, 49],
+    [37, 60],
+    [42, 72],
+    [44, 68],
+    [44, 69],
+  ];
+
+  const INK = '#213919';
+  const EYELID_LIGHT = '#fae387';
+  const EYELID_SHADOW = '#eed068';
+
+  function catmull1D(arr: readonly number[], f: number): number {
+    const i = clamp(Math.floor(f), 0, arr.length - 1);
+    const t = f - i;
+    const p0 = arr[Math.max(0, i - 1)];
+    const p1 = arr[i];
+    const p2 = arr[Math.min(arr.length - 1, i + 1)];
+    const p3 = arr[Math.min(arr.length - 1, i + 2)];
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return (
+      0.5 *
+      (2 * p1 +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+    );
+  }
+
+  function catmull2D(pts: readonly (readonly [number, number])[], f: number): [number, number] {
+    const x = catmull1D(
+      pts.map((p) => p[0]),
+      f,
+    );
+    const y = catmull1D(
+      pts.map((p) => p[1]),
+      f,
+    );
+    return [x, y];
+  }
+
+  function initOrbit(container: HTMLElement) {
+    const canvas = container.querySelector<HTMLCanvasElement>('.orbit-canvas');
+    if (!canvas) return;
+    const rawCtx = canvas.getContext('2d');
+    if (!rawCtx) return;
+    const ctx = rawCtx;
+
+    const logicalPx = 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = logicalPx * dpr;
+    canvas.height = logicalPx * dpr;
+    const scale160 = canvas.width / 160;
+
+    const atlas = new Image();
+    atlas.decoding = 'async';
+    atlas.src = '/orbit-parts.webp';
+    let loaded = false;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let currentPose: PoseName = (container.dataset.pose as PoseName) || 'proof';
+    let paused = container.dataset.paused === 'true';
+    let frozen = container.dataset.frozen === 'true';
+    let inView = true;
+    let rafId = 0;
+    let poseStart = performance.now();
+    let animMs = 0;
+
+    function drawSprite(
+      name: PartName,
+      dxOffset = 0,
+      dyOffset = 0,
+      rot = 0,
+      pivotX = 0,
+      pivotY = 0,
+      scale = 1,
+    ) {
+      const p = PARTS[name];
+      ctx.save();
+      if (rot !== 0 || scale !== 1) {
+        ctx.translate(pivotX + dxOffset, pivotY + dyOffset);
+        if (rot !== 0) ctx.rotate(rot);
+        if (scale !== 1) ctx.scale(scale, scale);
+        ctx.drawImage(atlas, p.sx, p.sy, p.sw, p.sh, p.dx - pivotX, p.dy - pivotY, p.dw, p.dh);
+      } else {
+        ctx.drawImage(atlas, p.sx, p.sy, p.sw, p.sh, p.dx + dxOffset, p.dy + dyOffset, p.dw, p.dh);
+      }
+      ctx.restore();
+    }
+
+    function drawPearl(cx: number, cy: number, scale = 1, alpha = 1) {
+      if (alpha <= 0.01 || scale <= 0.01) return;
+      const p = PARTS.pearl;
+      ctx.save();
+      ctx.globalAlpha *= clamp(alpha);
+      ctx.translate(cx, cy);
+      if (scale !== 1) ctx.scale(scale, scale);
+      ctx.drawImage(atlas, p.sx, p.sy, p.sw, p.sh, -p.dw / 2, -p.dh / 2, p.dw, p.dh);
+      ctx.restore();
+    }
+
+    function drawBlink(blink: number, headDx: number, headDy: number, headRot: number) {
+      if (blink <= 0.04) return;
+      const neckX = 96 + headDx;
+      const neckY = 94 + headDy;
+      ctx.save();
+      ctx.translate(neckX, neckY);
+      ctx.rotate(headRot);
+      ctx.translate(-neckX, -neckY);
+
+      const eyes = [
+        { cx: PARTS.head.dx + 18.2, cy: PARTS.head.dy + 26.2, rx: 7.1, ry: 8.6 },
+        { cx: PARTS.head.dx + 38.4, cy: PARTS.head.dy + 31.0, rx: 10.4, ry: 9.8 },
+      ];
+      for (const eye of eyes) {
+        const lidGrad = ctx.createLinearGradient(0, eye.cy - eye.ry, 0, eye.cy + eye.ry);
+        lidGrad.addColorStop(0, EYELID_LIGHT);
+        lidGrad.addColorStop(1, EYELID_SHADOW);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(eye.cx, eye.cy, eye.rx, eye.ry, 0, 0, tau);
+        ctx.clip();
+
+        const coverY = lerp(eye.cy - eye.ry - 1, eye.cy + eye.ry + 1, blink);
+        ctx.fillStyle = lidGrad;
+        ctx.fillRect(eye.cx - eye.rx - 2, eye.cy - eye.ry - 2, eye.rx * 2 + 4, coverY - (eye.cy - eye.ry - 2));
+
+        // Upper eyelash sweep closing downward cleanly
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const edgeY = coverY - 0.8;
+        ctx.moveTo(eye.cx - eye.rx * 0.95, edgeY - blink * 1.4);
+        ctx.quadraticCurveTo(eye.cx, edgeY + blink * 2.2, eye.cx + eye.rx * 0.95, edgeY - blink * 1.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawPill(cx: number, cy: number, label: string, bg: string, fg: string, border: string, scale = 1, alpha = 1) {
+      if (alpha <= 0.01 || scale <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha *= clamp(alpha);
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.font = '700 8.5px ui-monospace, Menlo, Consolas, monospace';
+      const w = Math.max(17, ctx.measureText(label).width + 9);
+      const h = 13;
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 0, 0.4);
+      ctx.restore();
+    }
+
+    function drawSprout(x: number, y: number, grow: number) {
+      if (grow <= 0.02) return;
+      const g = easeOutBack(grow);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(g, g);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      // Center stem
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 1);
+      ctx.quadraticCurveTo(0.2, -5.5, 0, -10.5);
+      ctx.stroke();
+
+      // Left drooping leaf
+      const leftLeaf = new Path2D('M0 -8.5 C-3.2 -13.5 -9.5 -13.8 -11.8 -9.5 C-8.2 -6.2 -3.4 -6.6 0 -8.5 Z');
+      ctx.fillStyle = '#a3d944';
+      ctx.fill(leftLeaf);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.45;
+      ctx.stroke(leftLeaf);
+
+      // Right high sunlit leaf
+      const rightLeaf = new Path2D('M0 -8.5 C2.8 -15.6 10.6 -16.8 13.6 -11.4 C10.4 -6.8 4.4 -6.6 0 -8.5 Z');
+      const rGrad = ctx.createLinearGradient(0, -15, 13, -7);
+      rGrad.addColorStop(0, '#c6ed58');
+      rGrad.addColorStop(1, '#79b831');
+      ctx.fillStyle = rGrad;
+      ctx.fill(rightLeaf);
+      ctx.stroke(rightLeaf);
+
+      // Glossy leaf vein highlights
+      ctx.strokeStyle = 'rgba(255, 253, 224, 0.72)';
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(2.4, -10.2);
+      ctx.quadraticCurveTo(6.8, -12.6, 10.6, -11.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSparkle(cx: number, cy: number, r: number, alpha: number) {
+      if (alpha <= 0.02 || r <= 0.2) return;
+      ctx.save();
+      ctx.globalAlpha *= clamp(alpha);
+      ctx.translate(cx, cy);
+      ctx.fillStyle = '#ffd54f';
+      ctx.strokeStyle = '#fffde6';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        const aNext = a + Math.PI / 4;
+        if (k === 0) ctx.moveTo(cos(a) * r, sin(a) * r);
+        else ctx.lineTo(cos(a) * r, sin(a) * r);
+        ctx.lineTo(cos(aNext) * (r * 0.3), sin(aNext) * (r * 0.3));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render(now: number) {
+      if (!loaded) return;
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const elapsed = clamp((now - poseStart) / DURATION_MS);
+      const resting = reduced.matches;
+      const f = resting ? MAX_FRAME : elapsed * MAX_FRAME;
+
+      const throwing = currentPose === 'implementation';
+      const bounce = throwing ? catmull1D(BOUNCE, clamp(f, 0, 17)) : 0;
+      const hand = throwing ? catmull1D(HAND, clamp(f, 0, 18)) : 0;
+      // Gentle continuous smooth curve matching motion.mjs look offset without 1px jumps
+      const breathWave = f >= 4 && f <= 17 ? -Math.sin(clamp((f - 4) / 13) * Math.PI) * 0.9 : 0;
+      const lookWave = throwing && f >= 5 && f <= 15 ? -Math.sin(clamp((f - 5) / 10) * Math.PI) * 1.8 : 0;
+      const look = lookWave + breathWave + bounce;
+
+      const blinkCenter = throwing ? 19 : 4;
+      const blink = resting ? 0 : Math.max(0, 1 - Math.abs(f - blinkCenter) / 1.15);
+
+      const conflictWave = currentPose === 'conflict' && !resting ? Math.sin(clamp(f / 6) * Math.PI) * -0.05 : currentPose === 'conflict' ? -0.035 : 0;
+      const headRot = conflictWave + look * 0.012;
+      const crownSway = -look * 0.015 + Math.sin((f / MAX_FRAME) * tau) * (resting ? 0 : 0.025);
+
+      ctx.setTransform(scale160, 0, 0, scale160, 0, 0);
+      ctx.clearRect(0, 0, 160, 160);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      // Soft translucent grounding ellipse directly beneath feet
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(6, 18, 10, 0.42)' : 'rgba(24, 63, 23, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(89, 148.5, 41, 3.6, 0, 0, tau);
+      ctx.fill();
+      ctx.restore();
+
+      // 1. Arm (behind body)
+      drawSprite('arm', Math.max(0, hand), hand, -hand * 0.016, 76, 102);
+      // 2. Left lifted foot
+      drawSprite('foot', 0, 2 * bounce, -bounce * 0.02, 76, 118);
+      // 3. Body & standing right foot
+      drawSprite('body', 0, 0);
+      // 4. Leaf pouch + gripping hand
+      drawSprite('pocket', 0, bounce);
+      // 5. Head + painted eyelids
+      drawSprite('head', 0, look, headRot, 96, 94);
+      drawBlink(blink, 0, look, headRot);
+      // 6. Dual-leaf crown rooted at top of head
+      drawSprite('crown', 0, look, headRot + crownSway, 95, 56);
+
+      // 7. Pose props matching pixel-kit/motion.mjs in smooth non-pixel 2D finish
+      if (currentPose === 'signature') {
+        // Dashed open hole ring above outstretched palm; pearl tucked in leaf pouch
+        ctx.save();
+        ctx.translate(44, 69);
+        ctx.rotate((now * 0.0012) % tau);
+        ctx.fillStyle = isDark ? 'rgba(191, 229, 142, 0.14)' : 'rgba(45, 90, 54, 0.1)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.2, 0, tau);
+        ctx.fill();
+
+        ctx.strokeStyle = isDark ? '#c6ec94' : '#2d5a36';
+        ctx.lineWidth = 2.05;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([3.6, 2.9]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.2, 0, tau);
+        ctx.stroke();
+        ctx.restore();
+
+        drawPearl(101, 110 + bounce);
+      } else if (throwing) {
+        const [px, py] = catmull2D(TOSS_PATH, clamp(f, 0, TOSS_PATH.length - 1));
+        drawPearl(px, py);
+
+        const badgeT = clamp((f - 7.5) / 1.5) * (1 - clamp((f - 15.5) / 1.8));
+        if (badgeT > 0.02) {
+          drawPill(17, 46 - clamp(f - 8, 0, 5) * 0.8, '+ 1', '#fffef6', '#213919', '#7fa280', lerp(0.85, 1, badgeT), badgeT);
+        }
+      } else if (currentPose === 'property') {
+        const splitP = resting ? 1 : smooth((f - 4.5) / 4.5);
+        if (splitP > 0.02) {
+          const twinX = lerp(44, 11, splitP);
+          drawPearl(twinX, 69, lerp(0.85, 1, splitP), splitP);
+        }
+        drawPearl(44, 69);
+        const eqP = resting ? 1 : smooth((f - 7.5) / 2.5);
+        if (eqP > 0.02) {
+          drawPill(27.5, 69, '~=', '#fffef6', '#213919', '#7fa280', lerp(0.85, 1, eqP), eqP);
+        }
+      } else if (currentPose === 'proof') {
+        const mergeP = resting ? 1 : smooth(f / 4.0);
+        if (mergeP < 0.98) {
+          drawPearl(lerp(11, 44, mergeP), 69, 1, 1 - mergeP * 0.45);
+        }
+        drawPearl(44, 69);
+        const sproutGrow = resting ? 1 : clamp((f - 3.5) / 6.5);
+        drawSprout(44, 60.5, sproutGrow);
+
+        if (!resting && f >= 5.5 && f <= 14.5) {
+          const spT = clamp((f - 5.5) / 2.5) * (1 - clamp((f - 12.0) / 2.5));
+          const drift = (f - 5.5) * 1.1;
+          drawSparkle(27 - drift * 0.7, 52 - drift * 0.9, 3.6, spT);
+          drawSparkle(59 + drift * 0.7, 48 - drift * 0.8, 3.1, spT);
+        }
+      } else if (currentPose === 'conflict') {
+        drawPearl(21, 69);
+        drawPearl(44, 69);
+
+        const pop = resting ? 1 : easeOutBack(clamp(f / 4.5));
+        ctx.save();
+        ctx.translate(21, 48);
+        ctx.scale(pop, pop);
+        ctx.fillStyle = '#c83b2b';
+        ctx.strokeStyle = '#fffef6';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.2, 0, tau);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fffef6';
+        ctx.font = '800 10px ui-sans-serif, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', 0, 0.6);
+        ctx.restore();
+      }
+    }
+
+    function loop(now: number) {
+      rafId = 0;
+      animMs = Math.min(DURATION_MS, Math.max(0, now - poseStart));
+      render(now);
+      if (frozen || !inView || document.hidden || reduced.matches) return;
+      if (now - poseStart < DURATION_MS + 120) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        animMs = DURATION_MS;
+      }
+    }
+
+    function startLoop(resetPose: boolean) {
+      if (resetPose) {
+        poseStart = performance.now();
+        animMs = 0;
+      } else {
+        poseStart = performance.now() - animMs;
+      }
+      if (rafId) cancelAnimationFrame(rafId);
+      if (loaded) rafId = requestAnimationFrame(loop);
+    }
+
+    const onReady = () => {
+      if (loaded || !atlas.complete || atlas.naturalWidth === 0) return;
+      loaded = true;
+      container.dataset.ready = '';
+      if (frozen || reduced.matches) render(poseStart + animMs);
+      else startLoop(false);
+    };
+
+    atlas.addEventListener('load', onReady);
+    if (atlas.complete && atlas.naturalWidth > 0) onReady();
+
+    new MutationObserver(() => {
+      const nextPose = (container.dataset.pose as PoseName) || 'proof';
+      const nextPaused = container.dataset.paused === 'true';
+      const nextFrozen = container.dataset.frozen === 'true';
+      const poseChanged = nextPose !== currentPose;
+      const wasFrozen = frozen;
+      currentPose = nextPose;
+      paused = nextPaused;
+      frozen = nextFrozen;
+      if (poseChanged) {
+        startLoop(true);
+      } else if (!frozen && wasFrozen && !paused) {
+        startLoop(false);
+      } else if (!frozen && !rafId && inView && !document.hidden && !reduced.matches) {
+        if (!paused || performance.now() - poseStart < DURATION_MS + 120) {
+          startLoop(false);
+        } else if (loaded) {
+          render(performance.now());
+        }
+      } else if (frozen) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (loaded) render(poseStart + animMs);
+      }
+    }).observe(container, {
+      attributes: true,
+      attributeFilter: ['data-pose', 'data-paused', 'data-frozen'],
+    });
+
+    new MutationObserver(() => {
+      if (loaded && !rafId) render(frozen ? poseStart + animMs : performance.now());
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (
+          inView &&
+          !frozen &&
+          !rafId &&
+          !document.hidden &&
+          !reduced.matches &&
+          (!paused || performance.now() - poseStart < DURATION_MS + 120)
+        ) {
+          startLoop(false);
+        } else if (!inView && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.05 },
+    ).observe(container);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !frozen && !paused && inView && !rafId && !reduced.matches) {
+        startLoop(false);
+      }
+    });
+
+    reduced.addEventListener('change', () => render(performance.now()));
+    startLoop(true);
+  }
+
+  document.querySelectorAll<HTMLElement>('.orbit').forEach(initOrbit);
+</script>
 
 <style>
-  /* Five rows of 24 native 160px poses. Each row ends on its static illustration. */
   .orbit {
     position: absolute;
     aspect-ratio: 1;
     left: 62.27%;
     bottom: 22.13%;
     width: 22.64%;
-    width: round(nearest, 22.64%, 1px);
-    image-rendering: pixelated;
-    background-size: 2400% 500%;
-    background-position: 100% 75%;
-    background-repeat: no-repeat;
+    user-select: none;
+  }
+
+  .orbit-canvas,
+  .orbit-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .orbit:not([data-ready]) .orbit-canvas {
+    display: none;
+  }
+
+  .orbit[data-ready] .orbit-fallback {
+    display: none;
   }
 
   @media (max-width: 47.99rem) {
@@ -27,29 +567,6 @@ const strip = readFileSync('public/orbit.webp').toString('base64');
       left: 32.9%;
       bottom: 10.55%;
       width: 39.47%;
-      width: round(nearest, 39.47%, 1px);
     }
   }
-
-  [data-pose=signature] { background-position-y: 0%; }
-  [data-pose=implementation] { background-position-y: 25%; }
-  [data-pose=property] { background-position-y: 50%; }
-  [data-pose=conflict] { background-position-y: 100%; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* Distinct names restart the frame clock when the example changes phase. */
-    :global([data-animated]) .orbit {
-      animation-duration: 2875ms;
-      animation-timing-function: steps(23);
-      &[data-pose=signature] { animation-name: seek; }
-      &[data-pose=implementation] { animation-name: toss; }
-      &[data-pose=property] { animation-name: compare; }
-      &[data-pose=proof] { animation-name: sprout; }
-    }
-  }
-
-  @keyframes seek { from { background-position-x: 0%; } }
-  @keyframes toss { from { background-position-x: 0%; } }
-  @keyframes compare { from { background-position-x: 0%; } }
-  @keyframes sprout { from { background-position-x: 0%; } }
 </style>

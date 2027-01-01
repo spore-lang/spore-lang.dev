@@ -2,47 +2,47 @@
 title: Getting Started
 description: Install Spore, run a complete example and test what happens when its proof no longer holds.
 sidebar:
-  order: 2
+  order: 1
 ---
 
 ## Install Spore
 
-The [0.0.1-alpha.3 preview](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.3) provides binaries for Apple Silicon Macs and Linux on x86_64 or ARM64. Pick one installation method.
+The [0.0.1-alpha.6 preview](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.6) provides binaries for Apple Silicon Macs and Linux on x86_64 or ARM64. Pick one installation method.
 
 ### With the official installer
 
-The official entry point resolves the latest release (falling back to the latest preview before the first stable release), delegates to that release’s SHA-256-verified installer, and installs the CLI and language server in `~/.local/bin`. Add that directory to your `PATH` if needed.
+The official entry point resolves the latest release (falling back to the latest preview before the first stable release), then runs that release’s installer. The installer verifies the archive’s SHA-256 checksum before installing the CLI and language server in `~/.local/bin`. Add that directory to your `PATH` if needed.
 
 ```bash
 curl -fsSL https://spore-lang.dev/install.sh | sh
 ```
 
-To pin this preview release instead of tracking the latest one, pass `?v=` or set `SPORE_VERSION=0.0.1-alpha.3`:
+To pin this preview release instead of tracking the latest one, pass `?v=` or set `SPORE_VERSION=0.0.1-alpha.6`:
 
 ```bash
-curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.3' | sh
+curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.6' | sh
 ```
 
-You can also [download the archive for your platform](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.3), verify it against `SHA256SUMS`, extract it and add its `bin` directory to `PATH`.
+You can also [download the archive for your platform](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.6), verify it against `SHA256SUMS`, extract it and add its `bin` directory to `PATH`.
 
 ### With uv
 
-If you prefer [uv](https://docs.astral.sh/uv/getting-started/installation/), install the CLI in an isolated tool environment. The Python package calls this same release `0.0.1a3`.
+If you prefer [uv](https://docs.astral.sh/uv/getting-started/installation/), install the CLI in an isolated tool environment. The Python package calls this same release `0.0.1a6`.
 
 ```bash
-uv tool install --python 3.13 spore-lang==0.0.1a3
+uv tool install --python 3.13 spore-lang==0.0.1a6
 ```
 
 If uv reports that its tool directory is missing from `PATH`, run `uv tool update-shell` and open a new terminal.
 
-Check that `spore --version` reports `0.0.1-alpha.3`. If you use a coding agent, select **Copy agent prompt** on the [homepage](https://spore-lang.dev/). The prompt covers installation, the project’s [Spore skill](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.3/skills/spore) and this example.
+Run `spore --version` to see what you installed. The unpinned script may install a newer release. If you use a coding agent, select **Copy agent prompt** on the [homepage](https://spore-lang.dev/). The prompt covers installation, the project’s [Spore skill](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/skills/spore) and this example.
 
 ## Download and run the example
 
-Start in an empty directory. The first command saves the complete [example](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.3/examples/grow.sp) as `grow.sp`. If you already downloaded it from the homepage, open its directory and skip the first command.
+Start in an empty directory. The first command saves the complete [example](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.6/examples/grow.sp) as `grow.sp`. If you already downloaded it from the homepage, open its directory and skip the first command.
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.3/examples/grow.sp
+curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.6/examples/grow.sp
 spore check grow.sp
 spore run grow.sp
 ```
@@ -53,7 +53,7 @@ The program prints `42`. That tells you `grow(41)` worked. Does `grow` add exact
 
 Open `grow.sp`:
 
-```text
+```spore
 fn grow(n: Int) -> Int { n + 1 }
 
 fn grows_by_one(n: Int)
@@ -84,7 +84,7 @@ Next, replace `n + 2` with `@{}` on the first line. This leaves a hole for an un
 
 Suppose `n` counts seeds. A packet can be empty, and its contents can change. Append these lines to `grow.sp` and run `check` again:
 
-```text
+```spore
 static Count = Int when (self >= 0);
 static received: Count = 0;
 
@@ -109,13 +109,10 @@ No. The `->` in `grow` promises a pure computation. The contents of `box` can ch
 
 </details>
 
-## Working on the compiler
+## Next steps
 
-If you need changes newer than the preview, follow the [source build instructions](https://github.com/spore-lang/spore#readme) and use the examples from the same checkout.
-
-## Current entry points
-
-- The public homepage lives at [spore-lang.dev](https://spore-lang.dev).
-- The language implementation lives in [spore-lang/spore](https://github.com/spore-lang/spore).
-- Proposals, roadmap work, and process documents live in [spore-lang/spore-evolution](https://github.com/spore-lang/spore-evolution).
-- The [language specification](https://github.com/spore-lang/spore-spec) includes conformance cases and formal models.
+- [Learn the language](/language/) with complete programs you can change and check.
+- [Set up your editor and fix a failing proof](/tooling/) or [browse the standard library](/reference/stdlib/).
+- [Build an application](/applications/) with tests, a lockfile and a native executable.
+- [Build a platform](/platforms/) to provide I/O and inspect which host operations an application needs.
+- [Implementation and verification](/reference/implementation-status/) explains what the compiler checks and where Agda fits in.

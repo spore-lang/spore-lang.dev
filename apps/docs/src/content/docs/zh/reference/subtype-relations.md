@@ -9,7 +9,7 @@ sidebar:
 
 ## 用方法实现函数字段
 
-```text
+```spore
 type Display {
     pub field render: () -> Str;
 }
@@ -40,7 +40,7 @@ fn main() -> Str {
 
 父类型要在 `type` 或 `case` 的原始定义头中声明。如果无法改动已有的 `Ticket`，可以定义一个包装类型。把下面的代码接在第一段示例之后。
 
-```text
+```spore
 type Ticket {
     pub field code: Str;
 }

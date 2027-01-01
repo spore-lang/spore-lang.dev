@@ -2,47 +2,47 @@
 title: 开始使用
 description: 安装 Spore，下载并运行完整示例，再改动函数体，看看证明为什么失败。
 sidebar:
-  order: 2
+  order: 1
 ---
 
 ## 安装 Spore
 
-[预览版 0.0.1-alpha.3](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.3) 提供 Apple Silicon Mac 和 Linux（x86_64、ARM64）的预编译包。下面的安装方式任选一种即可。
+[预览版 0.0.1-alpha.6](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.6) 提供 Apple Silicon Mac 和 Linux（x86_64、ARM64）的预编译包。下面的安装方式任选一种即可。
 
 ### 使用官方安装脚本
 
-官方入口会自动解析最新版本（正式版发布前自动回退到最新预览版），再去拉取对应 Release 里带 SHA-256 校验的安装脚本，把命令行工具和语言服务器安装到 `~/.local/bin`。如果终端找不到 `spore`，请将该目录加入 `PATH`。
+官方入口会自动解析最新版本（正式版发布前自动回退到最新预览版），再运行对应发行版的安装脚本。脚本先校验压缩包的 SHA-256，再把命令行工具和语言服务器安装到 `~/.local/bin`。如果终端找不到 `spore`，请将该目录加入 `PATH`。
 
 ```bash
 curl -fsSL https://spore-lang.dev/install.sh | sh
 ```
 
-如果要固定安装当前预览版，可以通过 `?v=` 或环境变量 `SPORE_VERSION=0.0.1-alpha.3` 指定版本：
+如果要固定安装当前预览版，可以通过 `?v=` 或环境变量 `SPORE_VERSION=0.0.1-alpha.6` 指定版本：
 
 ```bash
-curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.3' | sh
+curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.6' | sh
 ```
 
-也可以[下载对应平台的压缩包](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.3)，对照 `SHA256SUMS` 校验后解压，把包内的 `bin` 目录加入 `PATH`。
+也可以[下载对应平台的压缩包](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.6)，对照 `SHA256SUMS` 校验后解压，把包内的 `bin` 目录加入 `PATH`。
 
 ### 使用 uv
 
-如果习惯用 [uv](https://docs.astral.sh/uv/getting-started/installation/)，也可以让它在独立环境中管理 Spore 命令行工具。这个版本在 Python 包里写作 `0.0.1a3`。
+如果习惯用 [uv](https://docs.astral.sh/uv/getting-started/installation/)，也可以让它在独立环境中管理 Spore 命令行工具。这个版本在 Python 包里写作 `0.0.1a6`。
 
 ```bash
-uv tool install --python 3.13 spore-lang==0.0.1a3
+uv tool install --python 3.13 spore-lang==0.0.1a6
 ```
 
 如果 uv 提示工具目录不在 `PATH` 中，运行 `uv tool update-shell`，再打开一个新终端。
 
-运行 `spore --version` 确认版本是 `0.0.1-alpha.3`。想让编程 Agent 代办，可以在[首页](https://spore-lang.dev/zh/)选择「复制 Agent 提示词」，交给它安装工具、配置项目级 [Spore 技能](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.3/skills/spore)并运行下面的示例。
+运行 `spore --version` 查看安装的版本。不指定版本时，脚本可能安装更新的发行版。想让编程 Agent 代办，可以在[首页](https://spore-lang.dev/zh/)选择「复制 Agent 提示词」，交给它安装工具、配置项目级 [Spore 技能](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/skills/spore)并运行下面的示例。
 
 ## 下载并运行示例
 
-在空目录里打开终端。第一条命令会将[完整示例](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.3/examples/grow.sp)保存为 `grow.sp`。如果已从首页下载，进入文件所在目录，跳过第一条命令。
+在空目录里打开终端。第一条命令会将[完整示例](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.6/examples/grow.sp)保存为 `grow.sp`。如果已从首页下载，进入文件所在目录，跳过第一条命令。
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.3/examples/grow.sp
+curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.6/examples/grow.sp
 spore check grow.sp
 spore run grow.sp
 ```
@@ -53,7 +53,7 @@ spore run grow.sp
 
 打开 `grow.sp`：
 
-```text
+```spore
 fn grow(n: Int) -> Int { n + 1 }
 
 fn grows_by_one(n: Int)
@@ -84,7 +84,7 @@ spore check grow.sp
 
 假设 `n` 是种子的数量。袋子可以是空的，里面的种子也可能被人取走。把下面几行加到 `grow.sp` 末尾，再运行一次 `check`：
 
-```text
+```spore
 static Count = Int when (self >= 0);
 static received: Count = 0;
 
@@ -109,13 +109,10 @@ fn count(box: Ref[Int]) ~> Int {
 
 </details>
 
-## 参与编译器开发
+## 下一步
 
-需要体验尚未发布的改动时，请参照[源码构建说明](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md)，使用同一份源码中的编译器和示例。
-
-## 当前入口
-
-- 公开主页位于 [spore-lang.dev](https://spore-lang.dev)。
-- 语言实现位于 [spore-lang/spore](https://github.com/spore-lang/spore)。
-- 提案、路线图与流程文档位于 [spore-lang/spore-evolution](https://github.com/spore-lang/spore-evolution)。
-- 语言规范、符合性案例和语义模型见 [spore-lang/spore-spec](https://github.com/spore-lang/spore-spec)。
+- [学习语言](/zh/language/)：动手改写完整程序，再用编译器检查。
+- [配置编辑器并修复证明错误](/zh/tooling/)，或[查阅标准库](/zh/reference/stdlib/)。
+- [开发应用](/zh/applications/)：从单个文件走到带测试、锁文件和原生构建的项目。
+- [开发平台](/zh/platforms/)：给应用提供输入输出，检查它依赖哪些宿主操作。
+- [实现与验证](/zh/reference/implementation-status/)：了解编译器检查的范围以及 Agda 的用途。

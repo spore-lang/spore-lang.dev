@@ -1,12 +1,19 @@
 ---
-import SiteLayout from './SiteLayout.astro';
+import { friends } from '../data/friends';
 import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
-import Install from './Install.astro';
-import CodeTour from './CodeTour.astro';
+import { release, version } from '../data/release.mjs';
+import SiteLayout from './SiteLayout.astro';
 import CopyButton from './CopyButton.astro';
-import Friends from './Friends.astro';
+import EtchEqualityBand from './EtchEqualityBand.astro';
+import FactLedger from './FactLedger.astro';
 import GrowProof from './GrowProof.astro';
-import LanguageDesign from './LanguageDesign.astro';
+import Icon from './Icon.astro';
+import Install from './Install.astro';
+import OrbitHolesBand from './OrbitHolesBand.astro';
+import PipPurityBand from './PipPurityBand.astro';
+import RulerRefinementBand from './RulerRefinementBand.astro';
+import SilkSignatureBand from './SilkSignatureBand.astro';
+import VerificationAndPaths from './VerificationAndPaths.astro';
 
 interface Props {
   locale: HomepageLocale;
@@ -25,92 +32,296 @@ const copy = homepageCopyByLocale[locale];
         <img
           src="/clearing.webp"
           alt={copy.illustration}
-          width="768"
-          height="320"
+          width="1920"
+          height="800"
           fetchpriority="high"
         />
       </picture>
-      <div class="wrap">
-        <h1><img src="/spore-wordmark.svg" width="4899" height="1295" alt="Spore" /></h1>
-        <p>{copy.lead} <span>{copy.emphasis}</span></p>
-        <div class="actions">
-          <a class="start" href="#install">
-            {copy.install}
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-              <path d="M10 2v10m-4-4 4 4 4-4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" />
-            </svg>
+      <div class="wrap hero-wrap">
+        <div class="hero-copy">
+          <h1><img src="/spore-wordmark.svg" width="4899" height="1295" alt="Spore" /></h1>
+          <a class="preview-pill" href={release}>
+            <span>v{version}</span>
+            <span>{copy.previewBadge}</span>
           </a>
-          <div class="agent">
-            <CopyButton locale={locale} label={copy.copyPrompt} success={copy.promptCopied} target="agent-prompt">{copy.copyPrompt}</CopyButton>
-            <noscript><a href="#agent-prompt">{copy.readPrompt}</a></noscript>
+          <p class="hero-lead">{copy.lead} <span>{copy.emphasis}</span></p>
+          <p class="hero-sub">{copy.sublead}</p>
+
+          <div class="actions">
+            <a class="btn btn-primary" href="#install">
+              {copy.install}
+              <Icon name="download" size={16} />
+            </a>
+            <div class="agent-action">
+              <CopyButton
+                locale={locale}
+                label={copy.copyPrompt}
+                success={copy.promptCopied}
+                target="agent-prompt"
+              >
+                {copy.copyPrompt}
+              </CopyButton>
+              <noscript><a class="btn btn-secondary" href="#install">{copy.readPrompt}</a></noscript>
+            </div>
           </div>
         </div>
       </div>
       <GrowProof locale={locale} />
     </div>
 
+    <div class="rail-sentinel" aria-hidden="true"></div>
+    <nav class="anchor-rail" aria-label={copy.anchorRailLabel}>
+      <div class="wrap rail-grid">
+        {friends.map((friend) => {
+          const fc = friend[locale];
+          return (
+            <a class="rail-item" href={friend.anchor} data-rail-target={friend.anchor.slice(1)}>
+              <img
+                class="mascot-img"
+                src={friend.portrait}
+                alt={fc.name}
+                width="56"
+                height="56"
+              />
+              <div class="rail-meta">
+                <div class="rail-top">
+                  <span class="letter-badge">{friend.letter}</span>
+                  <strong>{fc.name}</strong>
+                  <span class="syntax-pill">{friend.syntax}</span>
+                </div>
+                <span class="rail-feature">{fc.shortFeature}</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </nav>
+
+    <FactLedger locale={locale} />
     <Install locale={locale} />
-    <CodeTour locale={locale} />
-    <LanguageDesign locale={locale} />
-    <Friends locale={locale} />
+    <SilkSignatureBand locale={locale} />
+    <PipPurityBand locale={locale} />
+    <OrbitHolesBand locale={locale} />
+    <RulerRefinementBand locale={locale} />
+    <EtchEqualityBand locale={locale} />
+    <VerificationAndPaths locale={locale} />
   </main>
 </SiteLayout>
 
+<script>
+  const rail = document.querySelector<HTMLElement>('.anchor-rail');
+  const railGrid = rail?.querySelector<HTMLElement>('.rail-grid');
+  const sentinel = document.querySelector<HTMLElement>('.rail-sentinel');
+
+  if (rail && railGrid) {
+    const root = document.documentElement;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const links = Array.from(
+      railGrid.querySelectorAll<HTMLAnchorElement>('.rail-item[data-rail-target]'),
+    );
+    const sections = links
+      .map((link) => {
+        const id = link.dataset.railTarget!;
+        const element = document.getElementById(id);
+        return element ? { id, link, element } : null;
+      })
+      .filter(
+        (entry): entry is { id: string; link: HTMLAnchorElement; element: HTMLElement } =>
+          entry !== null,
+      );
+
+    const syncRailHeight = () => {
+      const height = Math.ceil(rail.getBoundingClientRect().height);
+      if (height > 0) {
+        root.style.setProperty('--rail-height', `${height}px`);
+      }
+    };
+
+    syncRailHeight();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(syncRailHeight).observe(rail);
+    } else {
+      addEventListener('resize', syncRailHeight, { passive: true });
+    }
+
+    let currentId: string | null = null;
+    let pendingTargetId: string | null = null;
+    let pendingTimer = 0;
+    let rafId = 0;
+
+    const syncStuck = () => {
+      if (!sentinel) return;
+      if (sentinel.getBoundingClientRect().top < 0) {
+        rail.dataset.stuck = 'true';
+      } else {
+        delete rail.dataset.stuck;
+      }
+    };
+
+    const clearPending = () => {
+      pendingTargetId = null;
+      if (pendingTimer) {
+        clearTimeout(pendingTimer);
+        pendingTimer = 0;
+      }
+    };
+
+    const applyActive = (nextId: string | null, scrollRail: boolean) => {
+      if (nextId === currentId) return;
+      currentId = nextId;
+
+      let activeLink: HTMLAnchorElement | null = null;
+      for (const section of sections) {
+        if (section.id === nextId) {
+          section.link.setAttribute('aria-current', 'location');
+          activeLink = section.link;
+        } else {
+          section.link.removeAttribute('aria-current');
+        }
+      }
+
+      if (scrollRail && activeLink && railGrid.scrollWidth > railGrid.clientWidth) {
+        const gridRect = railGrid.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        const targetLeft =
+          railGrid.scrollLeft +
+          (linkRect.left - gridRect.left) -
+          (gridRect.width - linkRect.width) / 2;
+        railGrid.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        });
+      }
+    };
+
+    const updateActive = () => {
+      rafId = 0;
+      syncStuck();
+      if (sections.length === 0) return;
+
+      const railHeight = rail.getBoundingClientRect().height;
+      const probeY = railHeight + Math.min(window.innerHeight * 0.22, 160);
+      const firstTop = sections[0].element.getBoundingClientRect().top;
+      const lastBottom = sections[sections.length - 1].element.getBoundingClientRect().bottom;
+
+      let detectedId: string | null = null;
+      if (firstTop <= probeY && lastBottom > probeY) {
+        for (const section of sections) {
+          if (section.element.getBoundingClientRect().top <= probeY) {
+            detectedId = section.id;
+          }
+        }
+      }
+
+      if (pendingTargetId !== null) {
+        if (detectedId === pendingTargetId) {
+          clearPending();
+        } else {
+          return;
+        }
+      }
+
+      applyActive(detectedId, true);
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActive);
+      }
+    };
+
+    for (const section of sections) {
+      section.link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        clearPending();
+        pendingTargetId = section.id;
+        applyActive(section.id, false);
+        pendingTimer = window.setTimeout(() => {
+          clearPending();
+          updateActive();
+        }, 900);
+      });
+    }
+
+    const cancelPendingOnManualScroll = () => {
+      if (pendingTargetId !== null) {
+        clearPending();
+        scheduleUpdate();
+      }
+    };
+
+    updateActive();
+    addEventListener('scroll', scheduleUpdate, { passive: true });
+    addEventListener('resize', scheduleUpdate, { passive: true });
+    addEventListener('wheel', cancelPendingOnManualScroll, { passive: true });
+    addEventListener('touchstart', cancelPendingOnManualScroll, { passive: true });
+    addEventListener('scrollend', () => {
+      if (pendingTargetId !== null) {
+        clearPending();
+        updateActive();
+      }
+    });
+  }
+</script>
+
 <style>
-  main :global(h2) {
-    margin: 0;
-    font-size: clamp(2rem, 3.2vw, 2.75rem);
-    font-weight: 580;
-    line-height: 1.18;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
+  :global(:root) {
+    --rail-height: 5rem;
   }
 
-  main :global(h2:lang(zh)) { letter-spacing: 0; }
+  :global(html) {
+    scroll-padding-top: var(--rail-height);
+  }
 
-  h1, p {
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :global(#compare) {
+    scroll-margin-top: 1.5rem;
+  }
+
+  h1,
+  p {
     margin: 0;
   }
 
-  a {
-    display: inline-flex;
-    gap: 0.45rem;
-    align-items: center;
+  .rail-item,
+  .preview-pill {
     color: inherit;
     text-decoration: none;
-    min-height: 2.75rem;
-    transition: color 160ms, background-color 160ms;
   }
 
-  a:hover {
-    color: var(--olive);
+  :root[data-theme='dark'] h1 img {
+    content: url('/spore-wordmark-reversed.svg');
   }
 
-  svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  :global(:root[data-theme="dark"]) h1 img { content: url('/spore-wordmark-reversed.svg'); }
-
+  /* Hero */
   .hero {
-    --wordmark: clamp(15rem, 29vw, 30rem);
+    --wordmark: clamp(13.5rem, 23vw, 23rem);
     position: relative;
     isolation: isolate;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    min-height: max(30rem, 41.66vw);
-    padding-block: 3rem max(7.5rem, 10vw);
+    min-height: max(31rem, 40vw);
+    padding-block: 3rem max(6rem, 8.5vw);
     background: #f6f4e8;
+    overflow-x: clip;
   }
 
-  picture { overflow: hidden; }
-  picture img { image-rendering: pixelated; }
+  .hero-wrap {
+    min-width: 0;
+  }
 
-  picture, picture img {
+  picture {
+    overflow: hidden;
+  }
+
+  picture,
+  picture img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -120,11 +331,15 @@ const copy = homepageCopyByLocale[locale];
     object-position: 55% bottom;
   }
 
-  :global(:root[data-theme="dark"]) .hero { background: #14251c; }
-  :global(:root[data-theme="dark"]) picture {
+  :root[data-theme='dark'] .hero {
+    background: #14251c;
+  }
+
+  :root[data-theme='dark'] picture {
     background: linear-gradient(110deg, #14251c 28%, #1c4b3e 55%, #295356 72%, #4f6b52);
   }
-  :global(:root[data-theme="dark"]) picture img {
+
+  :root[data-theme='dark'] picture img {
     mix-blend-mode: overlay;
     opacity: 0.84;
     filter: brightness(0.75);
@@ -139,105 +354,369 @@ const copy = homepageCopyByLocale[locale];
     background: linear-gradient(transparent, var(--forest));
   }
 
+  .hero-copy {
+    max-width: min(31rem, 45%);
+    min-width: 0;
+  }
+
   h1 img {
     display: block;
     width: var(--wordmark);
     height: auto;
   }
 
-  .hero p {
-    font-size: clamp(1.4rem, 2.05vw, 2rem);
-    line-height: 1.3;
-    margin-block: max(1.875rem, min(3.1vw, 3.2rem)) 1em;
-    max-width: 21em;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
+  .preview-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--paper-soft) 92%, transparent);
+    font: 600 0.78rem/1.3 var(--font-code);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+    transition: background-color 140ms, border-color 140ms, color 140ms;
   }
 
-  .hero p span {
+  .preview-pill:hover {
+    color: var(--ink);
+    background: var(--paper-soft);
+    border-color: var(--edge);
+  }
+
+  .hero-lead {
+    font-size: clamp(1.32rem, 1.95vw, 1.85rem);
+    line-height: 1.3;
+    margin-top: 1.25rem;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .hero-lead span {
     display: block;
   }
 
-  .hero p:lang(zh) {
-    max-width: 16em;
-    line-height: 1.48;
+  .hero-lead:lang(zh) {
     letter-spacing: 0;
-    text-wrap: pretty;
+    line-height: 1.4;
+  }
+
+  .hero-sub {
+    text-wrap: balance;
+    margin-top: 0.65rem;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 31rem;
   }
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.85rem;
-    flex-wrap: wrap;
+    margin-top: 1.55rem;
   }
 
-  .agent { position: relative; }
-
-  .start {
-    padding: 0.75rem 1.45rem;
-    min-height: 3.25rem;
-    border-radius: 100px;
-    gap: 0.8rem;
-    font-weight: 580;
-    color: var(--paper);
-    background: var(--ink);
+  .agent-action {
+    position: relative;
   }
 
-  .start:hover { background: var(--olive); color: var(--paper); }
-  :global(:root[data-theme="dark"]) .start { background: var(--sprout); }
-  :global(:root[data-theme="dark"]) .start:hover { background: var(--ink); }
+  .rail-sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
 
-  @media (min-width: 48rem) and (max-width: 64rem) {
-    .hero p { max-width: 18em; }
-    .actions { gap: 0.6rem; font-size: 0.93rem; }
-    .start { padding-inline: 1rem; gap: 0.5rem; }
+  /* S-P-O-R-E Anchor Rail */
+  .anchor-rail {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--forest);
+    color: var(--forest-ink);
+    border-top: 1px solid var(--forest-edge);
+    border-bottom: 1px solid var(--forest-edge);
+    transition:
+      border-top-color 160ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .anchor-rail[data-stuck='true'] {
+    border-top-color: var(--forest);
+    box-shadow:
+      0 10px 26px rgba(7, 17, 11, 0.24),
+      0 2px 6px rgba(7, 17, 11, 0.16);
+  }
+
+  .rail-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem 0.7rem;
+    border-right: 1px solid var(--forest-edge);
+    transition: background-color 140ms;
+  }
+
+  .rail-item::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--sprout-bright);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .rail-item:last-child {
+    border-right: 0;
+  }
+
+  .rail-item:hover,
+  .rail-item[aria-current='location'] {
+    background: var(--forest-panel);
+  }
+
+  .rail-item[aria-current='location']::after {
+    transform: scaleX(1);
+  }
+
+  .rail-item[aria-current='location'] .rail-top .syntax-pill {
+    color: var(--sprout-bright);
+    border-color: color-mix(in srgb, var(--sprout-bright) 65%, transparent);
+  }
+
+  .rail-item[aria-current='location'] .rail-feature {
+    color: var(--forest-ink);
+  }
+
+  .rail-item:focus-visible {
+    outline: 2px solid var(--sprout-bright);
+    outline-offset: -3px;
+  }
+
+  .rail-item img {
+    width: 3.1rem;
+    height: 3.1rem;
+    flex: none;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anchor-rail,
+    .rail-item,
+    .rail-item::after {
+      transition: none;
+    }
+  }
+
+  .rail-meta {
+    min-width: 0;
+  }
+
+  .rail-top {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    --tile-bg: var(--sprout-bright);
+    --tile-fg: #0f2e1f;
+    --tile-edge: #9ac066;
+  }
+
+  .rail-top .letter-badge {
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+  }
+
+  .rail-top strong {
+    font-size: 0.92rem;
+    font-weight: 640;
+    color: var(--forest-ink);
+  }
+
+  .rail-top .syntax-pill {
+    font-size: 0.74rem;
+    padding: 0.08rem 0.42rem;
+    color: var(--sprout);
+  }
+
+  .rail-feature {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--forest-ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (min-width: 48rem) and (max-width: 68rem) {
+    .hero-copy {
+      max-width: 45%;
+    }
+  }
+
+  @media (max-width: 68rem) {
+    :global(:root) {
+      --rail-height: 4.1rem;
+    }
+
+    .rail-grid {
+      width: 100%;
+      max-width: none;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: max(1rem, 6%);
+      scrollbar-width: none;
+    }
+
+    .rail-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rail-item {
+      flex: 0 0 auto;
+      padding: 0.65rem 0.9rem;
+      border-right: 1px solid var(--forest-edge);
+      scroll-snap-align: start;
+    }
+
+    .rail-item:first-child {
+      padding-left: max(1rem, 6%);
+    }
+
+    .rail-item:last-child {
+      padding-right: max(1rem, 6%);
+      border-right: 0;
+    }
+
+    .rail-item img {
+      width: 2.55rem;
+      height: 2.55rem;
+    }
+
+    .rail-feature {
+      overflow: visible;
+      text-overflow: clip;
+    }
   }
 
   @media (max-width: 47.99rem) {
-    :global(:root[data-theme="dark"]) picture {
+    :root[data-theme='dark'] picture {
       background: linear-gradient(#14251c 25%, #234439 54%, #295356 78%, #496440);
     }
-    :global(:root[data-theme="dark"]) picture img {
+
+    :root[data-theme='dark'] picture img {
       mask-image: linear-gradient(transparent 0%, #0002 26%, #000 77%);
     }
 
     .hero {
-      padding-block: 2.25rem calc(51vw + 10rem);
+      padding-block: 1.75rem calc(58vw + 11.5rem);
       min-height: 0;
+    }
+
+    .hero-copy {
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
       text-align: center;
     }
 
-    picture img { top: auto; height: auto; aspect-ratio: 2 / 3; }
+    .preview-pill {
+      align-self: center;
+    }
+
+    picture img {
+      top: auto;
+      height: auto;
+      aspect-ratio: 2 / 3;
+    }
 
     h1 img {
-      width: min(64vw, 19rem);
+      width: min(60vw, 17.5rem);
       margin-inline: auto;
     }
 
-    .hero p, .hero p:lang(zh) {
-      margin: 1.95rem auto 1.25rem;
-      max-width: 18em;
-      font-size: clamp(1.18rem, 4.8vw, 1.45rem);
-      text-wrap: balance;
+    .hero-lead,
+    .hero-sub {
+      text-align: center;
+      margin-inline: auto;
     }
 
-    .hero p:lang(zh) { max-width: 15em; }
-    .actions { justify-content: center; gap: 0.55rem; font-size: 0.9rem; }
-    .start { min-height: 2.875rem; padding-inline: 0.85rem; gap: 0.45rem; }
-  }
+    .hero-lead {
+      font-size: clamp(1.18rem, 4.5vw, 1.45rem);
+    }
 
-  @media (max-width: 23rem) {
-    .hero p { font-size: 1.08rem; }
-    .hero p:lang(en) span { display: inline; }
-    .actions { flex-direction: column; }
-  }
+    .actions {
+      justify-content: center;
+    }
 
-  @media (prefers-reduced-motion: no-preference) {
-    @media (hover: hover) and (pointer: fine) {
-      .start svg { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
-      .start:hover svg { transform: translateY(2px); }
+    :global(:root) {
+      --rail-height: 3.75rem;
+    }
+
+    .rail-grid {
+      scroll-padding-inline: 1rem;
+    }
+
+    .rail-item {
+      gap: 0.55rem;
+      padding: 0.55rem 0.8rem;
+    }
+
+    .rail-item:first-child {
+      padding-left: 1rem;
+    }
+
+    .rail-item:last-child {
+      padding-right: 1rem;
+    }
+
+    .rail-item img {
+      width: 2.35rem;
+      height: 2.35rem;
+    }
+
+    .rail-top {
+      gap: 0.35rem;
+    }
+
+    .rail-top .letter-badge {
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 5px;
+      font-size: 0.78rem;
+    }
+
+    .rail-top strong {
+      font-size: 0.86rem;
+    }
+
+    .rail-top .syntax-pill {
+      font-size: 0.7rem;
+      padding: 0.05rem 0.36rem;
+    }
+
+    .rail-feature {
+      margin-top: 0.16rem;
+      font-size: 0.75rem;
     }
   }
 </style>

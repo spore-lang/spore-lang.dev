@@ -51,7 +51,7 @@ In `entries["builtin.symm"]`, `selection` is `next_preference` and `resolved_lan
 
 The standard library keeps English docstrings in its `.sp` files. This example shortens the module description and keeps the full definition of `symm` from [`builtin.sp`](https://github.com/spore-lang/spore/blob/main/stdlib/builtin.sp).
 
-```text
+```spore
 @doc.module("Operations on identity proofs.")
 
 ## Reverses an identity proof, deriving `b ~= a` from `a ~= b`.
@@ -64,7 +64,7 @@ pub fn@<u> symm[A: Type@<u>, a: A, b: A](p: a ~= b) -> (b ~= a) {
 
 For longer Markdown, pass a block string to `@doc`. Place the attributes before `pub`. Each takes a string literal. Here `refl` is a transparent alias for `Id.refl` with documentation on its own `static` declaration.
 
-```text
+```spore
 @doc("""
     Constructs an identity proof using the module shorthand.
     This transparent alias unfolds to `Id.refl` at the selected universe level.

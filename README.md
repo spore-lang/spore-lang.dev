@@ -5,7 +5,7 @@ Monorepo for the public Spore websites.
 ## Apps
 
 - `apps/www` - `spore-lang.dev`, the primary public site and future product-facing pages, with route-based homepage locales and browser-language auto-detect on `/`.
-- `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with a English and Simplified Chinese guides.
+- `apps/docs` - `docs.spore-lang.dev`, documentation, onboarding, and reference, with English and Simplified Chinese guides. The docs roots return to the localized homepage; link directly to `/getting-started/` or `/zh/getting-started/` to start reading.
 - `apps/blog` - `blog.spore-lang.dev`, the official blog, using an AstroPaper-derived shell for Spore essays and draft series.
 
 ## Stack
@@ -84,7 +84,7 @@ Runtime webfonts are delivered from pinned jsDelivr package URLs so the sites ca
 - UI: `Geist Variable` + `Source Han Sans SC VF`
 - Code: `Maple Mono Normal NF CN` + `Iosevka`
 
-For Chinese text, the current setup prefers pre-split CDN packages (especially `cn-fontsource-source-han-sans-sc-vf` and `maplemono-normal-nf-cn`) to reduce first-load font cost.
+The homepage and docs share `shared/preferences/fonts.css`. They use local fonts for Chinese and request only Latin UI and ASCII code subsets from the CDN. The blog also loads pre-split Chinese webfonts.
 
 `apps/blog` OG image generation no longer depends on host system fonts. It subsets vendored `Source Han Sans SC` OTF assets during build so CI and local builds render the same glyph set deterministically.
 
@@ -100,7 +100,15 @@ This repository follows the same baseline as sibling Spore repositories:
 
 All three headers use the language and appearance controls in `shared/preferences`. A manual choice applies across the Spore domains via first-party cookies. Local builds and Worker preview URLs remember choices only on their own origin. Explicit translated paths still work. Only the homepage checks the browser language on a first visit to `/`.
 
-When upgrading Spore, update `apps/www/src/data/release.mjs`, copy the tagged `examples/grow.sp` into `apps/www/public/` and update both getting started guides and their index links. Check that the release includes all three binary archives and the skill files named in the prompts. Run `pnpm check:onboarding` and try both installation methods in clean directories. The downloaded program should pass `spore check` and print `42` when run.
+When upgrading Spore, update `apps/www/src/data/release.mjs`, copy the tagged `examples/grow.sp` into `apps/www/public/` and update both translations of the getting started, language, tooling, application and platform guides. Check the example lockfiles against the matching platform version. Check that the release includes all three binary archives and the skill files named in the prompts. Run `pnpm check:onboarding` and try both installation methods in clean directories. The downloaded program should pass `spore check` and print `42` when run.
+
+## Where to edit documentation
+
+Keep installation, application and platform guides in both languages under `apps/docs/src/content/docs/`. Link to tagged examples for released behavior. The [compiler repository](https://github.com/spore-lang/spore) owns executable examples, CLI protocols, development and release procedures. The [specification](https://github.com/spore-lang/spore-spec) owns language rules, conformance cases and Agda models.
+
+### Refresh the standard library
+
+Run `node scripts/sync-stdlib.mjs /path/to/spore` with the verified release binary matching `apps/www/src/data/release.mjs`. This reads one bilingual `spore doc` export and rewrites the four module pages in each language under `reference/stdlib/`. Commit them together so the site builds without a compiler or network access to the release. Keep the hand-written overview in each `index.md`. Fix signatures, docstrings and translations in the [standard library](https://github.com/spore-lang/spore/tree/main/stdlib), not in generated Markdown.
 
 ## Blog drafts
 

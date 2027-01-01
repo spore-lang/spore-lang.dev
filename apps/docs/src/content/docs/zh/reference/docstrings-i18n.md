@@ -51,7 +51,7 @@ cargo build --locked -p spore
 
 标准库把英文文档注释（docstring）写在 `.sp` 文件里。下面简化了模块说明，保留了 [`builtin.sp`](https://github.com/spore-lang/spore/blob/main/stdlib/builtin.sp) 中 `symm` 的完整定义。
 
-```text
+```spore
 @doc.module("Operations on identity proofs.")
 
 ## Reverses an identity proof, deriving `b ~= a` from `a ~= b`.
@@ -64,7 +64,7 @@ pub fn@<u> symm[A: Type@<u>, a: A, b: A](p: a ~= b) -> (b ~= a) {
 
 要写多段 Markdown，可以给 `@doc` 传入块字符串。把文档属性放在 `pub` 之前，每个属性接收一个字符串字面量。下面的 `refl` 是指向 `Id.refl` 的透明别名，文档写在它自己的 `static` 声明上。
 
-```text
+```spore
 @doc("""
     Constructs an identity proof using the module shorthand.
     This transparent alias unfolds to `Id.refl` at the selected universe level.

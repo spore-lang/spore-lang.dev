@@ -1,17 +1,27 @@
 ---
 title: 参考
-description: Spore 语言与项目文档的参考入口。
+description: 查询已安装版本的标准库 API，查找语言规则和验证边界。
 sidebar:
+  label: 概览
   order: 3
 ---
 
-在这个文档站逐步完善之前，最详细的参考材料仍位于主语言仓库中。
+## 查询标准库函数
 
-## 主要来源
+可以[按模块浏览标准库](/zh/reference/stdlib/)，也可以用下面的命令读取编译器自带的文档，不需要联网。加上 `-l zh-Hans` 可优先查看简体中文译文。
 
-- [Spore README](https://github.com/spore-lang/spore/blob/main/README.md)
-- [Spore 设计概览](https://github.com/spore-lang/spore/blob/main/docs/DESIGN.md)
-- [Spore evolution SEP 目录](https://github.com/spore-lang/spore-evolution/tree/main/seps)
-- [Spore evolution 路线图](https://github.com/spore-lang/spore-evolution/blob/main/ROADMAP.md)
+```sh
+spore doc List.fold_left_append
+spore doc -f html -o stdlib.html
+```
 
-随着文档站成熟，关键参考内容会逐步迁移到这里，并以更适合网页阅读的形式呈现。
+[UTF-8 流式解码器](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/formats/text/src/utf8.sp)用这条列表定理证明：把字节流分成两次读取，解码器的最终状态与一次读完相同。
+
+## 按问题查找
+
+- [实现与验证](/zh/reference/implementation-status/)：如何区分发行版、编译器实现和形式化模型？
+- [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
+- [文档注释与翻译](/zh/reference/docstrings-i18n/)：如何为公开定义编写文档并同步译文？
+- [语言规范](https://github.com/spore-lang/spore-spec)：哪条规则或符合性案例规定了预期行为？
+- [语言对比](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md#与其他语言对比)：其他七门语言怎样表达同一类要求？
+- [设计演进](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md)：语言为什么改变设计方向？

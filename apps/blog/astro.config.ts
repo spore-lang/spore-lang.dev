@@ -11,6 +11,7 @@ import {
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
 import { BLOG_LOCALES, DEFAULT_BLOG_LOCALE } from "./src/i18n/blog";
+import spore from "../../shared/syntax/shiki.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,6 +32,7 @@ export default defineConfig({
     remarkPlugins: [remarkToc, [remarkCollapse, { test: "Table of contents" }]],
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
+      langs: [spore],
       themes: { light: "min-light", dark: "night-owl" },
       defaultColor: false,
       wrap: false,
