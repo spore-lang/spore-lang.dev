@@ -1,0 +1,461 @@
+---
+import { Code } from 'astro:components';
+import Icon from './Icon.astro';
+import InlineCode from './InlineCode.astro';
+import { friends } from '../data/friends';
+import { type HomepageLocale } from '../data/homepage-content';
+import { rulerBandData } from '../data/spore-bands';
+import spore from '../../../../shared/syntax/shiki.mjs';
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const { locale } = Astro.props;
+const friend = friends[3];
+const copy = friend[locale];
+const data = rulerBandData[locale];
+---
+
+<section id="ruler" class="band-light" aria-labelledby="ruler-title">
+  <div id="refinement" class="anchor-offset" aria-hidden="true"></div>
+  <div class="wrap layout">
+    <div class="workbench card-frame">
+      <div class="bar">
+        <div class="tabs" role="radiogroup" aria-label={copy.feature}>
+          <label>
+            <input type="radio" name="ruler-section" value="boundary" checked />
+            <span>{data.tabs.boundary}</span>
+          </label>
+          <label>
+            <input type="radio" name="ruler-section" value="erasure" />
+            <span>{data.tabs.erasure}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-panel" data-section="boundary">
+        <div class="subbar">
+          <span class="prompt">{data.valuePrompt}</span>
+          <div class="chips" role="radiogroup" aria-label={data.valuePrompt}>
+            {data.values.map((item) => (
+              <label class:list={['toggle-chip', { bad: !item.ok }]}>
+                <input
+                  type="radio"
+                  name="ruler-val"
+                  value={item.val}
+                  checked={item.val === '0'}
+                />
+                <span>{item.val}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {data.values.map((item) => (
+          <div class="val-view" data-val={item.val}>
+            <div class="code-body scroll-area spore-code-dark">
+              <Code code={item.code} lang={spore} theme="night-owl" wrap />
+            </div>
+            <div class:list={['result-bar', 'scroll-area', { warn: !item.ok }]}>
+              <span class="status-tag">
+                <Icon name={item.ok ? 'ok' : 'warning'} size={15} />
+                {item.badge}
+              </span>
+              <p><InlineCode text={item.note} /></p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="section-panel" data-section="erasure">
+        <div class="subbar">
+          <span class="prompt">{data.erasurePrompt}</span>
+          <div class="chips" role="radiogroup" aria-label={data.erasurePrompt}>
+            {data.erasureModes.map((mode, idx) => (
+              <label class="toggle-chip">
+                <input
+                  type="radio"
+                  name="ruler-erasure"
+                  value={mode.id}
+                  checked={idx === 0}
+                />
+                <span>{mode.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {data.erasureModes.map((mode) => (
+          <div class="erasure-view" data-erasure={mode.id}>
+            <div class="code-body scroll-area spore-code-dark">
+              <Code code={mode.code} lang={spore} theme="night-owl" wrap />
+            </div>
+            <div class="result-bar scroll-area">
+              <span class="status-tag">
+                <Icon name="ok" size={15} />
+                {mode.badge}
+              </span>
+              <p><InlineCode text={mode.note} /></p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="narrative">
+      <div class="mascot-lockup">
+        <div class="mascot-stage">
+          <img
+            class="mascot-img"
+            src={friend.portrait}
+            alt={copy.name}
+            width="512"
+            height="512"
+            loading="lazy"
+          />
+        </div>
+        <div class="mascot-meta">
+          <div class="mascot-line">
+            <span class="letter-badge">{friend.letter}</span>
+            <span class="mascot-name">{copy.name} · {friend.name}</span>
+            <span class="syntax-pill">{friend.syntax}</span>
+          </div>
+          <p class="mascot-quote">“{copy.quote}”</p>
+        </div>
+      </div>
+
+      <h2 id="ruler-title"><InlineCode text={data.title} /></h2>
+      <p class="lead"><InlineCode text={data.lead} /></p>
+      <p class="story"><InlineCode text={copy.story} /></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band-light {
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .anchor-offset {
+    position: relative;
+    top: -5rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .mascot-lockup {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .mascot-stage {
+    position: relative;
+    width: 6.25rem;
+    height: 6.25rem;
+    flex: none;
+    display: grid;
+    place-items: end center;
+    background: radial-gradient(circle at 50% 60%, rgba(199, 222, 166, 0.28), var(--field) 82%);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    padding: 0.4rem;
+    overflow: hidden;
+  }
+
+  .mascot-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .layout:has([value='boundary']:checked):has([value='-1']:checked) .mascot-stage img,
+  .layout:has([value='erasure']:checked) .mascot-stage img {
+    transform: translateY(-2px) scale(1.04);
+  }
+
+  .mascot-meta {
+    min-width: 0;
+  }
+
+  .mascot-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .mascot-name {
+    font-weight: 650;
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+
+  .syntax-pill {
+    color: var(--olive);
+  }
+
+  .mascot-quote {
+    margin: 0.45rem 0 0;
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.7rem, 2.75vw, 2.3rem);
+    font-weight: 620;
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  h2:lang(zh) {
+    letter-spacing: 0;
+  }
+
+  h2 :global(code) {
+    font-size: 0.88em;
+    color: var(--example);
+    background: var(--field);
+    padding: 0.05em 0.3em;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .lead {
+    margin: 1rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .story {
+    margin: 0.85rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .lead :global(code),
+  .story :global(code) {
+    color: var(--example);
+    background: var(--field);
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .workbench {
+    display: flex;
+    flex-direction: column;
+    height: 25rem;
+    min-width: 0;
+    --frame-bg: var(--forest-deep);
+    --frame-edge: var(--forest-edge);
+    color: var(--forest-ink);
+  }
+
+  .bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--forest-edge);
+    background: var(--forest-panel);
+    padding: 0.3rem 0.95rem 0;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+  }
+
+  .tabs label {
+    position: relative;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--forest-ink-soft);
+    padding-inline: 0.25rem;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .tabs input,
+  .chips input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .tabs label:has(:focus-visible),
+  .toggle-chip:has(:focus-visible) {
+    outline: 2px solid var(--sprout-bright);
+    outline-offset: 2px;
+  }
+
+  .tabs label:has(:checked) {
+    color: var(--sprout-bright);
+    border-bottom-color: var(--sprout-bright);
+  }
+
+  .subbar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 0.75rem;
+    padding: 0.65rem 1.25rem;
+    border-bottom: 1px solid #264233;
+    background: #0b1913;
+  }
+
+  .prompt {
+    font-size: 0.86rem;
+    font-weight: 550;
+    color: var(--forest-ink-soft);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .toggle-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.1rem;
+    padding: 0.22rem 0.75rem;
+    border-radius: 999px;
+    font: 600 0.84rem/1.2 var(--font-code);
+    font-variant-numeric: tabular-nums;
+    color: var(--forest-ink-soft);
+    background: var(--forest-panel);
+    border: 1px solid var(--forest-edge);
+    cursor: pointer;
+    transition: background-color 140ms, border-color 140ms, color 140ms;
+  }
+
+  .toggle-chip:has(:checked) {
+    background: var(--sprout-bright);
+    border-color: var(--sprout-bright);
+    color: #0f2e1f;
+  }
+
+  .toggle-chip.bad:has(:checked) {
+    background: #ffba8b;
+    border-color: #ffba8b;
+    color: #24110b;
+  }
+
+  .section-panel,
+  .val-view,
+  .erasure-view {
+    display: none;
+  }
+
+  .workbench:has([value='boundary']:checked) [data-section='boundary'],
+  .workbench:has([value='erasure']:checked) [data-section='erasure'],
+  .workbench:has([value='-1']:checked) [data-val='-1'],
+  .workbench:has([value='0']:checked) [data-val='0'],
+  .workbench:has([value='1']:checked) [data-val='1'],
+  .workbench:has([value='42']:checked) [data-val='42'],
+  .workbench:has([value='check']:checked) [data-erasure='check'],
+  .workbench:has([value='runtime']:checked) [data-erasure='runtime'] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .code-body {
+    flex: 1;
+    min-height: 0;
+    padding: 1.05rem 1.25rem;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .result-bar {
+    flex: none;
+    height: 6.4rem;
+    padding: 0.85rem 1.25rem 0.95rem;
+    border-top: 1px solid var(--forest-edge);
+    background: var(--forest-panel);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .result-bar.warn {
+    background: #2b1814;
+    border-top-color: #8f4e37;
+  }
+
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: 600 0.86rem/1.4 var(--font-code);
+    color: var(--sprout-bright);
+  }
+
+  .result-bar.warn .status-tag {
+    color: #ffba8b;
+  }
+
+  .result-bar p {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.58;
+    color: var(--forest-ink-soft);
+  }
+
+  .result-bar :global(code) {
+    color: var(--forest-ink);
+    background: var(--forest-deep);
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--forest-edge);
+    border-radius: 5px;
+  }
+
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .narrative {
+      order: -1;
+    }
+
+    .workbench {
+      height: 24.5rem;
+    }
+  }
+</style>

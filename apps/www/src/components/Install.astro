@@ -2,6 +2,7 @@
 import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
 import { agentPrompt, archives, installer, release, shell, uv, version } from '../data/release.mjs';
 import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: HomepageLocale;
@@ -10,157 +11,378 @@ interface Props {
 const { locale } = Astro.props;
 const copy = homepageCopyByLocale[locale];
 const zh = locale === 'zh-CN';
-const methods = [
-  { id: 'shell', name: zh ? '安装脚本' : 'Shell script', command: shell },
-  { id: 'uv', name: 'uv', command: uv },
-  { id: 'archive', name: zh ? '直接下载' : 'Download' },
+const tabs = [
+  { id: 'shell', label: zh ? '安装脚本' : 'Shell script', icon: 'terminal' as const },
+  { id: 'uv', label: 'uv', icon: 'package' as const },
+  { id: 'archive', label: zh ? '离线压缩包' : 'Archives', icon: 'download' as const },
+  { id: 'agent', label: zh ? 'Agent 提示词' : 'Agent prompt', icon: 'agent' as const },
 ];
 ---
 
-<section id="install" aria-labelledby="install-title">
-  <div class="wrap">
-    <div>
+<section id="install" class="install-band" aria-labelledby="install-title">
+  <div class="wrap layout">
+    <div class="install-meta">
       <h2 id="install-title">{copy.install}</h2>
-      <p>
-        <a href={release}>{zh ? '预览版' : 'Preview'} {version}</a>
-        <br />macOS (Apple Silicon) · Linux (x86_64, ARM64)
+      <p class="release-line">
+        <a href={release}>{zh ? '研究预览版' : 'Preview'} v{version}</a>
+        <span> · macOS (Apple Silicon) · Linux (x86_64, ARM64)</span>
+      </p>
+      <p class="install-lead">
+        {
+          zh
+            ? '选一个适合你的方式即可：官方脚本会自动校验 SHA-256 并安装命令行与语言服务器；也可以用 uv 隔离环境，或直接把完整提示词发给编程 Agent。'
+            : 'Pick the workflow you prefer: the official SHA-256 installer puts the CLI and language server in ~/.local/bin, or switch to uv, platform archives, or the self-contained Agent prompt.'
+        }
       </p>
     </div>
-    <fieldset>
-      <legend>{zh ? '选择安装方式' : 'Choose how to install'}</legend>
-      {methods.map(({id, name, command}) => (
-        <label>
-          <input type="radio" name="install" value={id} checked={id === 'shell'} />
-          <span>{name}</span>
-        </label>
-        <div class="method">
-          {command ? (
-            <div class="command">
-              <code id={id}>{command}</code>
-              <CopyButton locale={locale} target={id} label={zh ? '复制安装命令' : 'Copy install command'} />
-            </div>
-          ) : (
-            <div class="archives">
-              {archives.map(({name, href}) => <a href={href}>{name}</a>)}
-            </div>
-          )}
-          {id === 'shell' && (
-            <p>
-              <a href={installer}>{zh ? '官方脚本' : 'The official script'}</a>
-              {zh ? '默认拉取最新版本的 ' : ' fetches the latest release’s '}
-              <a href={release}>SHA-256</a>
-              {zh ? ' 校验安装器，把命令行工具和语言服务器装到 ' : '-verified installer and installs the CLI and language server in '}
-              <code>~/.local/bin</code>
-              {zh ? '（可用 ' : ' (set '}
-              <code>SPORE_VERSION</code>
-              {zh ? ' 或 ' : ' or '}
-              <code>?v={version}</code>
-              {zh ? ' 锁定版本）。' : ' to pin a version).'}
-            </p>
-          )}
-          {id === 'uv' && (
-            <p>
-              {zh ? '使用 ' : 'Use '}
-              <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>
-              {zh ? ' 在独立环境中管理命令行工具，无需的话改用左侧安装脚本。' : ' to manage the CLI in an isolated environment, or use the shell script instead.'}
-            </p>
-          )}
-          {id === 'archive' && (
-            <p>
-              {zh ? '校验 ' : 'Verify the '}
-              <a href={release}>SHA-256</a>
-              {zh ? ' 后解压，把包内的 bin 目录加入 PATH。' : ' checksum, extract the archive and add its bin directory to PATH.'}
-            </p>
-          )}
+
+    <div class="workbench card-frame">
+      <div class="bar">
+        <div class="tabs" role="radiogroup" aria-label={copy.install}>
+          {tabs.map((tab, idx) => (
+            <label>
+              <input
+                type="radio"
+                name="install-method"
+                value={tab.id}
+                checked={idx === 0}
+              />
+              <span>
+                <Icon name={tab.icon} size={15} />
+                {tab.label}
+              </span>
+            </label>
+          ))}
         </div>
-      ))}
-    </fieldset>
-    <details>
-      <summary>{copy.readPrompt}</summary>
-      <pre id="agent-prompt">{agentPrompt(locale)}</pre>
-    </details>
+      </div>
+
+      <div class="panels">
+        <div class="panel scroll-area" data-install="shell">
+          <div class="cmd-row">
+            <code id="shell">{shell}</code>
+            <CopyButton locale={locale} target="shell" label={copy.copyShell} />
+          </div>
+          <p class="panel-note">
+            <a href={installer}>{zh ? '官方脚本' : 'Official script'}</a>
+            {zh ? ' 默认拉取最新版本的 ' : ' verifies the '}
+            <a href={release}>SHA-256</a>
+            {zh ? ' 校验和并安装到 ' : ' checksum before installing into '}
+            <code>~/.local/bin</code>
+            {zh ? '（可用 ' : ' (pin with '}
+            <code>?v={version}</code>
+            {zh ? ' 或 ' : ' or '}
+            <code>SPORE_VERSION</code>
+            {zh ? ' 锁定版本）。' : ').'}
+          </p>
+        </div>
+
+        <div class="panel scroll-area" data-install="uv">
+          <div class="cmd-row">
+            <code id="uv">{uv}</code>
+            <CopyButton locale={locale} target="uv" label={copy.copyUv} />
+          </div>
+          <p class="panel-note">
+            {zh ? '使用 ' : 'Use '}
+            <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>
+            {zh
+              ? ' 在独立隔离环境中安装并管理命令行工具，无需污染系统环境。'
+              : ' to install and upgrade the Spore CLI in an isolated Python tool environment.'}
+          </p>
+        </div>
+
+        <div class="panel scroll-area" data-install="archive">
+          <div class="archives-list">
+            {archives.map(({ name, href }) => (
+              <a class="archive-pill" href={href}>
+                <Icon name="download" size={14} />
+                {name}
+              </a>
+            ))}
+          </div>
+          <p class="panel-note">
+            {zh ? '在 ' : 'Check '}
+            <a href={release}>SHA-256</a>
+            {zh
+              ? ' 校验压缩包后解压，将包内的 `bin/` 目录加入 `PATH` 即可离线使用。'
+              : ' checksums, extract the archive, and add its `bin/` directory to your `PATH`.'}
+          </p>
+        </div>
+
+        <div class="panel scroll-area" data-install="agent">
+          <div class="agent-bar">
+            <CopyButton
+              locale={locale}
+              target="agent-prompt"
+              label={copy.copyPrompt}
+              success={copy.promptCopied}
+            >
+              {copy.copyPrompt}
+            </CopyButton>
+            <span class="agent-hint">
+              {zh ? '含安装步骤、`skills/spore` 配置与 grow.sp 实测指令。' : 'Includes CLI setup, skills/spore, and grow.sp verification.'}
+            </span>
+          </div>
+          <pre id="agent-prompt" class="scroll-area">{agentPrompt(locale)}</pre>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  section {
-    background: var(--forest);
-    color: #f6f6f1;
-    padding-top: clamp(2.75rem, 5vw, 5rem);
+  .install-band {
+    background: var(--field);
+    color: var(--ink);
+    padding-block: clamp(2.75rem, 5vw, 4.25rem);
+    border-bottom: 1px solid var(--line);
   }
-  .wrap {
+
+  .layout {
     display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
-    column-gap: clamp(2rem, 7vw, 7rem);
-    border-bottom: 1px solid #ffffff30;
-    padding-bottom: clamp(2.25rem, 4vw, 4rem);
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: start;
+    gap: clamp(2rem, 5.5vw, 4.5rem);
   }
-  p, details {
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  h2:lang(zh) {
+    letter-spacing: 0;
+  }
+
+  .release-line {
+    margin: 0.75rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .release-line a {
+    color: var(--example);
+    font-weight: 600;
+    text-underline-offset: 0.22em;
+  }
+
+  .install-lead {
+    margin: 0.85rem 0 0;
     font-size: 0.94rem;
     line-height: 1.65;
-    color: #c6d5c9;
-    margin: 0.8rem 0 0;
+    color: var(--ink-soft);
   }
-  a { color: var(--sprout); text-underline-offset: 0.22em; }
-  a:hover, summary:hover, label:hover { color: white; }
-  fieldset {
+
+  .workbench {
+    display: flex;
+    flex-direction: column;
+    height: 15.5rem;
     min-width: 0;
+    --frame-bg: var(--forest-deep);
+    --frame-edge: var(--forest-edge);
+    color: var(--forest-ink);
+  }
+
+  .bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--forest-edge);
+    background: var(--forest-panel);
+    padding: 0.3rem 0.95rem 0;
+  }
+
+  .tabs {
     display: flex;
     flex-wrap: wrap;
-    align-content: start;
-    column-gap: clamp(1rem, 2.2vw, 2rem);
-    padding: 0;
-    margin: 0;
-    border: 0;
+    gap: 0.25rem 1.05rem;
   }
-  legend, input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  label {
+
+  .tabs label {
+    position: relative;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    cursor: pointer;
-    padding-inline: 0.25rem;
-    min-height: 2.75rem;
-    color: #c6d5c9;
-    font-weight: 550;
-    border-bottom: 2px solid transparent;
+    min-height: 2.55rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--forest-ink-soft);
   }
-  label:has(:focus-visible) { outline: 2px solid var(--sprout); }
-  label:has(:checked) { color: var(--sprout); border-color: currentColor; }
-  .method { order: 1; display: none; width: 100%; }
-  label:has(:checked) + .method { display: block; }
-  .command, .archives {
-    margin-top: 1rem;
-    min-height: 3.6rem;
+
+  .tabs input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .tabs span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .tabs label:has(:focus-visible) {
+    outline: 2px solid var(--sprout-bright);
+    outline-offset: -2px;
+  }
+
+  .tabs label:hover span {
+    color: var(--forest-ink);
+  }
+
+  .tabs input:checked + span {
+    color: var(--sprout-bright);
+    border-bottom-color: var(--sprout-bright);
+  }
+
+  .panels {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    display: none;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .workbench:has([value='shell']:checked) [data-install='shell'],
+  .workbench:has([value='uv']:checked) [data-install='uv'],
+  .workbench:has([value='archive']:checked) [data-install='archive'],
+  .workbench:has([value='agent']:checked) [data-install='agent'] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .cmd-row {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    padding: 0.45rem 0.5rem 0.45rem 1rem;
+    border-radius: 10px;
+    background: var(--forest);
+    border: 1px solid var(--forest-edge);
+    color: var(--sprout-bright);
   }
-  .command {
-    padding: 0.45rem 0.5rem 0.45rem 1.25rem;
-    border-radius: 0.8rem;
-    background: #10241c;
-    border: 1px solid #e1f6e135;
+
+  .cmd-row code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font: 500 0.88rem/1.45 var(--font-code);
+    font-variant-ligatures: none;
   }
-  code, pre { font: 0.92rem/1.6 var(--font-code); }
-  code { flex: 1; overflow-wrap: anywhere; }
-  .archives { flex-wrap: wrap; column-gap: 1.35rem; }
-  .archives a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  details { grid-column: 1/-1; margin: 0; }
-  summary { cursor: pointer; width: fit-content; padding-block: 0.65rem; }
-  pre { margin: 0; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; }
-  @media (min-width: 55.01rem) {
-    .wrap { grid-template-rows: min-content 1fr; }
-    fieldset { grid-row: 1/3; grid-column: 2; }
-    details { grid-column: 1; }
-    details[open] { grid-column: 1/-1; grid-row: 3; }
+
+  .panel-note {
+    margin: 0.85rem 0 0;
+    font-size: 0.89rem;
+    line-height: 1.62;
+    color: var(--forest-ink-soft);
   }
-  @media (max-width: 65rem) { .wrap { column-gap: 2rem; grid-template-columns: 1fr 1.15fr; } }
-  @media (max-width: 55rem) {
-    .wrap { grid-template-columns: minmax(0, 1fr); max-width: 38rem; }
-    fieldset { margin-top: 1rem; }
-    p, summary, label { font-size: 0.9rem; }
-    code { font-size: 0.85rem; }
-    .command { padding-left: 0.9rem; }
+
+  .panel-note a {
+    color: var(--sprout-bright);
+    text-underline-offset: 0.22em;
+  }
+
+  .panel-note code {
+    color: var(--forest-ink);
+    background: var(--forest-panel);
+    padding: 0.06em 0.35em;
+    border: 1px solid var(--forest-edge);
+    border-radius: 5px;
+    font: 500 0.84em/1.4 var(--font-code);
+  }
+
+  .archives-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .archive-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.35rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--forest-edge);
+    background: var(--forest-panel);
+    color: var(--sprout-bright);
+    font: 600 0.82rem/1.2 var(--font-code);
+    text-decoration: none;
+    transition: border-color 140ms, background-color 140ms;
+  }
+
+  .archive-pill:hover {
+    border-color: var(--sprout-bright);
+    background: var(--forest);
+  }
+
+  .agent-bar {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-bottom: 0.7rem;
+    --paper: var(--forest-panel);
+    --paper-soft: var(--forest);
+    color: var(--sprout-bright);
+  }
+
+  .agent-bar :global([role='status']) {
+    bottom: auto;
+    top: 50%;
+    left: auto;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .agent-hint {
+    font-size: 0.84rem;
+    color: var(--forest-ink-soft);
+  }
+
+  pre {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    background: var(--forest);
+    border: 1px solid var(--forest-edge);
+    font: 500 0.8rem/1.55 var(--font-code);
+    color: var(--forest-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .workbench {
+      height: 17rem;
+    }
   }
 </style>

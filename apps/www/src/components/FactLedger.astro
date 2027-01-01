@@ -1,0 +1,115 @@
+---
+import InlineCode from './InlineCode.astro';
+import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const copy = homepageCopyByLocale[Astro.props.locale];
+---
+
+<section class="ledger-band" aria-label={copy.factsLabel}>
+  <div class="wrap">
+    <dl class="ledger">
+      {copy.facts.map(({ title, body }) => (
+        <div class="ledger-item">
+          <dt>{title}</dt>
+          <dd><InlineCode text={body} /></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .ledger-band {
+    background: var(--paper);
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(2rem, 3.8vw, 3.25rem);
+  }
+
+  .ledger {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .ledger-item {
+    padding: 1.35rem 1.35rem 1.45rem;
+    border-right: 1px solid var(--line);
+  }
+
+  .ledger-item:first-child {
+    padding-left: 0;
+  }
+
+  .ledger-item:last-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  dt {
+    font-size: 1.04rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0 0 0.5rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  dd :global(code) {
+    color: var(--example);
+  }
+
+  @media (max-width: 64rem) {
+    .ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ledger-item {
+      padding: 1.25rem;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ledger-item:nth-child(odd) {
+      padding-left: 0;
+    }
+
+    .ledger-item:nth-child(even) {
+      padding-right: 0;
+      border-right: 0;
+    }
+
+    .ledger-item:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .ledger {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ledger-item {
+      padding: 1.1rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ledger-item:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>

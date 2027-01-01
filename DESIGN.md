@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Spore
-description: "Spore is a warm, organic, developer-facing design system for spore-lang.dev. It starts from the information architecture discipline of MongoDB-style developer sites, then replaces the dark infrastructure aesthetic with the approved Spore brand-board direction: warm cream canvases, layered plant greens, rounded geometry, and a calm `grow with purpose` tone. The system should feel technical, trustworthy, collaborative, and alive. It is for a programming language website, not a retail brand and not a neon AI landing page."
+description: "Spore uses a warm botanical 2D hand-inked & editorial design system for spore-lang.dev. It pairs high-clarity developer information architecture with smooth non-pixelated 2D woodland clearing plates (`clearing.webp`, `clearing-mobile.webp`), the 60fps vector Canvas Orbit proof walkthrough, the `spore-five` character cast, rounded editorial surfaces matching the flagship videos, fixed-height scrollable workbenches, and legible modern typography."
 
 sources:
   primary-reference: "Adapted from the MongoDB DESIGN.md structure for developer-site composition"
@@ -22,19 +22,31 @@ brand-keywords:
 colors:
   ink: "#0F2E1F"
   ink-soft: "#244032"
-  olive: "#4F6C58"
-  sage: "#8BA888"
+  olive: "#47634F"
+  edge: "#355845"
+  sage: "#7FA280"
   sprout: "#C7DEA6"
+  sprout-bright: "#D0E889"
+  sprout-vivid: "#D1ED56"
   canvas: "#F6F6F1"
   canvas-soft: "#FBFBF8"
-  shell: "#EEF1E8"
-  hairline: "#D9DDD4"
+  shell: "#F1EDE0"
+  hairline: "#D4DCD0"
+  hairline-strong: "#9AB09B"
   stone: "#ABAFA9"
-  on-dark: "#F6F6F1"
-  success-soft: "#E8F2DA"
-  focus-ring: "#8BA888"
-  code-surface: "#163126"
-  code-ink: "#ECF4E8"
+  on-dark: "#F1F5E9"
+  on-dark-soft: "#C9DBCC"
+  forest: "#12271E"
+  forest-panel: "#183428"
+  forest-deep: "#0C1D16"
+  forest-edge: "#355845"
+  success: "#245936"
+  success-soft: "#E6F2DC"
+  warn: "#C44123"
+  warn-soft: "#FBF0EA"
+  focus-ring: "#7FA280"
+  code-surface: "#0C1D16"
+  code-ink: "#F1F5E9"
 
 typography:
   hero-display:
@@ -100,11 +112,11 @@ typography:
 
 rounded:
   xs: 6px
-  sm: 10px
-  md: 14px
-  lg: 18px
-  xl: 24px
-  xxl: 32px
+  sm: 8px
+  md: 12px
+  lg: 14px
+  xl: 16px
+  xxl: 24px
   full: 9999px
 
 spacing:
@@ -120,8 +132,9 @@ spacing:
   hero: 136px
 
 shadows:
-  soft-card: "0 8px 24px rgba(15, 46, 31, 0.06)"
-  float-soft: "0 14px 40px rgba(15, 46, 31, 0.10)"
+  card-light: "0 10px 28px rgba(15, 46, 31, 0.08)"
+  card-dark: "0 14px 36px rgba(7, 17, 11, 0.42)"
+  btn-soft: "0 4px 12px rgba(15, 46, 31, 0.08)"
 
 components:
   button-primary:
@@ -130,7 +143,7 @@ components:
     typography: "{typography.body-sm}"
     fontWeight: 600
     rounded: "{rounded.full}"
-    padding: "12px 20px"
+    padding: "10px 22px"
     border: "1px solid {colors.ink}"
   button-primary-hover:
     backgroundColor: "{colors.olive}"
@@ -141,29 +154,29 @@ components:
     typography: "{typography.body-sm}"
     fontWeight: 600
     rounded: "{rounded.full}"
-    padding: "12px 20px"
-    border: "1px solid {colors.hairline}"
+    padding: "10px 22px"
+    border: "1px solid {colors.hairline-strong}"
   button-soft:
     backgroundColor: "{colors.success-soft}"
     textColor: "{colors.ink}"
     typography: "{typography.body-sm}"
     fontWeight: 600
     rounded: "{rounded.full}"
-    padding: "12px 20px"
+    padding: "10px 22px"
     border: "1px solid transparent"
   card-base:
     backgroundColor: "{colors.canvas-soft}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.lg}"
     padding: "{spacing.xl}"
-    border: "1px solid {colors.hairline}"
-    boxShadow: "{shadows.soft-card}"
+    border: "1px solid {colors.hairline-strong}"
+    boxShadow: "{shadows.card-light}"
   card-highlight:
     backgroundColor: "{colors.shell}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.lg}"
     padding: "{spacing.xl}"
-    border: "1px solid rgba(139, 168, 136, 0.35)"
+    border: "1px solid rgba(127, 162, 128, 0.4)"
   tag:
     backgroundColor: "{colors.success-soft}"
     textColor: "{colors.olive}"
@@ -181,7 +194,7 @@ components:
     backgroundColor: "{colors.canvas-soft}"
     textColor: "{colors.ink}"
     typography: "{typography.body-md}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.md}"
     padding: "12px 16px"
     border: "1px solid {colors.hairline}"
   text-input-focus:
@@ -198,9 +211,9 @@ apps:
     role: "Primary brand and product narrative surface"
     rules:
       - "Lead with the language story: hole -> seed point -> sprout -> Spore."
-      - "Use large warm hero surfaces, restrained copy blocks, and a few strong calls to action."
-      - "Show growth metaphors through illustration, silhouette, sequence, or diagram, not through stock photos."
-      - "Use cream in light mode and deep pine in dark mode. Keep the same clearing, pixel cast and proof sequence in both."
+      - "Pair the compact hero wordmark, subtitle, and two action buttons (Install Spore + Copy agent prompt) over the smooth hand-painted clearing plates (`clearing.webp`, `clearing-mobile.webp`) with the animated vector Canvas Orbit sequence grounded on the mossy ledge."
+      - "Place multi-tab installation methods (`#install`) and interactive S-P-O-R-E workbenches in fixed-height frames with internal scrollbars so switching tabs causes zero layout shift."
+      - "Avoid pixelation across icons, borders, backgrounds, and illustrations."
   docs:
     role: "Reference and onboarding surface"
     rules:
@@ -216,19 +229,19 @@ apps:
       - "Treat the blog as thoughtful and reflective, not as a high-velocity news feed."
 
 dos:
-  - "Use warm cream and plant-green surfaces as the default visual world."
-  - "Prefer rounded, seed-like, shell-like geometry over sharp enterprise rectangles."
-  - "Write concise, confident product copy with gentle warmth."
+  - "Use warm cream and deep pine botanical surfaces as the default visual world."
+  - "Pair smooth hand-painted 2D clearing backdrops and 60fps vector Canvas Orbit proof choreography with rounded 14px frames, crisp vector icons, Geist Variable prose, and Maple Mono code."
+  - "Keep the Hero compact with two actions (Install Spore + Copy agent prompt) and place the full tabbed installer in a dedicated fixed-height `#install` workbench."
+  - "Keep top navigation strictly to real pages (Docs, Blog, GitHub) so users never confuse in-page anchors with cross-site routes."
   - "Preserve bilingual parity across English and Simplified Chinese pages."
-  - "Use the mascot as hero art or storytelling support, not as a repeating sticker."
-  - "Use the Hole Orbit wordmark and the small pixel sprout described below."
+  - "Keep the Hole Orbit wordmark vector-crisp and use the smooth vector sprout for compact marks."
 
 donts:
+  - "Do not use pixelated UI borders, stepped corners, crispEdges icons, or image-rendering: pixelated sprites."
+  - "Do not embed oversized multi-tab install boxes inside the Hero over the clearing sky."
+  - "Do not resize interactive code frames when switching tabs, values, or modes; keep container heights fixed with internal scrollbars."
+  - "Do not mix in-page section anchors into the sticky top navigation bar."
   - "Do not use neon green, cyber blue, or purple gradient AI cliches."
-  - "Do not make the homepage feel like cloud infrastructure, security software, or crypto."
-  - "Follow the system appearance until the visitor selects light or dark."
-  - "Do not use glassmorphism, heavy blur cards, or noisy mesh gradients."
-  - "Do not over-animate. Motion should feel like unfolding, sprouting, or settling."
   - "Do not turn the mascot into the whole identity; the symbol and wordmark stay primary."
 ---
 
@@ -238,33 +251,39 @@ donts:
 
 Spore should feel like a programming language that grows with intent. The brand is
 soft without being childish, technical without becoming cold, and organic without
-drifting into lifestyle marketing. The approved board establishes the right balance:
-warm paper-like backgrounds, deep botanical greens, rounded silhouettes, and a
-clear story about emergence from a hole into a complete, collaborative organism.
+drifting into lifestyle marketing. Warm paper-like backgrounds, deep botanical
+greens, smooth hand-inked 2D character linework, the sunny woodland clearing, and
+a clear story about emergence from a hole into a complete, collaborative organism
+establish the tone.
 
 ## Visual principles
 
 1. **Growth over velocity.** Favor images and layouts that suggest unfolding,
    refinement, and maturity rather than hype, speed lines, or aggressive launch
    energy.
-2. **Organic geometry.** Use rounded corners, loops, capsules, seeds, shells, and
-   gentle curves. Straight lines are supporting structure, not the star.
-3. **Developer clarity.** Even when the page is brand-forward, information design
-   stays crisp: strong headings, short sections, clear CTA hierarchy, obvious docs
-   entry points, and code that remains readable.
-4. **Trust through restraint.** The system should feel dependable and quietly
-   polished. Avoid visual tricks that make the site feel trendy but unstable.
+2. **Smooth 2D botanical craft.** Pair hand-inked 2D illustrations (`clearing`,
+   `spore-five`, and the 60fps vector Canvas `Orbit`) with clean rounded containers
+   (`14px` radius), pill controls, smooth vector icons, and razor-sharp Geist
+   Variable + Maple Mono typography. Avoid pixelation everywhere.
+3. **Calm, zero-shift interactivity.** The `#install` workbench and S-P-O-R-E
+   code workbenches use fixed heights with quiet custom scrollbars so toggling
+   tabs, values, or diagnostics never pushes content down the page.
+4. **Unambiguous navigation.** The sticky top header links only to separate site
+   pages (`Docs`, `Blog`, `GitHub`), while the in-page S-P-O-R-E anchor rail
+   immediately below the hero provides clear, explicit section previews.
 
 ## Color usage
 
 - **Canvas** starts with `{colors.canvas}` or `{colors.canvas-soft}` in light mode.
-  Use deep pine and the reversed wordmark for the dark homepage.
+  Use deep pine (`{colors.forest}`) and the reversed wordmark with twilight meadow
+  lighting for the dark homepage.
 - **Ink** is the primary heading, nav, and CTA color.
 - **Olive** and **sage** are support tones for section accents, icons, and
   highlighted borders.
-- **Sprout** marks active controls and the main action against deep pine.
-- **Dark surfaces** connect the install instructions and the interactive example
-  in both themes.
+- **Sprout** (`#D0E889` / `#D1ED56`) marks active controls and primary actions against
+  deep pine.
+- **Dark surfaces** connect the `#install` workbench, code workbenches, and verification
+  contrast bands cleanly in both themes.
 
 ## Typography rules
 
@@ -285,75 +304,71 @@ Keep the pine letters (#0F2D20) and the lime dot (#B9D263) intact. The open
 no padding. Keep at least half the lowercase height clear on every side,
 or 500 / 4899 of the displayed width, including any neighboring border.
 
-Use the pixel sprout for tabs and compact navigation across the three sites.
-The organization avatar uses the open **o** on pine. The team library holds
-the standard, single-ink and reversed exports. Keep the public site exports
-in their own app directories so a preview can build independently. Update
-all matching copies together and run `pnpm check:brand`.
+Use the smooth vector sprout (`favicon.svg`) for browser tabs and compact header
+navigation across the three sites. The organization avatar uses the open **o** on
+pine. Keep the public site exports byte-identical in their own app directories so
+a preview can build independently. Update all matching copies together and run
+`pnpm check:brand`.
 
 ## Imagery and illustration
 
-Use the D2 leaf-pocket cast for the forest and companion strip. Read left to
-right, Silk, Pip, Orbit, Ruler and Etch stand for the function signature,
-call purity, open holes, refinement and equality. Their visible heights follow
-64 / 84 / 100 / 76 / 79. Measure to the top of each silhouette, including
-Orbit's taller leaf. Leave room for Silk's thread and Etch's brush tip.
+The hero uses the smooth hand-inked 2D woodland clearing (`clearing.webp` on
+desktop, `clearing-mobile.webp` on narrow viewports) paired with the 60fps
+smooth 2D painted-puppet Canvas `Orbit` compositor (`orbit-parts.webp` seven-part
+cutout atlas animated in `Orbit.astro` following `pixel-kit/motion.mjs`) anchored
+to the sunlit mossy cliff ledge. Orbit plays the five proof states (`signature`,
+`implementation`, `property`, `proof`, `conflict`), showing the dashed hole with
+pearl tucked in Orbit's leaf pouch, tossed with `+ 1`, mirrored for `~=`,
+sprouting into two sunlit leaves on reflexivity, or halting with an extra
+mismatched pearl and vermilion alert on `n + 2`.
 
-Match the clearing's stepped edges and clusters of light on the characters.
-Keep the light high on the left. Orbit carries one pearl in a gold-edged leaf
-pocket. The pocket empties on release. A second image illustrates the two sides
-of the equation. In a counterexample an extra seed breaks the promise. Only
-the successful proof sprouts. Reserve paper texture for the illustrated book.
-Keep 3D studies separate from the site.
+Below the hero, the S-P-O-R-E cast reads Silk (signatures), Pip (purity),
+Orbit (open holes), Ruler (refinement), and Etch (equality proofs), exported at
+`512 × 512` smooth transparent WebP (`friends/*.webp`) alongside the five-character
+lineup (`friends-lineup.webp`). Keep lighting warm, soft, and painterly—matching
+the flagship video direction—with zero pixelation and zero glossy 3D chrome.
 
-The character portraits use 160 × 160 native pixels. Export them and the
-768 × 320 and 416 × 624 forest crops as lossless WebP. Use binary alpha for
-sprites. Keep smooth gradients in separate lighting layers.
-
-The hero embeds a lossless sheet with five rows of 24 frames at 160 × 160.
-The rows follow signature, implementation, property, proof and conflict.
-The last frame of each row must also work with motion disabled. Move parts
-in whole grid cells and check the frames against the code at 125 ms intervals.
-Check the 768 px crop change and wide screens around 1821 px in both locales.
-Record the current homepage with both the install and agent actions visible.
-
-[Desktop and mobile reference](docs/spore-sites.webp) shows the proof step
-at 1440 and 390 CSS px, with the documentation in light mode and the blog
-in dark mode. Check the live layouts before updating the image.
+[Desktop and mobile reference](docs/spore-sites.webp) tracks layout across
+1440 and 390 CSS px with docs and blog in sync. Check the live layouts before
+updating reference screenshots.
 
 - The mascot is approved as art direction for launch and storytelling moments.
-- The mascot should appear as a hero or sectional anchor, not in every card,
-  button, or badge.
 - Prefer illustrations and diagrams that reinforce the brand story:
   `hole -> seed point -> sprout -> Spore`.
-- Avoid generic stock developer imagery, abstract AI blobs, and glossy 3D chrome.
+- Avoid generic stock developer imagery and abstract AI blobs.
 
 ## Shared component behavior
 
-- **Buttons** are rounded and calm. Primary buttons should read dependable, not
-  urgent or sales-driven.
-- **Cards** are light, slightly elevated, and roomy. They should feel like calm
-  sheets or shells on a warm desk, not floating glass.
-- **Code blocks** can use a deep green-dark surface for contrast, but keep syntax
-  colors restrained and readable.
-- **Focus states** should use the sage/focus-ring range and stay accessible.
+- **Buttons** are calm pill controls (`border-radius: 999px`) with gentle elevation
+  and crisp light/dark contrast.
+- **Workbenches and ledgers** use smooth `14px` card frames with fixed container
+  heights and internal scrollbars, paired with `1px` hairline editorial grids.
+- **Code blocks** use deep pine contrast with Spore Shiki syntax highlighting.
+- **Focus states** use high-contrast olive or sprout outlines anchored outside the
+  element perimeter.
 
 ## Page patterns
 
 ### Shared header
 
-Place the language picker before the appearance picker. On narrow screens,
-keep both icons in the header with 44 px touch targets. Offer system, light
-and dark modes. Use the same controls on the homepage, docs and blog.
+Place site links (`Docs`, `Blog`, `GitHub`) followed by the language picker and
+appearance picker. Avoid placing in-page section `#anchors` in the sticky top bar
+so users always know top links navigate to real pages. On narrow screens, keep a
+44 px touch target discipline across header controls.
 
 ### Homepage (`apps/www`)
 
-- Pair the wordmark and proof sequence with two actions. The primary action
-  leads to installation. The other copies the localized setup prompt for an agent.
-- Offer the official script first, then uv and direct downloads. Keep the full
-  prompt available for review and manual copying.
-- Show how the proof works and offer the complete example for download before
-  revealing local run commands. Keep source builds in the contributor guide.
+- Pair the hero wordmark, two primary actions (`Install Spore` and `Copy agent prompt`),
+  and the clearing + animated 2D cutout-puppet Canvas `Orbit` + `GrowProof` speech
+  walkthrough, followed immediately by the S-P-O-R-E five-mascot overview rail.
+- Present `FactLedger` and the dedicated fixed-height `#install` workbench (`Shell script`,
+  `uv`, `Archives`, `Agent prompt`).
+- Highlight each letter of **S-P-O-R-E** (Silk signatures, Pip purity and
+  platforms, Orbit open holes and `check-fill`, Ruler refinements and erasure,
+  Etch real-program equality proofs) with fixed-height, internally scrollable
+  interactive workbenches.
+- Present an honest verification boundary pipeline and pick-your-path index,
+  closing with the five-character lineup illustration above the footer.
 
 ### Docs (`apps/docs`)
 
@@ -375,8 +390,8 @@ and dark modes. Use the same controls on the homepage, docs and blog.
 
 - No blue-purple gradient hero backgrounds.
 - No black-on-black default shell for the main site.
-- No generic AI chat-product styling.
-- No hard-edged enterprise dashboard look for narrative pages.
+- No pixelated sprites, stepped pixel shadows, or crisp-edge icons.
+- No layout-jumping variable-height tabs or accordion reveals in interactive workbenches.
 - No retail-style over-branding where every surface becomes a badge, sticker, or
   promotional tile.
 
@@ -385,4 +400,4 @@ and dark modes. Use the same controls on the homepage, docs and blog.
 When asked to design or restyle `spore-lang.dev`, prefer this document over any
 single external brand imitation. If you need a structural starting point, think
 "MongoDB-style developer information architecture" translated into the Spore brand
-board's warm cream, plant-green, growth-oriented visual language.
+board's warm cream, plant-green, growth-oriented smooth 2D visual language.
