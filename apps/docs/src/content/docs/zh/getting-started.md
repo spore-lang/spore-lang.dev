@@ -7,7 +7,7 @@ sidebar:
 
 ## 安装 Spore
 
-[预览版 0.0.1-alpha.5](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.5) 提供 Apple Silicon Mac 和 Linux（x86_64、ARM64）的预编译包。下面的安装方式任选一种即可。
+[预览版 0.0.1-alpha.6](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.6) 提供 Apple Silicon Mac 和 Linux（x86_64、ARM64）的预编译包。下面的安装方式任选一种即可。
 
 ### 使用官方安装脚本
 
@@ -17,32 +17,32 @@ sidebar:
 curl -fsSL https://spore-lang.dev/install.sh | sh
 ```
 
-如果要固定安装当前预览版，可以通过 `?v=` 或环境变量 `SPORE_VERSION=0.0.1-alpha.5` 指定版本：
+如果要固定安装当前预览版，可以通过 `?v=` 或环境变量 `SPORE_VERSION=0.0.1-alpha.6` 指定版本：
 
 ```bash
-curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.5' | sh
+curl -fsSL 'https://spore-lang.dev/install.sh?v=0.0.1-alpha.6' | sh
 ```
 
-也可以[下载对应平台的压缩包](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.5)，对照 `SHA256SUMS` 校验后解压，把包内的 `bin` 目录加入 `PATH`。
+也可以[下载对应平台的压缩包](https://github.com/spore-lang/spore/releases/tag/v0.0.1-alpha.6)，对照 `SHA256SUMS` 校验后解压，把包内的 `bin` 目录加入 `PATH`。
 
 ### 使用 uv
 
-如果习惯用 [uv](https://docs.astral.sh/uv/getting-started/installation/)，也可以让它在独立环境中管理 Spore 命令行工具。这个版本在 Python 包里写作 `0.0.1a5`。
+如果习惯用 [uv](https://docs.astral.sh/uv/getting-started/installation/)，也可以让它在独立环境中管理 Spore 命令行工具。这个版本在 Python 包里写作 `0.0.1a6`。
 
 ```bash
-uv tool install --python 3.13 spore-lang==0.0.1a5
+uv tool install --python 3.13 spore-lang==0.0.1a6
 ```
 
 如果 uv 提示工具目录不在 `PATH` 中，运行 `uv tool update-shell`，再打开一个新终端。
 
-运行 `spore --version` 查看安装的版本。不指定版本时，脚本可能安装更新的发行版。想让编程 Agent 代办，可以在[首页](https://spore-lang.dev/zh/)选择「复制 Agent 提示词」，交给它安装工具、配置项目级 [Spore 技能](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.5/skills/spore)并运行下面的示例。
+运行 `spore --version` 查看安装的版本。不指定版本时，脚本可能安装更新的发行版。想让编程 Agent 代办，可以在[首页](https://spore-lang.dev/zh/)选择「复制 Agent 提示词」，交给它安装工具、配置项目级 [Spore 技能](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/skills/spore)并运行下面的示例。
 
 ## 下载并运行示例
 
-在空目录里打开终端。第一条命令会将[完整示例](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.5/examples/grow.sp)保存为 `grow.sp`。如果已从首页下载，进入文件所在目录，跳过第一条命令。
+在空目录里打开终端。第一条命令会将[完整示例](https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.6/examples/grow.sp)保存为 `grow.sp`。如果已从首页下载，进入文件所在目录，跳过第一条命令。
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.5/examples/grow.sp
+curl -fsSLO https://raw.githubusercontent.com/spore-lang/spore/v0.0.1-alpha.6/examples/grow.sp
 spore check grow.sp
 spore run grow.sp
 ```
@@ -111,6 +111,8 @@ fn count(box: Ref[Int]) ~> Int {
 
 ## 下一步
 
+- [学习语言](/zh/language/)：动手改写完整程序，再用编译器检查。
+- [配置编辑器并修复证明错误](/zh/tooling/)，或[查阅标准库](/zh/reference/stdlib/)。
 - [开发应用](/zh/applications/)：从单个文件走到带测试、锁文件和原生构建的项目。
 - [开发平台](/zh/platforms/)：给应用提供输入输出，检查它依赖哪些宿主操作。
 - [实现与验证](/zh/reference/implementation-status/)：了解编译器检查的范围以及 Agda 的用途。
