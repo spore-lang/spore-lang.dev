@@ -50,6 +50,17 @@ export default defineConfig({
         'applications',
         'platforms',
         {
+          label: 'Runtime primitives (~>)',
+          translations: { 'zh-CN': '~> 内核原语' },
+          items: [
+            'runtime-primitives',
+            'runtime-primitives/purity-boundary',
+            'runtime-primitives/ref',
+            'runtime-primitives/host-handle-and-extern',
+            'runtime-primitives/task-runtime',
+          ],
+        },
+        {
           label: 'Reference',
           translations: { 'zh-CN': '参考' },
           items: [

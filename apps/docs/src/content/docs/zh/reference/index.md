@@ -19,6 +19,7 @@ spore doc -f html -o stdlib.html
 
 ## 按问题查找
 
+- [~> 内核原语](/zh/runtime-primitives/)：理解 `~>` 边界、`Ref`、`HostHandle`、`extern fn` 与 `task.run` 的正交划分。
 - [实现与验证](/zh/reference/implementation-status/)：如何区分发行版、编译器实现和形式化模型？
 - [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
 - [可循环类型与递归图构造](/zh/reference/cyclic-types/)：如何声明 `cyclic type`、使用 `rec { ... }` 构建带环图并用 SCC 引用计数确定性回收？
