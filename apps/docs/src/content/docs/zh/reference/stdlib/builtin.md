@@ -11,7 +11,7 @@ tableOfContents:
 
 Spore `0.0.1-alpha.6` · [stdlib/builtin.sp](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp)
 
-实验阶段。Spore 预加载这些基础类型、依赖消去器、同一证明和立方路径。`a ~= b` 表示 `Id`，`a ~~ b` 表示 `Path`。
+实验阶段。Spore 预加载这些基础类型、依值消去器、同一证明和立方路径。`a ~= b` 表示 `Id`，`a ~~ b` 表示 `Path`。
 
 ## 基础类型
 
@@ -37,7 +37,7 @@ Spore `0.0.1-alpha.6` · [stdlib/builtin.sp](https://github.com/spore-lang/spore
 
 [`pub primitive fn@<v> induct( C: Int -> Type@<v>, nonnegative: (n: Nat) -> C(Int.of_nat(n)), negative: (n: Nat) -> C(Int.neg_succ(n)), x: Int ) -> C(x)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L19)
 
-将整数消去到依赖类型族。每个分支接收一个自然数。
+将整数消去到依值类型族。每个分支接收一个自然数。
 
 ### `builtin.Int.add`
 
@@ -421,7 +421,7 @@ Unicode 字符串。
 
 [`pub open fn@<v> induct(C: Unit -> Type@<v>, at_unit: C(()), x: Unit) -> C(x)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L425)
 
-对单元值作依赖归纳，返回为 `()` 给定的基例。
+对单元值作依值归纳，返回为 `()` 给定的基例。
 
 ### `builtin.Empty`
 
@@ -481,7 +481,7 @@ Unicode 字符串。
 
 [`pub open fn@<i, v> induct[X: Type@<i>]( C: Option[X] -> Type@<v>, at_none: C(Option[X].None {}), at_some: (x: X) -> C(Option[X].Some { value: x }), opt: Option[X] ) -> C(opt)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L465)
 
-将可选值消去到依赖动机 `C`。
+将可选值消去到依值动机 `C`。
 
 ### `builtin.Either`
 
@@ -1011,7 +1011,7 @@ static witness: 1 ~= 1 = Id.refl(1);
 
 [`pub primitive fn@<u, v> induct[A: Type@<u>, a: A, b: A]( motive[x: A]: (witness: Id[A, a, x]) -> Type@<v>, base: motive(Id.refl(a)), proof: Id[A, a, b] ) -> motive(proof)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L957)
 
-沿同一证明进行依赖归纳。证明为 `Id.refl(a)` 时按定义归约为 `base`。
+沿同一证明进行依值归纳。证明为 `Id.refl(a)` 时按定义归约为 `base`。
 
 固定起点 `a`，让终点 `x` 和见证一起变化。仅依赖自环的动机不能直接传入。
 只关心终点时可用 `builtin.Id.transport`。
@@ -1044,13 +1044,13 @@ static witness: 1 ~= 1 = Id.refl(1);
 
 [`pub open fn@<u, v> funext[ A: Type@<u>, B: A -> Type@<v>, f: (x: A) -> B(x), g: (x: A) -> B(x) ](pointwise: (x: A) -> (f(x) ~= g(x))) -> (f ~= g)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L1001)
 
-从逐点同一证明得到依赖函数之间的同一证明。`Id.to_path` 将各点的证明转为路径，`Path.funext` 把它们组合成函数之间的路径，`Path.to_id` 再将其转为同一证明。
+从逐点同一证明得到依值函数之间的同一证明。`Id.to_path` 将各点的证明转为路径，`Path.funext` 把它们组合成函数之间的路径，`Path.to_id` 再将其转为同一证明。
 
 ### `builtin.Id.pointwise`
 
 [`pub open fn@<u, v> pointwise[ A: Type@<u>, B: A -> Type@<v>, f: (x: A) -> B(x), g: (x: A) -> B(x) ](p: f ~= g) -> (x: A) -> (f(x) ~= g(x))`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L1017)
 
-给定依赖函数之间的同一证明，得到它们在每个输入处的同一证明。
+给定依值函数之间的同一证明，得到它们在每个输入处的同一证明。
 
 ### `builtin.Id.is_prop`
 
@@ -1100,7 +1100,7 @@ static witness: 1 ~= 1 = Id.refl(1);
 
 [`pub primitive fn@<u, v> induct[A: Type@<u>, a: A, b: A]( motive[x: A]: (witness: Path[A, a, x]) -> Type@<v>, base: motive(Path.refl(a)), path: Path[A, a, b] ) -> motive(path)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L1068)
 
-沿路径作依赖归纳，返回 `motive(path)`。反身情形的计算见 `Path.induct_refl`。
+沿路径作依值归纳，返回 `motive(path)`。反身情形的计算见 `Path.induct_refl`。
 
 ### `builtin.Path.induct_refl`
 
@@ -1146,13 +1146,13 @@ static witness: 1 ~= 1 = Id.refl(1);
 
 [`pub open fn@<u, v> funext[ A: Type@<u>, B: A -> Type@<v>, f: (x: A) -> B(x), g: (x: A) -> B(x) ](pointwise: (x: A) -> Path[B(x), f(x), g(x)]) -> Path[(x: A) -> B(x), f, g]`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L1124)
 
-把每个输入处的路径组成依赖函数之间的一条路径。
+把每个输入处的路径组成依值函数之间的一条路径。
 
 ### `builtin.Path.pointwise`
 
 [`pub open fn@<u, v> pointwise[ A: Type@<u>, B: A -> Type@<v>, f: (x: A) -> B(x), g: (x: A) -> B(x) ](p: f ~~ g) -> (x: A) -> (f(x) ~~ g(x))`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L1132)
 
-把依赖函数之间的一条路径投射为每个输入处的路径。
+把依值函数之间的一条路径投射为每个输入处的路径。
 
 ### `builtin.Path.by_uniqueness`
 

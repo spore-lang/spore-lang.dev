@@ -65,7 +65,7 @@ Spore 不使用追踪式垃圾收集器（GC），而是依赖引用计数进行
 
 | 在 `Ref[A]` 中的资格 | 覆盖的类型范围 |
 | --- | --- |
-| **允许**（静态无环数据） | 纯基础与数值原语（`Int`、`Rat`、`Scalar`、`Str`、`numeric.*`）、`ByteArray`、`HostHandle`、`Id`、`Type@<u>`、`when (C)` 精化类型、元组与依赖对，以及所有可达非擦除字段均无环的记录与归纳类型（`erased field` 不进入运行存储，不阻碍无环判定） |
+| **允许**（静态无环数据） | 纯基础与数值原语（`Int`、`Rat`、`Scalar`、`Str`、`numeric.*`）、`ByteArray`、`HostHandle`、`Id`、`Type@<u>`、`when (C)` 精化类型、元组与依值对，以及所有可达非擦除字段均无环的记录与归纳类型（`erased field` 不进入运行存储，不阻碍无环判定） |
 | **拒绝**（可携带闭包、函数或闭环） | `Ref` 本身（如 `Ref[Ref[Int]]`）、任意函数箭头（`->`、`~>`、`-[p]->`）、携带查找函数字段的 `Array[A]`、`Path` 与维度类型，以及 `cyclic type` 声明或字段可达 `cyclic type` 的类型 |
 
 同时，`Ref[A]` 不属于 Kan 载体（`non_kan_carrier`）：你可以用 `Id`（`~=`）和 `refl` 陈述同一引用句柄的命题相等，但不能构造 `Path[Ref[Int], a, b]` 或沿着路径运输可变单元。
