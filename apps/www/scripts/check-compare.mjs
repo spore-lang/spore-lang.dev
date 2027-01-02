@@ -9,11 +9,10 @@ const sitemap = read('/sitemap.xml');
 const slugs = readdirSync(new URL('../examples/compare/', import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name);
 
-// The use-case directory also covers languages without a standalone code comparison.
 const groups = new Map([
-  ['use-cases/platforms', { languages: ['Blood', 'Roc', 'Spore'], peers: ['blood'] }],
-  ['use-cases/algorithms', { languages: ['Lean 4', 'F*', 'Spore'], peers: ['lean', 'fstar'] }],
-  ['use-cases/compilers', { languages: ['Rust', 'Rattle', 'Spore'], peers: ['rust', 'rattle'] }],
+  ['use-cases/platforms', { languages: ['Roc', 'Koka', 'Spore'], peers: ['roc', 'koka'] }],
+  ['use-cases/algorithms', { languages: ['Agda', 'Lean 4', 'F*', 'Spore'], peers: ['agda', 'lean', 'fstar'] }],
+  ['use-cases/compilers', { languages: ['Rust', 'MoonBit', 'Rattle', 'Spore'], peers: ['rust', 'moonbit', 'rattle'] }],
 ]);
 
 for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
@@ -67,14 +66,10 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
 for (const slug of slugs) {
   const archive = unzipSync(readFileSync(new URL('compare/examples/' + slug + '.zip', dist)));
   const readme = strFromU8(archive['README.txt']);
-  const files = readme.split('\n').filter(line => /^[\w/]+\.(lean|fst|sp|toml|rs|blood)$/.test(line));
+  const files = readme.split('\n').filter(line => /^[\w/.-]+\.(lean|fst|sp|toml|rs|roc|kk|mbt|agda)$/.test(line));
   assert.ok(files.length, 'Missing examples in ' + slug);
   for (const file of files) {
     assert.ok(archive[file]?.length, 'Missing source ' + slug + '/' + file);
-  }
-  if (slug === 'blood') {
-    assert.doesNotMatch(strFromU8(archive['noNeeds/main.blood']), /hello\(\) needs/);
-    assert.match(strFromU8(archive['private/src/main.sp']), /import native;/);
   }
 }
 

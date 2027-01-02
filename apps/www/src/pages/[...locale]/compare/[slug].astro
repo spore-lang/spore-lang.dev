@@ -45,7 +45,7 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
       {item.examples.map(({ question, setup, pair }, exampleIndex) => (
         <section id={exampleIndex === 0 ? 'example' : 'example-' + (exampleIndex + 1)}>
           <h2>{question[locale]}</h2>
-          <p>{setup[locale]}</p>
+          <p><InlineCode text={setup[locale]} /></p>
           <div class="pair">
             {pair.map(({ file, language, explanation, excerpt, quotation }, index) => {
               const id = 'code-' + exampleIndex + '-' + index;

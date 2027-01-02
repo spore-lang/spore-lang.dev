@@ -1,9 +1,12 @@
 import { languageRepo } from '../release.mjs';
-import { blood, bloodServices } from './blood';
+import { agda, agdaCubical } from './agda';
 import { fstar, fstarRefinements } from './fstar';
+import { koka, kokaHandlers } from './koka';
 import { lean } from './lean';
 import { exampleRevision, semantics, text, type Reference, type Text } from './model';
+import { moonbit, moonbitVerification } from './moonbit';
 import { rattle, rattleContract } from './rattle';
+import { roc, rocPlatforms } from './roc';
 import { rust, rustBorrowing } from './rust';
 
 export interface UseCase {
@@ -23,140 +26,157 @@ export const useCases: UseCase[] = [
     title: text('Applications and hosts', '应用与宿主'),
     question: text(
       'How can two importers share the same cleanup rules?',
-      '多个导入工具如何共用清洗规则？'),
+      '多个导入工具如何共用清洗规则与宿主边界？'),
     problem: text(
-      'A command-line tool reads a file and a scheduled job reads a data feed. Both normalize addresses, remove duplicates and save the list. A retry might process an already cleaned list.',
-      '命令行工具从文件读取通讯录，定时任务从远端拉取名单。两者都要统一地址格式、去重，再保存结果。任务重试时，已经清洗过的名单可能再走一遍流程。'),
+      'A command-line tool reads a file and a scheduled job reads a data feed. Both normalize addresses, remove duplicates and save the list. The team wants host I/O cleanly isolated while guaranteeing retries stay idempotent.',
+      '命令行工具从文件读取通讯录，定时任务从远端拉取名单。两者都要统一地址格式、去重，再保存结果。团队既希望把宿主输入输出隔离开，也想保证任务重试时不会改乱已清洗的结果。'),
     choices: [
       {
-        language: blood.language,
-        priority: text('Swap out a service for one step', '单独替换某一步依赖的服务'),
-        applications: text('Data sync and import jobs', '数据同步、批量导入'),
+        language: roc.language,
+        priority: text('Give a family of tools a common host', '让一组工具共用一套宿主平台'),
+        applications: text('CLI suites and editor plugins', '命令行工具集、插件宿主'),
         approach: text(
-          'Declare the services a function uses in `needs`. A caller can supply an in-memory store through `provide` and leave the reader untouched.',
-          '用 `needs` 列出函数需要的服务。调用方可以用 `provide` 把存储换成内存实现，读取名单的服务照旧。'),
+          'A platform defines the entry points an app supplies and the `!` effectful APIs available to it. Importers and exporters can share that host while keeping business logic pure.',
+          '平台规定应用要提供哪些入口、通过 `!` 效应调用哪些接口。多个工具可以共用同一套宿主适配，业务代码保持分离。'),
       },
       {
-        language: 'Roc',
-        priority: text('Give a family of tools a common host', '让一组工具共用一套宿主接口'),
-        applications: text('CLI suites and editor plugins', '命令行工具集、编辑器插件'),
+        language: koka.language,
+        priority: text('Compose and intercept custom effect handlers', '按效应行组合并局部替换处理器'),
+        applications: text('Control-flow abstractions and mocked services', '自定义控制流、测试替身服务'),
         approach: text(
-          'A platform defines the entry points an app supplies and the I/O available to it. An importer and an exporter can share that platform and each supply its own logic.',
-          '平台规定应用要提供哪些入口、可以使用哪些输入输出操作。导入和导出工具可以共用这个平台，各自实现业务逻辑。'),
+          'Track side effects in extensible rows like `<state|e>` and run operations against a local `with handler` implementation during tests or execution.',
+          '用可扩展效应行标记所需操作，并在运行时或测试里用 `with handler` 局部拦截并替换处理逻辑。'),
       },
       {
         language: 'Spore',
-        priority: text('Share a rule and prove it survives a second pass', '证明重复清洗不改变结果'),
-        applications: text('Data cleaning and normalization', '数据清洗、格式规范化'),
+        priority: text('Isolate hosts via platforms and prove shared rules idempotent', '在平台隔离之上证明共享清洗规则幂等'),
+        applications: text('Auditable CLI tools and verified normalization pipelines', '可审计应用、需验证的规范化管道'),
         approach: text(
-          'As in Roc, the platform provides I/O. Both apps can call the same pure `clean` function and reuse a proof that `clean(clean(xs)) ~= clean(xs)`.',
-          '和 Roc 一样，Spore 由平台提供输入输出接口。两个应用可以共用纯函数 `clean`，也能复用同一份 `clean(clean(xs)) ~= clean(xs)` 的证明。'),
+          'Combine Roc-style platform separation with a binary `->` vs `~>` purity order and static `spore audit` tracing, then prove once that `clean(clean(xs)) ~= clean(xs)`.',
+          '吸收 Roc 的平台分层并采用 `->`/`~>` 两级纯度格，用 `spore audit` 静态列出外部能力路径，再为共用纯函数证明 `clean(clean(xs)) ~= clean(xs)`。'),
       },
     ],
     when: text(
-      'If retries must preserve every entry and its position, Spore lets you prove that property once for the shared function. Both importers can rely on the proof. Changes to the rule must still satisfy it.',
-      '如果重试时必须保留首次清洗后的内容和顺序，可以选 Spore。只需为共享的清洗函数证明一次这个性质，两个入口就能复用。以后修改清洗规则，仍需满足同一个等式。'),
+      'Choose Spore when you want host I/O bounded by a platform contract without effect-row polymorphism, plus compiler-checked proofs that shared pure normalization rules keep retries identical.',
+      '如果希望由平台统一把控宿主能力，同时把纯度简化成可静态审计的两级结构并证明重复清洗不改结果，可以选 Spore。'),
     boundary: text(
-      'That guarantee ends at the returned list. A second database insert can still create duplicate rows. The storage layer needs its own rule for retries.',
-      '这个保证只覆盖函数返回的名单。把同一份名单写入数据库两次，仍可能插入重复记录。存储层还需要自己的重试策略。'),
+      'The equality proof covers the pure transformation; database uniqueness or external filesystem atomicity still depends on the platform host.',
+      '等式证明覆盖纯转换本身；外部存储是否出现重复写入仍取决于平台宿主层的具体实现。'),
     references: [
-      bloodServices,
-      [text('Roc · Platforms and applications', 'Roc · 平台与应用'), 'https://www.roc-lang.org/docs/stable/langref/platforms/'],
+      rocPlatforms,
+      kokaHandlers,
       [text('Spore · Platform contracts', 'Spore · 平台契约'), semantics + '#s-platform'],
-      [text('Spore · Equality', 'Spore · 相等证明'), semantics + '#s-equality'],
+      [text('Spore · Purity and references', 'Spore · 纯度与引用'), semantics + '#s-purity'],
     ],
   },
   {
     slug: 'algorithms',
     title: text('Algorithms and proofs', '算法与证明'),
     question: text(
-      'How can an allocation algorithm guarantee it never exceeds a quota?',
-      '分配名额时，怎样保证总数不超限？'),
+      'How should a team balance manual proof terms, cubical paths, and automation?',
+      '分配与等价证明，在类型检查器与交互/自动证明之间怎么选？'),
     problem: text(
-      'Two teams request 60 and 50 seats from a pool of 100. Each request fits on its own. Together they exceed the quota. All three languages have dependent types. The choice here turns on how you want to organize the proof.',
-      '有 100 个名额，两个小组分别申请 60 个和 50 个。单看每份申请都没超限，合起来却多了 10 个。三门语言都有依值类型，选型的关键在于团队希望怎样组织证明。'),
+      'Suppose a quota check, switch identity, or function law needs machine verification. Different dependently typed languages split work differently between interactive proof assistants, SMT solvers, and uniform source functions.',
+      '遇到名额不超限、路径等价或函数定律需要机器验证时，不同依值类型语言把证明工作分配给了交互式编辑器、SMT 求解器或普通源码函数。'),
     choices: [
       {
-        language: lean.language,
-        priority: text('Prove a general theorem for a family of algorithms', '为一类分配算法建立通用定理'),
-        applications: text('Scheduling theory and resource allocation', '调度理论、资源分配'),
+        language: agda.language,
+        priority: text('Reason with computational cubical paths interactively', '以计算型立方路径做交互式证明'),
+        applications: text('Type theory, higher structures, and kernel modeling', '类型论研究、立方结构与形式化模型'),
         approach: text(
-          'Use Mathlib’s finite sum lemmas and interactive tactics to prove a bound for any finite set of teams, then reuse it across allocation policies.',
-          '用 Mathlib 的有限求和引理和交互式证明策略，对任意有限个小组证明总量上界，再让多种分配策略复用这条定理。'),
+          'Define functions over path intervals and use interactive `{! !}` holes in an editor to build proofs directly as Martin-Löf / cubical terms.',
+          '直接操作区间变量与立方路径，在编辑器中借 `{! !}` 类型洞交互推进结构证明。'),
+      },
+      {
+        language: lean.language,
+        priority: text('Prove general theorems with tactics and Mathlib', '用策略脚本与 Mathlib 建立通用定理'),
+        applications: text('Formal mathematics and algorithm libraries', '形式化数学、通用算法库'),
+        approach: text(
+          'Write `theorem` declarations backed by `by` tactics and Mathlib’s finite sum and algebraic lemma library.',
+          '用 `theorem` 与策略脚本调用 Mathlib 中丰富的代数与有限求和引理完成复杂定理。'),
       },
       {
         language: fstar.language,
-        priority: text('Automate the arithmetic at each step', '自动处理每一步的算术条件'),
-        applications: text('Index bounds and budget checks', '索引范围、预算扣减'),
+        priority: text('Discharge refinement arithmetic automatically', '借助 SMT 自动消去算术精化条件'),
+        applications: text('Index bounds, quotas, and systems protocols', '索引边界、预算扣减、协议实现'),
         approach: text(
-          'Refine the grant to lie between zero and the remaining quota. An SMT solver can then show that subtracting it leaves a nonnegative balance.',
-          '用精化类型规定每轮发放量非负且不超过剩余名额。SMT 求解器可以据此推出扣减后的余量仍然非负。'),
+          'Attach predicates like `n >= 0` directly to refinements and let Z3 verify bounds and subtraction steps automatically.',
+          '把范围约束写进精化类型里，交给 SMT 求解器自动推理加减后的边界成立。'),
       },
       {
         language: 'Spore',
-        priority: text('Pass evidence with the result to the next step', '让下一步直接复用分配结果的证明'),
-        applications: text('Quota allocation and batch processing', '多轮分配、分批处理'),
+        priority: text('Check identity and cubical paths inside unified `fn` syntax', '用统一 `fn` 语法在类型检查器内检验路径与证据'),
+        applications: text('Self-contained engineering invariants without external SMT', '无外部求解器依赖的工程不变量'),
         approach: text(
-          'Return the grant and balance with evidence that both are nonnegative and their sum equals the input quota. The next call can use the balance together with its proof.',
-          '返回发放量、余量，以及两者都非负、相加等于输入额度的证明。下一轮可以直接使用余量及其非负证明。'),
+          'Use `when` refinements, `~=` identity, and `~~` cubical paths in one brace-style `fn` syntax, erasing proofs before runtime.',
+          '在统一大括号 `fn` 语法里并用 `when` 精化、`~=` 相等和 `~~` 立方路径，只靠核心归约与显式引理完成证明并在运行前擦除。'),
       },
     ],
     when: text(
-      'Consider Spore if you want to read the calculation and its proof as ordinary functions in the same `fn` syntax. After the first grant of 60, the second team can get at most 40 of the 50 seats it requested. A reviewer can trace that limit back to the original 100 through each function’s return type.',
-      '如果团队希望用同一套 `fn` 语法写分配算法和证明，并在评审时逐步核对每次扣减的依据，可以选 Spore。第一轮发出 60 个，第二轮即使申请 50 个，最多也只能再发 40 个。沿着函数的返回类型，就能把这个上限追溯到最初的 100 个名额。'),
+      'Choose Spore when you want Agda-style paths and Lean-style dependent propositions inside ordinary engineering syntax, with predictable type-checker verification that never depends on external SMT heuristics.',
+      '如果希望在一个接近常规工程语法的语言里兼顾 Agda 的路径思路与 Lean 的依值命题表达，同时不依赖外部 SMT 求解器，可以选 Spore。'),
     boundary: text(
-      'Splitting the seats 60–40 or 50–50 satisfies the same quota. Deciding which split is fair requires an additional rule.',
-      '两组分别拿到 60 和 40 个，或各拿 50 个，都没有超限。哪种分配更公平，需要另外定义规则。'),
+      'Complex non-linear theorems require explicit lemma decomposition rather than tactic search or black-box SMT dispatch.',
+      '对于较深层的数学结论，仍需显式编写引理分步证明，不像交互式策略库或 SMT 那样自动搜索大段推理。'),
     references: [
+      agdaCubical,
       [text('Lean · Finite sums in Mathlib', 'Lean · Mathlib 有限求和'), 'https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/BigOperators/Group/Finset/Basic.html'],
       fstarRefinements,
-      [text('F* · Dependent types', 'F* · 依值类型'), 'https://fstar-lang.org/tutorial/book/intro.html'],
       [text('Spore · Refinements and evidence', 'Spore · 精化与证据'), semantics + '#s-refinement'],
     ],
   },
   {
     slug: 'compilers',
-    title: text('Compilers and interpreters', '编译器与解释器'),
+    title: text('Compilers and verified engineering', '编译器与验证工程'),
     question: text(
-      'Does rewriting a formula preserve its value?',
-      '改写公式后，怎样保证求值结果不变？'),
+      'How do systems and verified languages keep implementation and spec aligned?',
+      '系统代码与改写逻辑，怎样跟规约严格对齐？'),
     problem: text(
-      'A formula engine can evaluate `x + (2 × 3)` directly or compile it after simplifying it to `x + 6`. It needs a way to manage the syntax tree and a way to say what the generated code should compute.',
-      '公式引擎可以直接算出 `x + (2 × 3)` 的值，也可以先化简为 `x + 6`，再编译执行。实现者既要管理语法树，也要说明生成的代码应该算出什么。'),
+      'An expression compiler or formula engine transforms ASTs to stack bytecode and also needs strong memory, contract, or semantic preservation guarantees.',
+      '表达式编译器与公式引擎不仅要保证代码质量、控制数据读写，往往还要证明改写和优化前后的语义等价性。'),
     choices: [
       {
         language: rust.language,
-        priority: text('Control access to the tree and output buffer', '控制谁能改写语法树和输出缓冲区'),
-        applications: text('Parsers and compiler backends', '解析器、编译器后端'),
+        priority: text('Control access to the AST and output buffer statically', '在编译期约束语法树与缓冲区的独占访问'),
+        applications: text('Parsers, runtimes, and compiler backends', '解析器、运行时、原生编译器后端'),
         approach: text(
-          'Use ownership and borrowing to let a pass read the tree while holding exclusive mutable access to the output buffer. The compiler checks that the borrows are compatible.',
-          '用所有权和借用让编译阶段只读语法树、独占可写的输出缓冲区。编译器会检查这些借用是否冲突。'),
+          'Use ownership and borrowing so a pass reads immutable AST slices while writing exclusively into the codegen buffer.',
+          '借助所有权和借用规则检查独占与共享引用冲突，实现无 GC 内存安全。'),
+      },
+      {
+        language: moonbit.language,
+        priority: text('Verify engineering contracts cleanly via Why3 and SMT', '在多后端工程中经由 Why3 接入求解器验证'),
+        applications: text('Verified packages targeting native or Wasm', '面向原生与 WebAssembly 的关键模块'),
+        approach: text(
+          'Annotate functions with `proof_ensure` contracts and `.mbtp` predicates and check them with `moon prove` and configured solvers.',
+          '在源码上书写 `proof_ensure` 后置条件并配合 `.mbtp` 谓词，通过 `moon prove` 与 Why3 调用求解器完成证明。'),
       },
       {
         language: rattle.language,
-        priority: text('Relate a systems implementation to a separate model', '把系统实现和独立的逻辑模型联系起来'),
-        applications: text('Machine code generation and systems tools', '机器码生成、系统工具'),
+        priority: text('Relate a low-level implementation to a separate proof model', '通过外部双表面语言连接系统实现与逻辑模型'),
+        applications: text('Verified code emission and standalone binaries', '低层机器码发射与独立可执行文件验证'),
         approach: text(
-          'Write the implementation in Rattle and its contracts and proofs in AnTT. The `exprc` contract describes what a generated executable prints under explicit machine and operating system assumptions.',
-          '用 Rattle 写实现，用 AnTT 写契约和证明。以 `exprc` 为例，契约在明确的机器与操作系统假设下描述生成的可执行文件会打印什么。'),
+          'Write systems logic in Rattle and contracts or machine equivalence specs separately in AnTT.',
+          '用 Rattle 写系统实现，用单独的契约语言 AnTT 描述并验证程序与目标机器行为之间的等价关系。'),
       },
       {
         language: 'Spore',
-        priority: text('Use the interpreter itself as the specification', '直接用解释器定义改写前后的等价性'),
-        applications: text('Query optimization and expression rewriting', '查询优化、表达式化简'),
+        priority: text('Reuse the executable interpreter directly inside one surface language', '在单表面语言内直接复用纯解释器充当规格'),
+        applications: text('Compilers, AST rewrites, and native/Wasm engines', '编译器前端/优化验证、原生与 Wasm 工具'),
         approach: text(
-          'For any environment `env`, reuse the interpreter’s pure function `eval` in the proposition `eval(optimize(e), env) ~= eval(e, env)`. The program and its proof share one surface language.',
-          '对任意变量环境 `env`，命题 `eval(optimize(e), env) ~= eval(e, env)` 直接引用解释器的纯函数。程序、规格和证明共用一套表面语言。'),
+          'State `execute(compile(e)) ~= eval(e)` directly in standard `fn` syntax using the program’s own `eval` function, checked internally without a separate contract language or solver.',
+          '在同一套 `fn` 语法里直接引用程序自身的纯函数 `eval` 证明 `execute(compile(e)) ~= eval(e)`，不拆成双语言，也不挂外部求解器。'),
       },
     ],
     when: text(
-      'Spore is a good fit for a query planner, rules engine or compiler with an executable reference interpreter. Each new rewrite needs a proof against that same definition. Treating multiplication as addition would give `x + 5`. The equation would fail even with valid memory accesses.',
-      '如果已经有一份可执行的参考解释器，希望以它为准证明每条优化规则都保持语义，可以选 Spore。比如把乘法误写成加法，原来的式子就会被化简为 `x + 5`。即使所有内存访问都合法，这条规则也无法满足等式。'),
+      'Choose Spore when you want Rust-like readability and MoonBit-like native/Wasm scope while letting specifications reuse the exact pure functions of the implementation.',
+      '如果希望保持接近 Rust 的阅读习惯、同时面向原生/Wasm 交付，并让规格与证明直接复用实现里的纯函数而无需引入第二套证明语法或求解器，可以选 Spore。'),
     boundary: text(
-      'This equation covers the rewrite under `eval`. Extending it to a native executable requires a model of the target and a proof connecting code generation to that model.',
-      '这个等式只说明改写前后的表达式在 `eval` 下等价。要把结论扩展到原生可执行文件，还需要目标机器模型，以及连接代码生成与该模型的证明。'),
+      'Semantic equivalence on the AST or model stack does not by itself prove machine-code lowering; target machine models remain separate verification targets.',
+      '基于程序模型证明改写等价，不等同于自动覆盖底层机器码生成的正确性；后端降级仍需各自验证。'),
     references: [
       rustBorrowing,
+      moonbitVerification,
       rattleContract,
       [text('Spore · Interpreter and stack machine proof', 'Spore · 解释器与栈机证明'), languageRepo + '/blob/' + exampleRevision + '/examples/exprc.sp'],
     ],
