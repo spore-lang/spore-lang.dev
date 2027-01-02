@@ -1,7 +1,0 @@
-namespace clockcase
-fn epoch() -> bool needs { std.sys.Clock } {
-    std.sys.Clock.now() == 0
-}
-test "pinned" {
-    provide { std.sys.Clock.Fixed } { assert epoch() }
-}

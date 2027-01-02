@@ -739,7 +739,7 @@ export const verificationBandData: Record<
       },
     ],
     compareTitle: 'How Spore differs from nearby languages',
-    compareLead: 'Spore uses one language for programs, specifications and proofs. Rust, Lean, F*, Rattle and Blood each draw the line elsewhere.',
+    compareLead: 'Spore uses one language for programs, specifications and proofs. Rust, Roc, Koka, Rattle, F*, MoonBit, Agda and Lean 4 each draw the line elsewhere.',
     compareLink: 'Compare the languages',
     pathsTitle: 'Pick your path',
     paths: [
@@ -811,7 +811,7 @@ export const verificationBandData: Record<
       },
     ],
     compareTitle: 'Spore 和相近的语言有什么不同？',
-    compareLead: 'Spore 用同一种语言写程序、规格和证明。Rust、Lean、F*、Rattle 和 Blood 各有不同的取舍。',
+    compareLead: 'Spore 用同一种语言写程序、规格和证明。Rust、Roc、Koka、Rattle、F*、MoonBit、Agda 和 Lean 4 各有不同的取舍。',
     compareLink: '查看语言对比',
     pathsTitle: '选择你的下一步',
     paths: [

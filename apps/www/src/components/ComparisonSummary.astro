@@ -1,4 +1,5 @@
 ---
+import InlineCode from './InlineCode.astro';
 import type { Comparison } from '../data/comparisons/model';
 import type { HomepageLocale } from '../data/homepage-content';
 
@@ -13,9 +14,9 @@ const zh = locale === 'zh-CN';
 
 <dl>
   <dt>{zh ? '共同点' : 'In common'}</dt>
-  <dd>{item.shared[locale]}</dd>
+  <dd><InlineCode text={item.shared[locale]} /></dd>
   <dt>{zh ? '最大差异' : 'Key difference'}</dt>
-  <dd>{item.difference[locale]}</dd>
+  <dd><InlineCode text={item.difference[locale]} /></dd>
 </dl>
 
 <style>
@@ -30,6 +31,7 @@ const zh = locale === 'zh-CN';
   dd { color: var(--ink-soft); margin: 0; text-wrap: pretty; }
   dt:last-of-type { color: var(--example); }
   dd:last-of-type { color: var(--ink); font-weight: 520; }
+  dd :global(code) { white-space: normal; color: var(--example); }
   @media (max-width: 64rem) {
     dl { column-gap: 0.75rem; }
   }

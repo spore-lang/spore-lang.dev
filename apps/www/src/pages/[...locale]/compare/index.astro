@@ -16,8 +16,7 @@ interface Props {
 const { locale } = Astro.props;
 const zh = locale === 'zh-CN';
 const title = zh ? 'Spore 语言对比' : 'Compare Spore';
-const peers = [...new Set(useCases.flatMap(item => item.choices.map(choice => choice.language)))]
-  .filter(name => name !== 'Spore').join(zh ? '、' : ', ');
+const peers = comparisons.map(item => item.language).join(zh ? '、' : ', ');
 const description = zh
   ? '从应用开发、算法验证和编译器设计出发，比较 Spore 与 ' + peers + ' 的设计取舍。'
   : 'Compare Spore with ' + peers + ' for application development, algorithm verification and compiler design.';
@@ -88,7 +87,6 @@ const description = zh
     width: min(100%, 80rem);
     content: '';
     background: url('/clearing.webp') right 66% / cover no-repeat;
-    image-rendering: pixelated;
     mask-image: linear-gradient(90deg, transparent 18%, black 75%);
   }
   :global(:root[data-theme="dark"]) .intro { background: var(--paper); }
@@ -144,7 +142,7 @@ const description = zh
     color: inherit;
     text-decoration: none;
   }
-  img { image-rendering: pixelated; }
+  img { height: auto; object-fit: contain; }
   h3 { font-size: 1.65rem; font-weight: 620; letter-spacing: -0.025em; }
   .subject span { display: block; margin-top: 0.35rem; color: var(--olive); font-size: 0.92rem; }
   svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
