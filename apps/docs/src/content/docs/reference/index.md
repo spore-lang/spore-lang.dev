@@ -21,6 +21,7 @@ The [streaming UTF-8 decoder](https://github.com/spore-lang/spore/blob/v0.0.1-al
 
 - [Implementation and verification](/reference/implementation-status/): distinguish the release, compiler and formal model.
 - [Subtype relations](/reference/subtype-relations/): read an inheritance declaration and follow a specialized method.
+- [Cyclic types and recursive graphs](/reference/cyclic-types/): declare explicit `cyclic type` data, construct safe graphs with `rec { ... }`, and reclaim cycles via SCC reference counting.
 - [Docstrings and translations](/reference/docstrings-i18n/): document a public definition and keep translations current.
 - [Early exit with guard and return](/reference/control-exit/): flatten precondition checks, return from control positions, and preserve proofs.
 - [Memory model and ByteArray](/reference/memory-and-bytes/): separate `Ref` and `HostHandle` effects from pure copy-on-write `ByteArray` and `bytes` codecs.

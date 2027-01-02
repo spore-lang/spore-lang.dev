@@ -21,6 +21,7 @@ spore doc -f html -o stdlib.html
 
 - [实现与验证](/zh/reference/implementation-status/)：如何区分发行版、编译器实现和形式化模型？
 - [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
+- [可循环类型与递归图构造](/zh/reference/cyclic-types/)：如何声明 `cyclic type`、使用 `rec { ... }` 构建带环图并用 SCC 引用计数确定性回收？
 - [文档注释与翻译](/zh/reference/docstrings-i18n/)：如何为公开定义编写文档并同步译文？
 - [使用 guard 与 return 提前返回](/zh/reference/control-exit/)：如何用守卫语句展平前置检查、从控制位置提前返回并保留证明性质？
 - [内存模型与字节数组](/zh/reference/memory-and-bytes/)：为什么 `~>` 原语收敛为 `Ref` 与 `HostHandle`，以及纯函数 `ByteArray` 与 `bytes` 如何就地写时复制？
