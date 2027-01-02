@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { version } from '../src/data/release.mjs';
 import { evaluate, maxBytes, tryCode } from '../src/playground/engine.mjs';
 import { initial, solution, sandbox, shipping } from '../src/playground/shipping.mjs';
+import { rationals } from '../src/playground/rationals.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const lock = read('playground/Cargo.lock').toString();
@@ -63,13 +64,25 @@ const grow = read('public/grow.sp').toString();
 assert.equal(own(grow).output, '42');
 assert.equal(own(grow.replace('n + 1', 'n + 2')).error.code, 'type_mismatch');
 assert.equal(evaluate(compiler, shipping(solution, 10000).full, true).output, '10000');
+const ratRun = own(rationals);
+assert.equal(ratRun.checked, true);
+assert.equal(ratRun.output, '(5, 6)');
+assert.deepEqual(ratRun.tests, [
+  { name: 'test_rat_add', passed: true },
+  { name: 'test_rat_inverse', passed: true },
+  { name: 'test_z_inverse', passed: true },
+]);
+assert.equal(
+  own(rationals.replace('Z { pos: x.neg, neg: x.pos }', 'Z { pos: x.pos, neg: x.neg }'), true).error.code,
+  'ambiguous_argument',
+);
 
 for (const base of ['', 'zh/']) {
   const path = '/' + base + 'playground/';
   assert.ok(read('dist/' + base + 'index.html').toString().includes('href="' + path + '"'));
   assert.ok(read('dist/sitemap.xml').toString().includes(path + '</loc>'));
   const page = read('dist' + path + 'index.html').toString();
-  for (const id of ['editor', 'amount', 'run', 'result-policy', 'sandbox']) {
+  for (const id of ['editor', 'amount', 'run', 'result-policy', 'sandbox', 'preset-postage', 'preset-rationals']) {
     assert.ok(page.includes('id="' + id + '"'), path + ' is missing ' + id);
   }
 }

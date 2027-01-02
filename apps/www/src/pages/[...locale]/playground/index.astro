@@ -58,6 +58,11 @@ const checks = [
       <div class="own">
         <h1>{t('换一条规则，写给 Spore 看。', 'Try a rule of your own.')}</h1>
         <p>{t('比如把免邮门槛改成 69 元，再给新门槛写一条测试。也可以从空白文件开始。', 'Try a ¥69 threshold and write a test for it. Or replace the example with your own program.')}</p>
+        <div class="pg-presets" role="group" aria-label={t('示例模板', 'Starter examples')}>
+          <span>{t('示例：', 'Example:')}</span>
+          <button type="button" id="preset-postage" data-preset="postage" aria-pressed="true">{t('运费规则', 'Postage rule')}</button>
+          <button type="button" id="preset-rationals" data-preset="rationals" aria-pressed="false">{t('整数与有理数', 'Integers & rationals')}</button>
+        </div>
       </div>
     </div>
 

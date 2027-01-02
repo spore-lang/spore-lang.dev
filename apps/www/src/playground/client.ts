@@ -1,8 +1,9 @@
 import { editor, markError, type Mode } from './editor';
 import { metrics } from './metrics';
 import { runner, type Job, type Result } from './runner';
-import { initial, sandbox, shipping, solution } from './shipping.mjs';
+import { initial, sandboxPresets, shipping, solution } from './shipping.mjs';
 
+type PresetId = keyof typeof sandboxPresets;
 const zh = document.documentElement.lang === 'zh-CN';
 const t = (cn: string, en: string) => zh ? cn : en;
 const el = (id: string) => document.getElementById(id)!;
@@ -13,7 +14,9 @@ const amount = root.querySelector('select')!;
 const stats = metrics(el('consent') as HTMLInputElement, el('follow-up'));
 const money = (fen: number) => '¥' + (fen / 100).toFixed(2);
 const status = (pass: boolean) => t(pass ? '通过' : '未通过', pass ? 'Passed' : 'Failed');
-const starter = { shipping: initial, sandbox };
+let activePreset: PresetId = 'postage';
+const initialCode = (target: Mode) =>
+  target === 'shipping' ? initial : sandboxPresets[activePreset].code;
 let mode: Mode = 'shipping';
 let job: Job;
 let errorRange: { anchor: number, head: number } | undefined;
@@ -63,7 +66,7 @@ function pending(value: boolean) {
 // Ignore changes limited to indentation, spaces or added comments.
 function modified() {
   const compact = (value: string) => value.replace(/#[^\n]*/g, '').replace(/\s+/g, '');
-  return compact(code.view.state.doc.toString()) !== compact(starter[mode]);
+  return compact(code.view.state.doc.toString()) !== compact(initialCode(mode));
 }
 
 function changed() {
@@ -196,11 +199,28 @@ function switchTo(next: Mode) {
   code.switchTo(mode, next);
   mode = next;
   root.dataset.mode = mode;
-  el('file').textContent = mode === 'shipping' ? 'shipping.sp' : 'main.sp';
+  el('file').textContent = mode === 'shipping' ? 'shipping.sp' : sandboxPresets[activePreset].file;
   for (const id of ['shipping', 'sandbox']) el(id).setAttribute('aria-pressed', String(mode === id));
   clear();
-  if (code.view.state.doc.toString() === starter[mode]) run(false);
+  if (code.view.state.doc.toString() === initialCode(mode)) run(false);
   else feedback('neutral', t('保留了你的代码', 'Edits restored'), t('运行后查看结果。', 'Run again for results.'));
+}
+
+function selectPreset(next: PresetId) {
+  if (!(next in sandboxPresets)) return;
+  activePreset = next;
+  for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === activePreset));
+  }
+  if (mode === 'sandbox') {
+    engine.cancel();
+    pending(false);
+    el('file').textContent = sandboxPresets[activePreset].file;
+    clear();
+    insert(sandboxPresets[activePreset].code);
+    edited = false;
+    run(false);
+  }
 }
 
 function insert(value: string) {
@@ -230,10 +250,14 @@ button('reveal').onclick = () => {
 };
 button('reset').onclick = () => {
   hint(false);
-  insert(starter[mode]);
+  insert(initialCode(mode));
+  edited = false;
   if (mode === 'shipping') amount.value = '10000';
   run(false);
 };
+for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+  btn.onclick = () => selectPreset(btn.dataset.preset as PresetId);
+}
 button('locate').onclick = () => {
   if (!errorRange) return;
   code.view.focus();
@@ -257,6 +281,20 @@ amount.onchange = () => {
 el('install-link').addEventListener('click', () => stats.count('install'));
 for (const link of root.querySelectorAll<HTMLElement>('[data-explain]')) {
   link.onclick = () => { el('about-' + link.dataset.explain).setAttribute('open', ''); };
+}
+const requested = new URLSearchParams(window.location.search).get('example');
+if (requested && requested in sandboxPresets) {
+  activePreset = requested as PresetId;
+  for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === activePreset));
+  }
+  code.switchTo('shipping', 'sandbox');
+  mode = 'sandbox';
+  root.dataset.mode = 'sandbox';
+  el('file').textContent = sandboxPresets[activePreset].file;
+  for (const id of ['shipping', 'sandbox']) el(id).setAttribute('aria-pressed', String(mode === id));
+  insert(sandboxPresets[activePreset].code);
+  clear();
 }
 if (/Mac|iPhone|iPad/.test(navigator.userAgent)) el('shortcut').textContent = '⌘ ↵';
 stats.count('open');

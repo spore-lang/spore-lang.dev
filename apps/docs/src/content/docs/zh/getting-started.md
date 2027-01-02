@@ -112,6 +112,7 @@ fn count(box: Ref[Int]) ~> Int {
 ## 下一步
 
 - [学习语言](/zh/language/)：动手改写完整程序，再用编译器检查。
+- [整数与有理数](/zh/integers-and-rationals/)：从自然数 `Nat` 形式化构造整数 `Z` 与有理数 `Rat`，证明等价关系与运算律。
 - [配置编辑器并修复证明错误](/zh/tooling/)，或[查阅标准库](/zh/reference/stdlib/)。
 - [开发应用](/zh/applications/)：从单个文件走到带测试、锁文件和原生构建的项目。
 - [开发平台](/zh/platforms/)：给应用提供输入输出，检查它依赖哪些宿主操作。

@@ -46,6 +46,7 @@ export default defineConfig({
       sidebar: [
         'getting-started',
         'language',
+        'integers-and-rationals',
         'tooling',
         'applications',
         'platforms',
