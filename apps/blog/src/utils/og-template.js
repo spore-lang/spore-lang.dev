@@ -1,6 +1,6 @@
 import satori from "satori";
 import { SITE } from "@/config";
-import wordmark from "@/assets/spore-wordmark.svg?raw";
+import wordmark from "../../../../shared/preferences/spore-wordmark.svg?raw";
 import loadOgFonts from "./loadOgFonts";
 
 const logo = `data:image/svg+xml;base64,${Buffer.from(wordmark).toString("base64")}`;

@@ -12,10 +12,22 @@ for (const site of ['docs', 'blog']) {
   );
 }
 
-assert.ok(
-  asset('blog/src/assets/spore-wordmark.svg').equals(asset('www/public/spore-wordmark.svg')),
-  'Sync the blog share image wordmark with the homepage export',
-);
+// The colour switch replaces only the root ink, leaving the seed untouched.
+const wordmark = readFileSync(new URL('../shared/preferences/spore-wordmark.svg', import.meta.url), 'utf8');
+assert.match(wordmark, /<svg [^>]*viewBox="0 -15 4899 1295"[^>]*fill="#0F2D20"/);
+assert.match(wordmark, /<circle id="seed"[^>]*fill="#B9D263"/);
+assert.deepEqual([...wordmark.matchAll(/<g id="letter-([a-z])"/g)].map(match => match[1]), [...'spore']);
+assert.doesNotMatch(wordmark, /<(?:image|text|script|foreignObject)\b|\bstroke=/i);
+
+if (process.argv.includes('--built')) {
+  for (const app of ['www', 'blog']) {
+    const standard = asset(app + '/dist/spore-wordmark.svg').toString('utf8');
+    const reversed = asset(app + '/dist/spore-wordmark-reversed.svg').toString('utf8');
+    assert.equal(standard, wordmark, app + ' wordmark does not match the shared export');
+    assert.match(reversed, /<svg [^>]*fill="#F7F8F3"/);
+    assert.equal(reversed.replace('#F7F8F3', '#0F2D20'), standard, app + ' changed more than the ink');
+  }
+}
 
 function checkWebp(relPath, minBytes) {
   const image = asset('www/public/' + relPath + '.webp');
