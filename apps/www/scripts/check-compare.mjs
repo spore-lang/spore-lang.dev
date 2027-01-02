@@ -22,7 +22,7 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
   const linkToDirectory = 'href="' + directory + '"';
   const header = homepage.match(/<header\b.*?<\/header>/s)?.[0];
   const footer = homepage.match(/<footer\b.*?<\/footer>/s)?.[0];
-  assert.ok(header && !header.includes(linkToDirectory), 'Unexpected header link to ' + directory);
+  assert.ok(header?.includes(linkToDirectory), 'Missing header link to ' + directory);
   assert.ok(footer?.includes(linkToDirectory), 'Missing footer link to ' + directory);
   const index = read(directory + 'index.html');
   for (const slug of ['', ...groups.keys(), ...slugs]) {
@@ -60,14 +60,19 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
     }
     if (slug === 'bend') {
       assert.match(summary, /GPU/, path);
-      assert.match(html, /<mark\b[^>]*>\s*a b = invert\(l\) invert\(r\)<\/mark>/, path);
-      assert.match(html, /<mark\b[^>]*>\s*List\.parallel_map\[Tile, Tile\]\(paint, tiles\)<\/mark>/, path);
+      assert.equal(html.match(/data-focus\b/g)?.length, 4, 'Missing key lines on ' + path);
       const plans = [...html.matchAll(/<svg class="(halves|single)"[^>]*>(.*?)<\/svg>/gs)];
       assert.deepEqual(plans.map(([, name, tree]) => [
         name, tree.match(/<circle\b/g)?.length, tree.match(/<circle\b[^>]*class="longest"/g)?.length,
       ]), [['halves', 7, 3], ['single', 7, 7]], 'Wrong join tree on ' + path);
     }
-    const samples = html.match(/<pre[ >]/g)?.length;
+    const blocks = [...html.matchAll(/<pre\b[^>]*>(.*?)<\/pre>/gs)];
+    for (const [, block] of blocks) {
+      assert.match(block, /<code\b[^>]*id="code-\d+-\d+"/, 'Missing copy target on ' + path);
+      const colors = new Set([...block.matchAll(/\bcolor:\s*(#[a-f0-9]+)/gi)].map(match => match[1]));
+      assert.ok(colors.size >= 2, 'Missing syntax colors on ' + path);
+    }
+    const samples = blocks.length;
     assert.equal(samples, ['rust', 'bend'].includes(slug) ? 4 : 2, 'Missing code pair on ' + path);
     assert.ok(html.includes('href="/compare/examples/' + slug + '.zip"'), path);
   }

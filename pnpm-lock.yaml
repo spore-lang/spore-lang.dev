@@ -137,6 +137,9 @@ importers:
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
+      shiki:
+        specifier: 4.8.3
+        version: 4.8.3
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
