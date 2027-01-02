@@ -1,52 +1,62 @@
 import { type Comparison, type Reference, semantics, text } from './model';
+import { languageRepo } from '../release.mjs';
 
-export const fstarRefinements: Reference = [text('F* · Refinements and SMT', 'F* · 精化类型与 SMT'), 'https://fstar-lang.org/tutorial/book/part1/part1_getting_off_the_ground.html'];
+export const fstarRefinements: Reference = [
+  text('F* · Refinements and SMT', 'F* · 精化类型与 SMT'),
+  'https://fstar-lang.org/tutorial/book/part1/part1_getting_off_the_ground.html',
+];
 
 export const fstar: Comparison = {
   slug: 'fstar',
   language: 'F*',
   portrait: 'ruler',
-  topic: text('Proof automation', '证明自动化'),
+  topic: text('Refinements and SMT automation', '精化类型与 SMT 自动化'),
   shared: text(
-    'Both languages can express a nonnegative count as a refinement of an integer.',
-    '两者都能用精化类型把整数限定为非负计数。'),
+    'Both languages can refine an integer type with a condition. The caller must establish the input condition and the function must justify its result.',
+    '两者都可以给整数类型加条件。调用者负责满足输入条件，函数负责保证结果符合要求。'),
   difference: text(
-    'F* generates proof obligations that an SMT solver can discharge. In Spore a refined value pairs a value with evidence that it satisfies the predicate.',
-    'F* 可以把精化条件交给 SMT 求解器证明。Spore 的精化类型把值和它满足条件的证明放在一起。'),
+    'F* sends many proof obligations to an SMT solver and also supports explicit proofs. In Spore, the evidence for a computed value can be an ordinary call to a lemma that you can follow in the code.',
+    'F* 能把许多证明任务交给 SMT 求解器，也支持手写证明。Spore 可以把计算结果满足条件的理由写成一次函数调用，顺着代码就能找到用到的引理。'),
   examples: [
     {
-      question: text('Who proves that a count stays nonnegative?', '计数加一后仍然非负，谁来证明？'),
+      question: text('Can a reservation take the count past ten?', '只剩一个名额，再订一次会超额吗？'),
       setup: text(
-        'Adding one to a nonnegative integer preserves its lower bound. The interesting design question is where the argument for that fact appears in the program.',
-        '已知 n 非负，就能推出 n + 1 也非负。这一步推理在两种语言里分别写在哪里？'),
+        'A class has ten seats. The booking function accepts a count below ten and adds one. With nine taken, booking succeeds. Calling it again with ten would violate the input condition. For now, check just the upper bound.',
+        '一节课有 10 个名额。已订人数小于 10 时才能再订。传入 9 应该得到 10，再把 10 传进去就会违反输入条件。先只检查人数上限。'),
       pair: [
         {
-          language: 'F*', file: 'Seeds.fst',
+          language: 'F*', file: 'Reserve.fst', highlight: 6,
           explanation: text(
-            'The input type provides `n >= 0`. The return type requires `n + 1 >= 0`. F* can use the SMT solver to derive the second fact from the first, leaving only the arithmetic in the function body.',
-            '输入类型给出 `n >= 0`，返回类型要求 `n + 1 >= 0`。F* 可以借助 SMT 求解器从前者推出后者，函数体里只需写加法。'),
+            '`room` supplies the fact `n < 10`. F* asks the solver whether that entails `n + 1 <= 10`. Change the increment to two and the case `n = 9` defeats the obligation.',
+            '`room` 提供了 `n < 10`。F* 让求解器判断能否推出 `n + 1 <= 10`。把加 1 改成加 2，`n = 9` 就是反例。'),
         },
         {
-          language: 'Spore', file: 'CountFixed.sp',
+          language: 'Spore', file: 'Reserve.sp', highlight: 7,
           explanation: text(
-            'The constructor separates the result, `value`, from its proof, `valid`. The call to `Int.succ_nonneg` uses `n.valid` as evidence for the input and returns evidence for its successor.',
-            '构造器把结果写在 `value` 中，把证明写在 `valid` 中。`n.valid` 是输入非负的证据，`Int.succ_nonneg` 用它构造后继仍然非负的证明。'),
+            '`n.valid` is the evidence for `n < 10`. The lemma turns it into evidence for `n + 1 <= 10`. If the value changes to `n + 2`, the old evidence no longer matches the result.',
+            '`n.valid` 给出 `n < 10` 的证据。引理把它变成 `n + 1 <= 10` 的证据。把值改成 `n + 2`，原来的证据就和新值对不上了。'),
         },
       ],
     },
   ],
   design: {
-    title: text('What can be left implicit?', '哪些推理可以省略？'),
+    title: text('Would a function that always returns zero pass?', '如果每次都返回 0 呢？'),
     body: text(
-      'F* can use explicit lemmas when a solver needs help. Spore can reuse evidence in scope and reduce constant expressions, so the literal zero needs no separate proof here. For a variable successor, the author names the lemma. The proof field is erased at runtime.',
-      'F* 也允许作者用引理引导求解。Spore 可以复用上下文中已有的证据，也可以归约常量表达式，所以字面量零无需另写证明。对变量加一时，作者明确写出所用的引理。证明字段会在运行前擦除。'),
+      'Zero satisfies the upper bound. To rule out resetting the count, require `result == n + 1` as well. A real booking system also needs a lower bound and an atomic update. Two requests could otherwise both read nine and both accept the last seat.',
+      '0 也没超过 10。要排除把人数清零的实现，就得再要求 `result == n + 1`。真实订课系统还要限制人数非负，并保证更新不可分割。否则两个请求都读到 9，就可能把最后一个名额订出去两次。'),
   },
-  choosePeer: text('For verification work with many arithmetic refinements where solver-assisted automation matters.', '需要验证大量算术精化条件，希望借助求解器自动完成常见推导。'),
+  choosePeer: text(
+    'Choose F* for code such as a binary parser with many arithmetic side conditions. Let automation handle routine bounds while you supply lemmas for the difficult cases.',
+    '写二进制解析器，偏移、长度和数组边界产生了大量算术条件。希望求解器处理重复推导，只在难点补引理。'),
   chooseSpore: text(
-    'When you want to follow the construction of a refined result from an input’s evidence through a named lemma.',
-    '希望从输入的证据和所用的引理，直接读出返回值为什么满足条件。'),
+    'Choose Spore for domain rules that reviewers need to trace from each value to a named proof, especially when a change in the rule should force a review of the evidence.',
+    '维护配额、余额一类业务规则，希望审查者能从每个新值追到具体依据，规则一改就能定位需要重审的证明。'),
+  instructions: text(
+    'Run `fstar.exe Reserve.fst` and `spore check Reserve.sp`. Change the argument from 9 to 10 in each file and check again. Both calls should now fail.',
+    '先运行 `fstar.exe Reserve.fst` 和 `spore check Reserve.sp`。再把两个文件中调用时的参数从 9 改成 10，重新检查，两次调用都应被拒绝。'),
   references: [
-    [text('Spore · Refinements and evidence', 'Spore · 精化与证据'), semantics + '#s-refinement'],
     fstarRefinements,
+    [text('Spore · Refinements and evidence', 'Spore · 精化与证据'), semantics + '#s-refinement'],
+    [text('Spore · Integer bounds', 'Spore · 整数上界引理'), languageRepo + '/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L206'],
   ],
 };

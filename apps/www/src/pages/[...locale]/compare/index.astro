@@ -18,8 +18,8 @@ const zh = locale === 'zh-CN';
 const title = zh ? 'Spore 语言对比' : 'Compare Spore';
 const peers = comparisons.map(item => item.language).join(zh ? '、' : ', ');
 const description = zh
-  ? '从应用开发、算法验证和编译器设计出发，比较 Spore 与 ' + peers + ' 的设计取舍。'
-  : 'Compare Spore with ' + peers + ' for application development, algorithm verification and compiler design.';
+  ? '从应用开发、并行计算、算法验证和编译器设计出发，比较 Spore 与 ' + peers + ' 的设计取舍。'
+  : 'Compare Spore with ' + peers + ' for application development, parallel computing, algorithm verification and compiler design.';
 ---
 
 <SiteLayout {locale} path="compare/" title={title + (zh ? ' · ' : ' with ') + peers} {description}>
@@ -28,14 +28,14 @@ const description = zh
       <div class="wrap">
         <h1>{title}</h1>
         <p>{zh
-          ? '什么时候适合用 Spore？从手头的问题出发，或选择一门熟悉的语言，对照语法、类型和证明的写法。'
-          : 'When is Spore a good fit? Start with a problem you need to solve, or pick a familiar language to compare syntax, types and proofs.'}</p>
+          ? '有些项目要让同一份代码跑在多个平台，有些项目要证明改写前后结果一致。从手头的问题出发，看看哪门语言更合适。'
+          : 'Do you need to ship one library to several platforms, or show that a rewrite keeps the same result? Start with a project or a language you know.'}</p>
       </div>
     </div>
     <section class="wrap" aria-labelledby="use-cases">
       <div class="heading">
         <h2 id="use-cases">{zh ? '按应用场景' : 'By use case'}</h2>
-        <a href="#languages">{zh ? '按语言看代码' : 'Compare code'} ↓</a>
+        <a href="#languages">{zh ? '按语言对比' : 'By language'} ↓</a>
       </div>
       <div class="groups">
         {useCases.map(item => (
@@ -48,7 +48,7 @@ const description = zh
       </div>
     </section>
     <section class="wrap directory" aria-labelledby="languages">
-      <h2 id="languages">{zh ? '按语言看代码' : 'Code by language'}</h2>
+      <h2 id="languages">{zh ? '按语言对比' : 'By language'}</h2>
       <ul>
         {comparisons.map(item => (
           <li>
@@ -106,12 +106,12 @@ const description = zh
   h2 { font-weight: 640; font-size: clamp(1.5rem, 3vw, 2rem); scroll-margin-top: 1.75rem; }
   .heading { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; }
   .heading a { color: var(--example); font-size: 0.94rem; text-underline-offset: 0.25em; }
-  .groups { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1.25rem; }
+  .groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1.25rem; }
   .groups a {
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: 0.65rem;
-    padding: 0.25rem clamp(1rem, 2.4vw, 2rem);
+    padding: 0.25rem clamp(1rem, 1.6vw, 1.35rem);
     color: inherit;
     text-decoration: none;
   }
@@ -152,15 +152,20 @@ const description = zh
     img { width: 4rem; height: auto; }
   }
 
-  @media (max-width: 57.99rem) {
+  @media (min-width: 48rem) and (max-width: 69.99rem) {
+    .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .groups a:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .groups a:nth-child(even) { padding-right: 0; }
+    .groups a { padding-block: 1rem; }
+    .groups a:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+
+  @media (max-width: 47.99rem) {
     .groups { grid-template-columns: 1fr; margin-top: 0.75rem; }
     .groups a { padding: 1rem 0; gap: 0.45rem; }
     .groups a + a { border: 0; border-top: 1px solid var(--line); }
     .groups a:last-child { padding-bottom: 0; }
     .groups h3 { font-size: 1.25rem; }
-  }
-
-  @media (max-width: 47.99rem) {
     .intro::before { mask-image: linear-gradient(90deg, transparent 35%, #0003 79%, #000a); }
     .intro p { max-width: 85%; }
     li a { grid-template-columns: 3.25rem 1fr auto; gap: 0.8rem; padding-block: 1.35rem; }

@@ -1,6 +1,6 @@
 ---
 title: 开发平台
-description: 运行控制台平台，审计外部函数，把用 Spore 编写的实现绑定到标准输出。
+description: 运行控制台平台，审计外部函数，把用 Spore 编写的提供者绑定到标准输出。
 sidebar:
   order: 3
 ---
@@ -25,11 +25,11 @@ spore run examples/platform/spore.toml -- hello
 
 1. **应用**在 `spore.toml` 里从直接依赖中选定一个平台，指定入口。[主函数](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/src/main.sp)所在模块导入 `cli`。主函数接收的参数列表以包名开头，后面才是用户参数，返回值是 `cli.Exit`。
 2. **平台**公开 `cli`，但把宿主模块 `native` 留在内部。纯函数 [connect](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/console/src/bridge.sp) 接收 `main`，返回带有 `run: () ~> Int` 字段的记录。只有调用 `run` 时，才会读取参数、执行应用并转换退出码。
-3. **宿主**实现底层操作并调用 `run`。这里启动器把 `argv` 和 `stdout_write` 绑定到内置的 `spore-console-v1` 实现。私有模块里的签名省略了 `extern`，审计报告会把它们标为隐式外部函数，并为运行时可达的写操作列出 `stdout.write` 权限。
+3. **宿主**实现底层操作并调用 `run`。这里启动器把 `argv` 和 `stdout_write` 绑定到内置的 `spore-console-v1` 提供者。私有模块里的签名省略了 `extern`，审计报告会把它们标为隐式外部函数，并为运行时可达的写操作列出 `stdout.write` 权限。
 
 应用不能通过 `cli` 导入 `native`，复制同名模块也得不到访问权。专用于某个平台的库需要直接依赖并选择同一个平台，应用还要把这个库列在 `[project].platform-packages` 中。如果只需要一个回调，直接传入这个函数即可。
 
-## 绑定用 Spore 编写的实现
+## 绑定用 Spore 编写的提供者
 
 在 [write-cli](https://github.com/spore-lang/spore/tree/v0.0.1-alpha.6/examples/write-cli) 里，应用调用 `cli.write`。平台的私有模块 `native.sp` 只声明操作，不提供函数体：
 
@@ -37,7 +37,7 @@ spore run examples/platform/spore.toml -- hello
 pub extern fn write(text: Str) ~> Bool;
 ```
 
-从仓库根目录运行以下命令，对比指定实现前后的审计结果：
+从仓库根目录运行以下命令，对比选择提供者前后的审计结果：
 
 ```bash
 cd examples/write-cli
@@ -47,9 +47,9 @@ spore check app --host host.toml
 spore audit app --host host.toml --json
 ```
 
-第一次审计报告有一个操作尚未绑定。应用能通过类型检查，但不能运行。指定实现后，JSON 报告里的 `unresolved` 变成 `0`。从 `write-cli::native.write` 可以追踪到 `provider.provide.write`，再到 `stdout.write_some`，需要的能力是 `stdout.write`。
+第一次审计报告有一个操作尚未绑定。应用能通过类型检查，但不能运行。选择提供者后，JSON 报告里的 `unresolved` 变成 `0`。从 `write-cli::native.write` 可以追踪到 `provider.provide.write`，再到 `stdout.write_some`，需要的能力是 `stdout.write`。
 
-`spore audit PATH` 可以检查单文件、脚本或项目，不执行应用或宿主实现。声明总数包括没用到的公理和外部函数。`logical` 追踪类型检查中的依赖，包括会被擦除的证明。`runtime` 追踪入口在运行时可能用到的操作。依赖路径不能预测某次运行实际会调用什么，也不能证明宿主行为正确。
+`spore audit PATH` 可以检查单文件、脚本或项目，不执行应用或提供者。声明总数包括没用到的公理和外部函数。`logical` 追踪类型检查中的依赖，包括会被擦除的证明。`runtime` 追踪入口在运行时可能用到的操作。依赖路径不能预测某次运行实际会调用什么，也不能证明宿主行为正确。
 
 ### 对照平台清单和宿主配置
 
@@ -77,9 +77,9 @@ factory = "provide"
 write_some = "stdout.write_some"
 ```
 
-平台来源和目标协议必须匹配。Spore 从检查过的宿主操作签名生成 `ports.Provider` 类型。纯函数 `provide` 返回这个类型的记录。每个字段都要匹配，即使应用从不调用它。实现文件可以导入 `ports` 和标准库，不能导入应用、平台或私有宿主模块。
+平台来源和目标协议必须匹配。Spore 从检查过的宿主操作签名生成 `ports.Provider` 类型。纯函数 `provide` 返回这个类型的记录。每个字段都要匹配，即使应用从不调用它。提供者源码可以导入 `ports` 和标准库，不能导入应用、平台或私有宿主模块。
 
-这种配置支持一个实现文件、一个 `run: () ~> Int` 导出函数和一个标准输出回调，不能申请文件、进程或终端输入权限。实现把文本编码成 UTF-8，分次写完全部字节。如果中途写入失败，前面写出的字节可能已经可见。
+这种配置支持一个提供者文件、一个 `run: () ~> Int` 导出函数和一个标准输出回调，不能申请文件、进程或终端输入权限。提供者把文本编码成 UTF-8，分次写完全部字节。如果中途写入失败，前面写出的字节可能已经可见。
 
 ```bash
 spore run app --host host.toml --interpret
@@ -89,7 +89,7 @@ spore build app --host host.toml --output hello
 cd ../..
 ```
 
-三次运行都输出 `Hi, 孢子!` 并换行。可执行文件已经包含实现，启动时不读取 `host.toml`。
+三次运行都输出 `Hi, 孢子!` 并换行。可执行文件已经包含提供者，启动时不读取 `host.toml`。
 
 试着只把 `examples/write-cli/platform/src/native.sp` 里 `write` 的返回类型从 `Bool` 改为 `Int`。重新运行 `spore check examples/write-cli/app`。公开接口 `cli.write` 仍然承诺返回 `Bool`，即使不绑定宿主也能发现类型不符。试完后改回 `Bool`。
 

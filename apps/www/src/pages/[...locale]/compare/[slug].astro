@@ -1,4 +1,6 @@
 ---
+import { highlightSample } from '../../../data/comparisons/syntax';
+import TileSplit from '../../../components/TileSplit.astro';
 import ComparisonSummary from '../../../components/ComparisonSummary.astro';
 import SiteLayout from '../../../components/SiteLayout.astro';
 import InlineCode from '../../../components/InlineCode.astro';
@@ -42,15 +44,24 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
         <h1>{title}</h1>
         <div class="lead"><ComparisonSummary {locale} {item} /></div>
       </header>
-      {item.examples.map(({ question, setup, pair }, exampleIndex) => (
+      <section id="choice">
+        <h2>{zh ? '适用场景' : 'Which fits your project?'}</h2>
+        <div class="pair">
+          <div><h3>{item.language}</h3><p>{item.choosePeer[locale]}</p></div>
+          <div><h3>Spore</h3><p>{item.chooseSpore[locale]}</p></div>
+        </div>
+      </section>
+      {item.examples.map(({ question, setup, illustration, pair }, exampleIndex) => (
         <section id={exampleIndex === 0 ? 'example' : 'example-' + (exampleIndex + 1)}>
           <h2>{question[locale]}</h2>
           <p><InlineCode text={setup[locale]} /></p>
+          {illustration === 'tile-split' && <TileSplit {locale} />}
           <div class="pair">
-            {pair.map(({ file, language, explanation, excerpt, quotation }, index) => {
+            {pair.map(async ({ file, language, explanation, execution, excerpt, highlight, quotation }, index) => {
               const id = 'code-' + exampleIndex + '-' + index;
               const source = quotation ?? files[file].trimEnd();
-              const code = excerpt ? source.split('\n').slice(excerpt[0] - 1, excerpt[1]).join('\n') : source;
+              const [start, end] = excerpt ?? [1];
+              const code = source.split('\n').slice(start - 1, end).join('\n');
               return (
                 <figure>
                   <div class="code">
@@ -59,9 +70,12 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
                       <span>{file}{(excerpt || quotation) && (zh ? ' · 节选' : ' · excerpt')}</span>
                       <CopyButton {locale} target={id} label={copy.copyCode + ' · ' + language} />
                     </div>
-                    <pre><code id={id}>{code}</code></pre>
+                    <Fragment set:html={await highlightSample(file, language, code, id, highlight - start + 1)} />
                   </div>
-                  <figcaption><InlineCode text={explanation[locale]} /></figcaption>
+                  <figcaption>
+                    <InlineCode text={explanation[locale]} />
+                    {execution && <p><InlineCode text={execution[locale]} /></p>}
+                  </figcaption>
                 </figure>
               );
             })}
@@ -71,13 +85,7 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
       <section id="design">
         <h2>{item.design.title[locale]}</h2>
         <p><InlineCode text={item.design.body[locale]} /></p>
-      </section>
-      <section id="choice">
-        <h2>{zh ? '如何选择' : 'When to choose each language'}</h2>
-        <div class="pair">
-          <div><h3>{item.language}</h3><p>{item.choosePeer[locale]}</p></div>
-          <div><h3>Spore</h3><p>{item.chooseSpore[locale]}</p></div>
-        </div>
+        {item.playground && <a class="scenario" href={homepagePathByLocale[locale] + 'playground/'}>{item.playground[locale]} →</a>}
         {related.map(scenario => (
           <a class="scenario" href={homepagePathByLocale[locale] + useCaseRoute(scenario.slug)}>
             {scenario.title[locale]} · {languageList(scenario)} →
@@ -94,6 +102,7 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
             {downloadLabel} · ZIP
           </a>
         </div>
+        <p><InlineCode text={item.instructions[locale]} /></p>
         <ul>
           {item.references.map(([title, url]) => <li><a href={url}>{title[locale]}</a></li>)}
         </ul>
@@ -112,7 +121,7 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
   main.wrap { max-width: 66rem; line-height: 1.72; overflow-wrap: anywhere; }
   a { color: var(--example); text-underline-offset: 0.22em; }
   a:hover { text-decoration-thickness: 2px; }
-  h1, h2, h3, p, figure, pre { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
   h1, h2, h3 { line-height: 1.25; text-wrap: balance; font-weight: 620; }
   h1 { margin: 1rem 0; font-size: clamp(2.3rem, 5.2vw, 4rem); letter-spacing: -0.045em; }
   h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); letter-spacing: -0.025em; }
@@ -123,9 +132,9 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
   .back { font-weight: 550; text-decoration: none; }
   .back:hover, nav a:hover { text-decoration: underline; }
   .lead { font-size: clamp(1rem, 1.48vw, 1.2rem); max-width: 50rem; }
-  h2 + p { margin-top: 0.85rem; }
+  h2 + p, .download + p, figcaption p { margin-top: 0.85rem; }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1.75rem; }
-  figure { display: grid; grid-template-rows: 1fr auto; gap: 1rem; }
+  figure { min-width: 0; margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 1rem; }
   .code { background: var(--forest); color: #f1f5e9; border-radius: 1rem; }
   .filename {
     display: flex;
@@ -138,8 +147,25 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
   }
   .filename strong { color: var(--sprout); font-weight: 600; }
   .filename span { color: #d1e0d2; margin-right: auto; }
-  code { font: 0.9rem/1.7 var(--font-code); font-variant-ligatures: none; }
-  pre { padding: 1.25rem; white-space: pre-wrap; line-height: 1.5; tab-size: 2; }
+  .code :global(pre) {
+    margin: 0;
+    padding: 1.25rem;
+    background: transparent !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .code :global(code) { font: 0.9rem/1.7 var(--font-code); font-variant-ligatures: none; }
+  .code :global([data-focus]) {
+    display: inline-block;
+    width: 100%;
+    box-sizing: content-box;
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    vertical-align: top;
+    background: color-mix(in srgb, var(--sprout-bright) 8%, transparent);
+    box-shadow: inset 0.2rem 0 var(--sprout-bright);
+  }
   main :global(p code), figcaption :global(code) { white-space: normal; color: var(--example); }
   .scenario { display: inline-block; margin: 1.25rem 1.5rem 0 0; font-weight: 550; }
   .download { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -165,8 +191,9 @@ const related = useCases.filter(scenario => includesLanguage(scenario, item.lang
 
   @media (max-width: 53rem) {
     .pair { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
-    pre { padding: 1rem; }
-    code { font-size: 0.82rem; }
+    figure { grid-row: auto; grid-template-rows: auto; }
+    .code :global(pre) { padding: 1rem; }
+    .code :global(code) { font-size: 0.82rem; }
     .filename { padding-left: 1rem; }
     nav { column-gap: 1rem; }
   }

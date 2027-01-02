@@ -60,37 +60,65 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
         {
           locale === "zh" ? (
             <>
-              这里会逐步把 `vision`、`roadmap` 与 `implementation` 三组草稿扩写成正式文章。你也可以先从
+              这里发布 Spore 的设计思考、形式化验证实践与版本动态。也可以前往
               <LinkButton
                 class="underline decoration-dashed underline-offset-4 hover:text-accent"
-                href="https://spore-lang.dev/"
+                href="https://spore-lang.dev/zh/"
               >
                 {copy.mainSite}
               </LinkButton>
-              了解整体定位，或前往
+              或
+              <LinkButton
+                class="underline decoration-dashed underline-offset-4 hover:text-accent"
+                href="https://spore-lang.dev/zh/playground/"
+              >
+                在线 Playground
+              </LinkButton>
+              体验，阅读
               <LinkButton
                 class="underline decoration-dashed underline-offset-4 hover:text-accent"
                 href="https://docs.spore-lang.dev/zh/getting-started/"
               >
                 {copy.docsSite}
               </LinkButton>
-              安装并运行第一个程序。
+              ，并在{" "}
+              <LinkButton
+                class="underline decoration-dashed underline-offset-4 hover:text-accent"
+                href="https://github.com/spore-lang/spore/discussions"
+              >
+                GitHub Discussions
+              </LinkButton>{" "}
+              参与交流。
             </>
           ) : (
             <>
-              This space will publish the finalized `vision`, `roadmap`, and `implementation` essays in English. For the current drafts, start from the
+              Essays on Spore&apos;s type system, formal verification, and implementation choices. Try Spore in the{" "}
+              <LinkButton
+                class="underline decoration-dashed underline-offset-4 hover:text-accent"
+                href="https://spore-lang.dev/playground/"
+              >
+                Playground
+              </LinkButton>
+              , explore the{" "}
               <LinkButton
                 class="underline decoration-dashed underline-offset-4 hover:text-accent"
                 href="https://spore-lang.dev/"
               >
                 {copy.mainSite}
               </LinkButton>
-              , or check the
+              {" "}and{" "}
               <LinkButton
                 class="underline decoration-dashed underline-offset-4 hover:text-accent"
                 href="https://docs.spore-lang.dev/getting-started/"
               >
                 {copy.docsSite}
+              </LinkButton>
+              , or join{" "}
+              <LinkButton
+                class="underline decoration-dashed underline-offset-4 hover:text-accent"
+                href="https://github.com/spore-lang/spore/discussions"
+              >
+                GitHub Discussions
               </LinkButton>
               .
             </>

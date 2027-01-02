@@ -19,11 +19,14 @@ export interface Comparison {
   examples: {
     question: Text;
     setup: Text;
+    illustration?: 'tile-split';
     pair: [Sample, Sample];
   }[];
   design: { title: Text; body: Text };
+  playground?: Text;
   choosePeer: Text;
   chooseSpore: Text;
+  instructions: Text;
   references: Reference[];
 }
 
@@ -31,6 +34,8 @@ interface Sample {
   language: string;
   file: string;
   excerpt?: [number, number];
+  highlight: number;
   quotation?: string;
   explanation: Text;
+  execution?: Text;
 }

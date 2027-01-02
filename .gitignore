@@ -25,6 +25,10 @@ pnpm-debug.log*
 .rumdl_cache/
 .venv/
 .learnings/
+.pi-lens/
+.impeccable/
+.spark/
+.wrangler/
 
 # coverage
 coverage/

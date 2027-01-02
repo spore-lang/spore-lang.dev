@@ -13,7 +13,9 @@ Spore combines four architectural choices that rarely appear together:
 - In `v0.0.1-alpha.6`, `Ref[A]` and `ByteBuffer` provide shared mutable state.
 - Capability-audited Platforms built around a closed host boundary.
 
-For side-by-side source code examples comparing Spore against Rust, Roc, Koka, Rattle, F*, MoonBit, Agda, and Lean 4, visit the [language comparisons index](https://spore-lang.dev/compare/). This page compares the underlying runtime, concurrency, Platform, and host ABI architecture—with special focus on [Roc](https://github.com/roc-lang/roc), whose Platform model directly influenced Spore.
+For side-by-side source code examples comparing Spore against Rust, Roc, Koka, Rattle, Bend, F*, MoonBit, Agda, and Lean 4, visit the [language comparisons index](https://spore-lang.dev/compare/). For the difference between overlapping I/O and splitting a pure computation across CPU cores or a GPU, see [parallel computing in Bend and Spore](https://spore-lang.dev/compare/bend/).
+
+This page compares the underlying runtime, concurrency, Platform, and host ABI architecture—with special focus on [Roc](https://github.com/roc-lang/roc), whose Platform model directly influenced Spore.
 
 ## Overview across language families
 
