@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components';
+import FriendFeature from './FriendFeature.astro';
 import Icon from './Icon.astro';
 import InlineCode from './InlineCode.astro';
 import { friends } from '../data/friends';
@@ -17,433 +18,108 @@ const copy = friend[locale];
 const data = pipBandData[locale];
 ---
 
-<section id="pip" class="band-light" aria-labelledby="pip-title">
-  <div id="effects" class="anchor-offset" aria-hidden="true"></div>
-  <div class="wrap layout">
-    <div class="workbench card-frame">
-      <div class="bar">
-        <div class="tabs" role="radiogroup" aria-label={copy.feature}>
-          <label>
-            <input type="radio" name="pip-section" value="platform" checked />
-            <span>{data.tabs.platformLabel}</span>
-          </label>
-          <label>
-            <input type="radio" name="pip-section" value="arrows" />
-            <span>{data.tabs.arrowsLabel}</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="section-panel" data-section="arrows">
-        <div class="subbar">
-          <span class="prompt">{data.arrowPrompt}</span>
-          <div class="chips" role="radiogroup" aria-label={data.arrowPrompt}>
-            {data.arrowOptions.map((opt, idx) => (
-              <label class:list={['toggle-chip', { bad: !opt.ok }]}>
-                <input
-                  type="radio"
-                  name="pip-arrow"
-                  value={opt.id}
-                  checked={idx === 0}
-                />
-                <span>{opt.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {data.arrowOptions.map((opt) => (
-          <div class="arrow-view" data-arrow={opt.id}>
-            <div class="code-body scroll-area spore-code-dark">
-              <Code code={opt.code} lang={spore} theme="night-owl" wrap />
-            </div>
-            <div class:list={['result-bar', 'scroll-area', { warn: !opt.ok }]}>
-              <span class="status-tag">
-                <Icon name={opt.ok ? 'ok' : 'warning'} size={15} />
-                {opt.badge}
-              </span>
-              <p><InlineCode text={opt.diagnostic} /></p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div class="section-panel" data-section="platform">
-        <div class="subbar">
-          <div class="chips" role="radiogroup" aria-label={data.tabs.platformLabel}>
-            {data.platformViews.map((pv, idx) => (
-              <label class="toggle-chip">
-                <input
-                  type="radio"
-                  name="pip-platform"
-                  value={pv.id}
-                  checked={idx === 0}
-                />
-                <span>{pv.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {data.platformViews.map((pv) => (
-          <div class="platform-view" data-platform={pv.id}>
-            <div class="code-body scroll-area spore-code-dark">
-              <Code
-                code={pv.code}
-                lang={pv.id === 'audit' ? 'json' : spore}
-                theme="night-owl"
-                wrap
-              />
-            </div>
-            <div class="result-bar scroll-area">
-              <p><InlineCode text={pv.caption} /></p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div class="narrative">
-      <div class="mascot-lockup">
-        <div class="mascot-stage">
-          <img
-            class="mascot-img"
-            src={friend.portrait}
-            alt={copy.name}
-            width="512"
-            height="512"
-            loading="lazy"
-          />
-        </div>
-        <div class="mascot-meta">
-          <div class="mascot-line">
-            <span class="letter-badge">{friend.letter}</span>
-            <span class="mascot-name">{copy.name} · {friend.name}</span>
-            <span class="syntax-pill">{friend.syntax}</span>
-          </div>
-          <p class="mascot-quote">“{copy.quote}”</p>
-        </div>
-      </div>
-
-      <h2 id="pip-title">{data.title}</h2>
-      <p class="lead"><InlineCode text={data.lead} /></p>
-      <p class="story"><InlineCode text={copy.story} /></p>
+<FriendFeature locale={locale} friend={friend} title={data.title} lead={data.lead} aliases={['effects']}>
+  <div class="bar">
+    <div class="tabs" role="radiogroup" aria-label={copy.feature}>
+      <label>
+        <input type="radio" name="pip-section" value="platform" checked />
+        <span>{data.tabs.platformLabel}</span>
+      </label>
+      <label>
+        <input type="radio" name="pip-section" value="arrows" />
+        <span>{data.tabs.arrowsLabel}</span>
+      </label>
     </div>
   </div>
-</section>
+
+  <div class="section-panel" data-section="arrows">
+    <div class="subbar">
+      <span class="prompt">{data.arrowPrompt}</span>
+      <div class="chips" role="radiogroup" aria-label={data.arrowPrompt}>
+        {data.arrowOptions.map((opt, idx) => (
+          <label class:list={['toggle-chip', { bad: !opt.ok }]}>
+            <input
+              type="radio"
+              name="pip-arrow"
+              value={opt.id}
+              checked={idx === 0}
+            />
+            <span>{opt.label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    {data.arrowOptions.map((opt) => (
+      <div class="arrow-view" data-arrow={opt.id}>
+        <div class="code-body scroll-area spore-code-dark">
+          <Code code={opt.code} lang={spore} theme="night-owl" wrap />
+        </div>
+        <div class:list={['result-bar', 'scroll-area', { warn: !opt.ok }]}>
+          <span class="status-tag">
+            <Icon name={opt.ok ? 'ok' : 'warning'} size={15} />
+            {opt.badge}
+          </span>
+          <p><InlineCode text={opt.diagnostic} /></p>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="section-panel" data-section="platform">
+    <div class="subbar">
+      <div class="chips" role="radiogroup" aria-label={data.tabs.platformLabel}>
+        {data.platformViews.map((pv, idx) => (
+          <label class="toggle-chip">
+            <input
+              type="radio"
+              name="pip-platform"
+              value={pv.id}
+              checked={idx === 0}
+            />
+            <span>{pv.label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    {data.platformViews.map((pv) => (
+      <div class="platform-view" data-platform={pv.id}>
+        <div class="code-body scroll-area spore-code-dark">
+          <Code
+            code={pv.code}
+            lang={pv.id === 'audit' ? 'json' : spore}
+            theme="night-owl"
+            wrap
+          />
+        </div>
+        <div class="result-bar scroll-area">
+          <p><InlineCode text={pv.caption} /></p>
+        </div>
+      </div>
+    ))}
+  </div>
+</FriendFeature>
 
 <style>
-  .band-light {
-    position: relative;
-    background: var(--paper);
-    color: var(--ink);
-    padding-block: clamp(3.5rem, 6vw, 5.5rem);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .anchor-offset {
-    position: relative;
-    top: -5rem;
-  }
-
-  .layout {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: start;
-    gap: clamp(2rem, 6vw, 5rem);
-  }
-
-  .mascot-lockup {
-    display: flex;
-    align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .mascot-stage {
-    position: relative;
-    width: 6.25rem;
-    height: 6.25rem;
-    flex: none;
-    display: grid;
-    place-items: end center;
-    background: radial-gradient(circle at 50% 60%, rgba(199, 222, 166, 0.28), var(--field) 82%);
-    border: 1px solid var(--line-strong);
-    border-radius: 14px;
-    padding: 0.4rem;
-    overflow: hidden;
-  }
-
-  .mascot-stage img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .layout:has([value='arrows']:checked):has([value='pure']:checked) .mascot-stage img,
-  .layout:has([value='platform']:checked) .mascot-stage img {
-    transform: translateY(-2px) scale(1.04);
-  }
-
-  .mascot-meta {
-    min-width: 0;
-  }
-
-  .mascot-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .mascot-name {
-    font-weight: 650;
-    font-size: 0.98rem;
-    color: var(--ink);
-  }
-
-  .syntax-pill {
-    color: var(--olive);
-  }
-
-  .mascot-quote {
-    margin: 0.45rem 0 0;
-    font-size: 0.94rem;
-    color: var(--ink-soft);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(1.7rem, 2.75vw, 2.3rem);
-    font-weight: 620;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-    color: var(--ink);
-  }
-
-  h2:lang(zh) {
-    letter-spacing: 0;
-  }
-
-  .lead {
-    margin: 1rem 0 0;
-    font-size: 1.02rem;
-    line-height: 1.68;
-    color: var(--ink-soft);
-    text-wrap: pretty;
-  }
-
-  .story {
-    margin: 0.85rem 0 0;
-    font-size: 0.93rem;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .narrative :global(code) {
-    color: var(--example);
-    background: var(--field);
-    padding: 0.08em 0.35em;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-  }
-
-  .workbench {
-    display: flex;
-    flex-direction: column;
-    height: 26.5rem;
-    min-width: 0;
-    --frame-bg: var(--forest-deep);
-    --frame-edge: var(--forest-edge);
-    color: var(--forest-ink);
-  }
-
-  .bar {
-    flex: none;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--forest-edge);
-    background: var(--forest-panel);
-    padding: 0.3rem 0.95rem 0;
-  }
-
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.1rem;
-  }
-
-  .tabs label {
-    position: relative;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.6rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--forest-ink-soft);
-    padding-inline: 0.25rem;
-    border-bottom: 2.5px solid transparent;
-    margin-bottom: -1px;
-  }
-
-  .tabs input,
-  .chips input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-  }
-
-  .tabs label:has(:focus-visible),
-  .toggle-chip:has(:focus-visible) {
-    outline: 2px solid var(--sprout-bright);
-    outline-offset: 2px;
-  }
-
-  .tabs label:has(:checked) {
-    color: var(--sprout-bright);
-    border-bottom-color: var(--sprout-bright);
-  }
-
-  .subbar {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.55rem 0.75rem;
-    padding: 0.65rem 1.25rem;
-    border-bottom: 1px solid #264233;
-    background: #0b1913;
-  }
-
-  .prompt {
-    font-size: 0.86rem;
-    font-weight: 550;
-    color: var(--forest-ink-soft);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .toggle-chip {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.1rem;
-    padding: 0.22rem 0.8rem;
-    border-radius: 999px;
-    font: 600 0.82rem/1.2 var(--font-code);
-    color: var(--forest-ink-soft);
-    background: var(--forest-panel);
-    border: 1px solid var(--forest-edge);
-    cursor: pointer;
-    transition: background-color 140ms, border-color 140ms, color 140ms;
-  }
-
-  .toggle-chip:has(:checked) {
-    background: var(--sprout-bright);
-    border-color: var(--sprout-bright);
-    color: #0f2e1f;
-  }
-
-  .toggle-chip.bad:has(:checked) {
-    background: #ffba8b;
-    border-color: #ffba8b;
-    color: #24110b;
-  }
-
   .section-panel,
   .arrow-view,
   .platform-view {
     display: none;
   }
 
-  .workbench:has([value='arrows']:checked) [data-section='arrows'],
-  .workbench:has([value='platform']:checked) [data-section='platform'],
-  .workbench:has([value='runtime']:checked) [data-arrow='runtime'],
-  .workbench:has([value='pure']:checked) [data-arrow='pure'],
-  .workbench:has([value='app']:checked) [data-platform='app'],
-  .workbench:has([value='native']:checked) [data-platform='native'],
-  .workbench:has([value='provider']:checked) [data-platform='provider'],
-  .workbench:has([value='audit']:checked) [data-platform='audit'],
-  .workbench:has([value='task']:checked) [data-platform='task'] {
+  :global(.workbench):has([value='arrows']:checked) [data-section='arrows'],
+  :global(.workbench):has([value='platform']:checked) [data-section='platform'],
+  :global(.workbench):has([value='runtime']:checked) [data-arrow='runtime'],
+  :global(.workbench):has([value='pure']:checked) [data-arrow='pure'],
+  :global(.workbench):has([value='app']:checked) [data-platform='app'],
+  :global(.workbench):has([value='native']:checked) [data-platform='native'],
+  :global(.workbench):has([value='provider']:checked) [data-platform='provider'],
+  :global(.workbench):has([value='audit']:checked) [data-platform='audit'],
+  :global(.workbench):has([value='task']:checked) [data-platform='task'] {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
-  }
-
-  .code-body {
-    flex: 1;
-    min-height: 0;
-    padding: 1.05rem 1.25rem;
-    overflow: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .result-bar {
-    flex: none;
-    height: 6.4rem;
-    padding: 0.85rem 1.25rem 0.95rem;
-    border-top: 1px solid var(--forest-edge);
-    background: var(--forest-panel);
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .result-bar.warn {
-    background: #2b1814;
-    border-top-color: #8f4e37;
-  }
-
-  .status-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font: 600 0.86rem/1.4 var(--font-code);
-    color: var(--sprout-bright);
-  }
-
-  .result-bar.warn .status-tag {
-    color: #ffba8b;
-  }
-
-  .result-bar p {
-    margin: 0.4rem 0 0;
-    font-size: 0.9rem;
-    line-height: 1.58;
-    color: var(--forest-ink-soft);
-  }
-
-  .result-bar :global(code) {
-    color: var(--forest-ink);
-    background: var(--forest-deep);
-    padding: 0.08em 0.35em;
-    border: 1px solid var(--forest-edge);
-    border-radius: 5px;
-  }
-
-  @media (max-width: 56rem) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-    }
-
-    .narrative {
-      order: -1;
-    }
-
-    .toggle-chip {
-      padding-inline: 0.55rem;
-    }
   }
 </style>

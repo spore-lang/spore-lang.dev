@@ -1,0 +1,366 @@
+---
+import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+import Icon from './Icon.astro';
+import InlineCode from './InlineCode.astro';
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const copy = homepageCopyByLocale[Astro.props.locale].line;
+const { program, spec, proof, run } = copy.stops;
+---
+
+<section id="line" class="line-band" aria-labelledby="line-title">
+  <div class="wrap">
+    <header>
+      <h2 id="line-title">{copy.title}</h2>
+      <fieldset>
+        <legend>{copy.prompt}</legend>
+        <label><input type="radio" name="line-body" value="kept" checked /><code>n + 1</code></label>
+        <label><input type="radio" name="line-body" value="broken" /><code>n + 2</code></label>
+      </fieldset>
+    </header>
+
+    <div class="route">
+      <svg viewBox="0 0 1152 170" aria-hidden="true">
+        <path class="track" d="M598 50H2400" />
+        <path class="rail" d="M-1200 130H440L520 50H598" />
+        <path class="rail last" pathLength="1" d="M598 50H2400" />
+      </svg>
+      <img src="/friends/etch.webp" alt="" width="512" height="512" loading="lazy" />
+      <ol aria-live="polite">
+        <li>
+          <span class="station"></span>
+          <h3>{program.title}</h3>
+          <code>fn grow(n: Int) -&gt; Int<br />{'{'} n + <span class="amount"><span class="kept">1</span><span class="broken">2</span></span> {'}'}</code>
+          <p>{program.detail}</p>
+        </li>
+        <li>
+          <span class="station"></span>
+          <h3>{spec.title}</h3>
+          <code>grow(n) ~= n + 1</code>
+          <p>{spec.detail}</p>
+        </li>
+        <li class="proof">
+          <span class="station">
+            <span class="broken"><Icon name="warning" size={20} /></span>
+          </span>
+          <h3>{proof.title}</h3>
+          <code>refl(n + 1)</code>
+          <div class="outcome">
+            <p class="kept"><InlineCode text={proof.detail} /></p>
+            <p class="broken"><InlineCode text={proof.broken} /></p>
+          </div>
+        </li>
+        <li class="run">
+          <span class="station">
+            <span class="kept"><Icon name="check" size={20} /></span>
+          </span>
+          <h3>{run.title}</h3>
+          <code>spore run grow.sp</code>
+          <div class="outcome">
+            <p class="kept"><InlineCode text={run.detail} /></p>
+            <p class="broken">{run.broken}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .line-band {
+    --rail-color: var(--ink);
+    padding-block: clamp(3rem, 5vw, 4.5rem);
+    background: var(--paper);
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    overflow-x: clip;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2.5rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  h2:lang(zh) {
+    letter-spacing: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  fieldset {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    margin-right: 0.35rem;
+    padding: 0;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper-soft);
+    cursor: pointer;
+    transition: background-color 140ms, color 140ms;
+  }
+
+  label:hover {
+    background: var(--field);
+  }
+
+  label:has(:checked) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  label:has(:focus-visible) {
+    outline: 2px solid var(--olive);
+    outline-offset: 3px;
+  }
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  code {
+    font-family: var(--font-code);
+    font-variant-ligatures: none;
+    font-weight: 600;
+  }
+
+  /* Heights follow the drawing: the route is 1152 units wide, with stops at y = 130 and y = 50. */
+  .route {
+    --low: calc(130 / 1152 * 100cqi);
+    --high: calc(50 / 1152 * 100cqi);
+    --station: 2.75rem;
+    position: relative;
+    margin-top: 6rem;
+    container-type: inline-size;
+  }
+
+  .route > svg {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .rail {
+    stroke: var(--rail-color);
+    stroke-width: 18;
+  }
+
+  .track {
+    stroke: var(--line-strong);
+    stroke-width: 5;
+    stroke-dasharray: 1 14;
+    stroke-linecap: round;
+  }
+
+  .last {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .line-band:has([value='broken']:checked) .last {
+    stroke-dashoffset: 0.95;
+  }
+
+  .route > img {
+    position: absolute;
+    left: 60%;
+    top: var(--high);
+    width: 8.5rem;
+    height: auto;
+    transform: translateY(-100%);
+  }
+
+  ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    min-width: 0;
+    padding: calc(var(--low) - var(--station) / 2) 1.5rem 0 0;
+  }
+
+  li:nth-child(n + 3) {
+    padding-top: calc(var(--high) - var(--station) / 2);
+  }
+
+  .station {
+    display: grid;
+    place-items: center;
+    width: var(--station);
+    height: var(--station);
+    margin-bottom: 0.85rem;
+    border: 6px solid var(--rail-color);
+    border-radius: 50%;
+    background: var(--paper);
+    transition: border-color 200ms, color 200ms;
+  }
+
+  .station span {
+    display: grid;
+    grid-area: 1 / 1;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  li > code {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: var(--example);
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0.4rem 0 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* Both outcomes share one cell, so switching never moves the page. */
+  .outcome,
+  .amount {
+    display: inline-grid;
+  }
+
+  .outcome > *,
+  .amount > * {
+    grid-area: 1 / 1;
+  }
+
+  .line-band:not(:has([value='broken']:checked)) .broken,
+  .line-band:has([value='broken']:checked) .kept {
+    visibility: hidden;
+  }
+
+  .line-band:has([value='broken']:checked) {
+    & .proof .station {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    & .proof :is(code, .broken),
+    & li:first-child > code {
+      color: var(--warn);
+    }
+
+    & .run .station {
+      border-color: var(--line-strong);
+    }
+
+    & .run :is(h3, code) {
+      color: var(--olive);
+    }
+  }
+
+  @media (max-width: 64rem) {
+    .route {
+      --station: 2.5rem;
+      margin-top: 2rem;
+    }
+
+    .route > :is(svg, img) {
+      display: none;
+    }
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li,
+    li:nth-child(n + 3) {
+      position: relative;
+      min-height: 7.5rem;
+      padding: 0 0 1.75rem calc(var(--station) + 1.1rem);
+    }
+
+    li:last-child {
+      min-height: 0;
+      padding-bottom: 0;
+    }
+
+    .station {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 1;
+    }
+
+    li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      inset: 1.25rem auto -1.25rem calc(var(--station) / 2 - 6px);
+      width: 12px;
+      background: var(--rail-color);
+    }
+
+    .line-band:has([value='broken']:checked) .proof::before {
+      left: calc(var(--station) / 2 - 2px);
+      width: 4px;
+      background: radial-gradient(circle, var(--line-strong) 2px, transparent 2.5px) center / 4px 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .last,
+    .station,
+    label {
+      transition: none;
+    }
+  }
+</style>

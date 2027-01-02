@@ -7,25 +7,19 @@ export const friends = [
     anchor: '#silk',
     portrait: '/friends/silk.webp',
     height: 64,
-    tour: 'signature',
     en: {
       name: 'Silk',
       role: 'Jumping-spider tailor',
       feature: 'Signatures',
       shortFeature: 'Signatures & subtypes',
       quote: 'What goes in each pocket?',
-      story:
-        'Silk stitches labels onto every pocket of a signature: dependent return types, `<:` subtypes, and `as` interpretations.',
-      action: 'Explore signatures with Silk',
     },
     'zh-CN': {
       name: '阿织',
       role: '跳蛛裁缝',
       feature: '函数签名',
-      shortFeature: '签名与结构契约',
+      shortFeature: '签名与子类型',
       quote: '两个口袋各装什么？',
-      story: '阿织给每只叶袋缝好标签：依值返回类型、`<:` 子类型关系，以及 `as` 按位置解释。',
-      action: '跟阿织看签名',
     },
   },
   {
@@ -36,16 +30,12 @@ export const friends = [
     anchor: '#pip',
     portrait: '/friends/pip.webp',
     height: 84,
-    example: 'effects',
     en: {
       name: 'Pip',
       role: 'Mushroom courier',
       feature: 'Platforms and purity',
       shortFeature: 'Purity & platforms',
       quote: 'Let me count again.',
-      story:
-        'Pip needs a runtime function (`~>`) to read a changing mailbox. To print the count, the app calls the platform’s `cli.write`.',
-      action: 'Trace a write with Pip',
     },
     'zh-CN': {
       name: '小邮',
@@ -53,8 +43,6 @@ export const friends = [
       feature: '平台与纯度',
       shortFeature: '纯度与平台接口',
       quote: '等我再数一遍。',
-      story: '小邮用运行时函数 `~>` 查看信箱里有几封信，再调用平台公开的 `cli.write` 打印数量。',
-      action: '跟小邮追踪一次输出',
     },
   },
   {
@@ -65,25 +53,19 @@ export const friends = [
     anchor: '#tour',
     portrait: '/friends/orbit.webp',
     height: 100,
-    tour: 'implementation',
     en: {
       name: 'Orbit',
       role: 'Stump-post initiator',
       feature: 'Open Holes',
       shortFeature: 'Open holes & Agents',
       quote: 'One blank left!',
-      story:
-        'Pin the signature and proof first, leave `@{}` open, and test candidate fills locally or with a coding agent via `spore check-fill`.',
-      action: 'Fill holes with Orbit',
     },
     'zh-CN': {
       name: '小孢',
       role: '树桩邮局发起人',
       feature: '类型洞',
-      shortFeature: '类型洞与协作闭环',
+      shortFeature: '留空与试填',
       quote: '还剩一格！',
-      story: '先固定签名和证明，把待填位置留成 `@{}`，再由人或编程 Agent 用 `spore check-fill` 校验候选实现。',
-      action: '跟小孢走完四步演示',
     },
   },
   {
@@ -94,25 +76,19 @@ export const friends = [
     anchor: '#ruler',
     portrait: '/friends/ruler.webp',
     height: 76,
-    example: 'refinement',
     en: {
       name: 'Ruler',
       role: 'Mole surveyor',
       feature: 'Refinement',
       shortFeature: 'when & erased',
       quote: 'Zero counts, too.',
-      story:
-        'Ruler starts at zero. Write `when (self >= 0)` in the type to rule out negative counts before the program runs.',
-      action: 'Test boundaries with Ruler',
     },
     'zh-CN': {
       name: '探探',
       role: '鼹鼠测量员',
       feature: '类型精化',
-      shortFeature: '精化边界与擦除',
+      shortFeature: '精化与擦除',
       quote: '零也算呀。',
-      story: '探探的卷尺从零开始。把 `when (self >= 0)` 写进类型里，编译器就能在运行前排除负数。',
-      action: '跟探探试零刻度约束',
     },
   },
   {
@@ -123,25 +99,19 @@ export const friends = [
     anchor: '#etch',
     portrait: '/friends/etch.webp',
     height: 79,
-    tour: 'counterexample',
     en: {
       name: 'Etch',
       role: 'Newt scribe',
       feature: 'Equality',
       shortFeature: 'Equality proofs',
       quote: 'And the next hundred letters?',
-      story:
-        'Use `~=` to prove that splitting a UTF-8 stream preserves its result, or that a small stack compiler preserves the value of an expression.',
-      action: 'Inspect real proofs with Etch',
     },
     'zh-CN': {
       name: '墨尾',
       role: '小螈记录员',
       feature: '相等证明',
-      shortFeature: '真实程序相等证明',
+      shortFeature: '相等证明',
       quote: '那下一百封呢？',
-      story: '用 `~=` 证明 UTF-8 数据分块后解码结果不变，或证明一个小型栈机编译器保留了表达式的值。',
-      action: '跟墨尾看工程证明',
     },
   },
 ] as const;
