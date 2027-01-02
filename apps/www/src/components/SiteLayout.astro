@@ -30,6 +30,8 @@ const copy = homepageCopyByLocale[locale];
 const comparison = path === 'compare/' ? 'page' : path.startsWith('compare/') ? 'true' : undefined;
 const alternate = locale === 'en' ? 'zh-CN' : 'en';
 const canonicalUrl = new URL(links[locale], Astro.site);
+const ogImageUrl = new URL(locale === 'zh-CN' ? '/og-zh.png' : '/og-en.png', Astro.site);
+const ogLocale = locale === 'zh-CN' ? 'zh_CN' : 'en_US';
 ---
 
 <html lang={locale}>
@@ -48,6 +50,20 @@ const canonicalUrl = new URL(links[locale], Astro.site);
         <link rel="alternate" hreflang={hreflang} href={new URL(href, Astro.site)} />
       ))
     }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Spore" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <PreferenceHead detectLanguage={autoRedirect} />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
   </head>
@@ -94,6 +110,7 @@ const canonicalUrl = new URL(links[locale], Astro.site);
       <div class="resources">
         <a href={home + 'compare/'} aria-current={comparison}>{copy.compare}</a>
         <a href={languageRepo}>{copy.source}</a>
+        <a href={languageRepo + '/discussions'}>{locale === 'zh-CN' ? '社区讨论' : 'Discussions'}</a>
         <a href={evolutionRepo}>{copy.proposals}</a>
         <a href="https://pypi.org/project/spore-lang/">PyPI</a>
       </div>
