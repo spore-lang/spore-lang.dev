@@ -342,7 +342,7 @@ updating reference screenshots.
 
 - **Buttons** are calm pill controls (`border-radius: 999px`) with gentle elevation
   and crisp light/dark contrast.
-- **Workbenches and ledgers** use smooth `14px` card frames with fixed container
+- **Workbenches** use smooth `14px` card frames with fixed container
   heights and internal scrollbars, paired with `1px` hairline editorial grids.
 - **Code blocks** use deep pine contrast with Spore Shiki syntax highlighting.
 - **Focus states** use high-contrast olive or sprout outlines anchored outside the
@@ -363,14 +363,19 @@ visible and touch targets at least 44 px tall.
 - Pair the hero wordmark, two primary actions (`Install Spore` and `Copy agent prompt`),
   and the clearing + animated 2D cutout-puppet Canvas `Orbit` + `GrowProof` speech
   walkthrough, followed immediately by the S-P-O-R-E five-mascot overview rail.
-- Present `FactLedger` and the dedicated fixed-height `#install` workbench (`Shell script`,
-  `uv`, `Archives`, `Agent prompt`).
-- Highlight each letter of **S-P-O-R-E** (Silk signatures, Pip purity and
-  platforms, Orbit open holes and `check-fill`, Ruler refinements and erasure,
-  Etch real-program equality proofs) with fixed-height, internally scrollable
-  interactive workbenches.
-- Present an honest verification boundary pipeline and pick-your-path index,
-  closing with the five-character lineup illustration above the footer.
+- Keep the hero sublead on the headline's one idea: programs, specifications, and
+  proofs in one language. Platform details belong in Pip's feature.
+- Follow the rail with `ProofLine`: one thick line through program, specification,
+  proof, and run. Writing `n + 2` breaks it at the proof.
+- Present the dedicated fixed-height `#install` workbench (`Shell script`, `uv`,
+  `Archives`, `Agent prompt`).
+- Introduce the friends with the five-character lineup, then keep **S-P-O-R-E** order:
+  Silk beside Pip, Orbit across the full width, Ruler beside Etch. The pairs share
+  `FriendFeature`, with fixed-height, internally scrollable workbenches.
+- Keep the full `grow` example in Orbit's band. Draw `@{}` as a dashed slot. The
+  candidate that fits settles in it, and the one that does not bounces out.
+- Close with the verification boundary pipeline, one sentence linking to the language
+  comparison, and the pick-your-path index.
 
 ### Docs (`apps/docs`)
 

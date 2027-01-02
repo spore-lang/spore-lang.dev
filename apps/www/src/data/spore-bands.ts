@@ -16,22 +16,9 @@ export const silkBandData: Record<
   }
 > = {
   en: {
-    title: 'Signatures that state behavior, interfaces, and call roles',
-    lead: 'Signatures go past parameter and return types: a return type can reference parameters, declare `<:` structural subtyping directly inside type headers, or interpret one value as both a type and a callable via `as`.',
+    title: 'Put the interface in the type',
+    lead: 'Write `where Badge <: Display` in a type definition and the compiler checks its methods there. With `as`, one name can serve as both a type and a function.',
     tabs: [
-      {
-        id: 'dependent',
-        label: 'Dependent fn',
-        file: 'grow.sp',
-        code: `fn grow(n: Int) -> Int { n + 1 }
-
-fn grows_by_one(n: Int)
-    -> (grow(n) ~= n + 1) {
-    refl(n + 1)
-}`,
-        status: '✓ Checked · Result type refers to parameter n across all Int',
-        note: 'Ordinary value parameter `n` appears directly inside the return type `(grow(n) ~= n + 1)`.',
-      },
       {
         id: 'subtyping',
         label: 'Subtyping <:',
@@ -67,22 +54,9 @@ static next: step = step(2);`,
     ],
   },
   'zh-CN': {
-    title: '能写清行为、接口契约与位置角色的函数签名',
-    lead: 'Spore 的签名不止描述输入和输出的类型：返回类型可直接引用形参值，可在类型定义头内声明 `<:` 结构子类型，还能用 `as` 指定同一个值在类型位和调用位的解释。',
+    title: '把接口写进类型里',
+    lead: '在类型定义里写上 `where Badge <: Display`，编译器就会当场核对它的方法。用 `as`，同一个名字既能当类型，也能当函数调用。',
     tabs: [
-      {
-        id: 'dependent',
-        label: '依值签名',
-        file: 'grow.sp',
-        code: `fn grow(n: Int) -> Int { n + 1 }
-
-fn grows_by_one(n: Int)
-    -> (grow(n) ~= n + 1) {
-    refl(n + 1)
-}`,
-        status: '✓ 通过检查 · 返回类型在所有 Int 上直接绑定形参 n',
-        note: '普通形参 `n` 直接出现在返回类型 `(grow(n) ~= n + 1)` 中，无需 const 泛型变通写法。',
-      },
       {
         id: 'subtyping',
         label: '子类型 <:',
@@ -244,7 +218,7 @@ task.run(host, task.Task.race[Int, Reply, Int, Int](open, timeout));`,
     ],
   },
   'zh-CN': {
-    title: '应用怎样把一行字写到终端？',
+    title: '一行字怎样写到终端？',
     lead: '纯函数 `->` 可以把消息排好版。写到终端要用运行时函数 `~>`。这个箭头本身不授予终端访问权限。',
     tabs: {
       arrowsLabel: '箭头纯度对比',
@@ -326,87 +300,45 @@ task.run(host, task.Task.race[Int, Reply, Int, Int](open, timeout));`,
   },
 };
 
-export const orbitAgentData: Record<
+export const orbitBandData: Record<
   HomepageLocale,
   {
-    fillLabel: string;
+    title: string;
+    lead: string;
+    prompt: string;
     candidates: {
       id: 'hole' | 'wrong' | 'right';
       expr: string;
-      stepTarget: 'signature' | 'implementation' | 'proof';
-      counterexample: boolean;
       verdict: string;
-      ok: boolean;
       detail: string;
     }[];
     cliHeading: string;
+    quickstart: string;
   }
 > = {
   en: {
-    fillLabel: 'Test candidate fill in grow:',
+    title: 'Leave a blank. Let the agent fill it.',
+    lead: 'Write the signature, specification and proof first, and leave the body as `@{}`. The compiler tells you whether each candidate fits.',
+    prompt: 'Choose what goes in the blank',
     candidates: [
-      {
-        id: 'hole',
-        expr: '@{}',
-        stepTarget: 'signature',
-        counterexample: false,
-        verdict: '✗ unsolved_hole',
-        ok: false,
-        detail: '`check` and `run` both reject any file with an open `@{}` hole.',
-      },
-      {
-        id: 'wrong',
-        expr: 'n + 2',
-        stepTarget: 'proof',
-        counterexample: true,
-        verdict: '✗ type_mismatch',
-        ok: false,
-        detail: 'Still returns `Int`, so an ordinary type checker passes—but `grows_by_one` rejects `n + 2 ~= n + 1`.',
-      },
-      {
-        id: 'right',
-        expr: 'n + 1',
-        stepTarget: 'proof',
-        counterexample: false,
-        verdict: '✓ checked · grow(41) = 42',
-        ok: true,
-        detail: 'Unfolding `grow(n)` matches both sides of `grow(n) ~= n + 1`, completing the proof.',
-      },
+      { id: 'hole', expr: '@{}', verdict: 'unsolved_hole', detail: '`spore check` and `spore run` both stop while the file still has a `@{}`.' },
+      { id: 'wrong', expr: 'n + 2', verdict: 'type_mismatch', detail: 'It still returns an `Int`, but the left side is now `n + 2`, so `refl(n + 1)` fails.' },
+      { id: 'right', expr: 'n + 1', verdict: 'no errors', detail: 'Both sides are `n + 1`, so the proof holds. `spore run` prints `42`.' },
     ],
-    cliHeading: 'Agent hole-check commands (no file writes until verified):',
+    cliHeading: 'An agent can check a candidate without changing the file:',
+    quickstart: 'Read the quickstart',
   },
   'zh-CN': {
-    fillLabel: '在 grow 函数体试填不同候选表达式：',
+    title: '先留空，再让 Agent 来填',
+    lead: '先写好签名、规格和证明，把函数体留成 `@{}`。每填一段候选代码，编译器都会告诉你合不合适。',
+    prompt: '选一段代码填进空位',
     candidates: [
-      {
-        id: 'hole',
-        expr: '@{}',
-        stepTarget: 'signature',
-        counterexample: false,
-        verdict: '✗ unsolved_hole',
-        ok: false,
-        detail: '只要文件里还有未填的 `@{}`，`spore check` 和 `spore run` 都拒绝通过。',
-      },
-      {
-        id: 'wrong',
-        expr: 'n + 2',
-        stepTarget: 'proof',
-        counterexample: true,
-        verdict: '✗ type_mismatch',
-        ok: false,
-        detail: '普通类型检查器只看返回值是 `Int` 就放行了；Spore 会在 `refl(n + 1)` 处精准拦截这个错实现。',
-      },
-      {
-        id: 'right',
-        expr: 'n + 1',
-        stepTarget: 'proof',
-        counterexample: false,
-        verdict: '✓ 验证通过 · grow(41) = 42',
-        ok: true,
-        detail: '展开 `grow(n)` 后等式两边同为 `n + 1`，`refl(n + 1)` 一次证毕。',
-      },
+      { id: 'hole', expr: '@{}', verdict: 'unsolved_hole', detail: '文件里还有 `@{}` 时，`spore check` 和 `spore run` 都会报错。' },
+      { id: 'wrong', expr: 'n + 2', verdict: 'type_mismatch', detail: '返回值仍是 `Int`，但等式左边变成了 `n + 2`，`refl(n + 1)` 通不过。' },
+      { id: 'right', expr: 'n + 1', verdict: 'no errors', detail: '等式两边都是 `n + 1`，证明通过。`spore run` 输出 `42`。' },
     ],
-    cliHeading: '编程 Agent 常用的不落盘验洞命令：',
+    cliHeading: 'Agent 可以先检查候选代码，不改动文件：',
+    quickstart: '打开入门教程',
   },
 };
 
@@ -606,12 +538,12 @@ export const etchBandData: Record<
   }
 > = {
   en: {
-    title: 'Equality proofs on real programs—not toy math alone',
+    title: 'Split the bytes anywhere, get the same text',
     lead: 'Use `~=` to state what stays the same when you split a byte stream or compile an arithmetic expression to stack instructions.',
     tabs: [
-      { id: 'utf8', label: 'Streaming UTF-8' },
+      { id: 'utf8', label: 'UTF-8 chunks' },
       { id: 'compiler', label: 'Stack compiler' },
-      { id: 'spec', label: 'Spec Discipline' },
+      { id: 'spec', label: 'Review the spec' },
     ],
     utf8: {
       prompt: 'Split UTF-8 bytes of “孢” (E5 AD A2) across reads:',
@@ -674,12 +606,12 @@ fn grows_by_one(n: Int)
     },
   },
   'zh-CN': {
-    title: '给真实程序写的相等证明，不止算“一加一”',
+    title: '字节从哪里拆开，结果都一样',
     lead: '把字节流拆成两段，或把算术表达式编成栈机指令，结果会变吗？用 `~=` 写出你要证明的等式。',
     tabs: [
-      { id: 'utf8', label: 'UTF-8 流式分块证明' },
+      { id: 'utf8', label: 'UTF-8 分块' },
       { id: 'compiler', label: '栈机编译器' },
-      { id: 'spec', label: '为什么仍要审规格' },
+      { id: 'spec', label: '规格要人审' },
     ],
     utf8: {
       prompt: '尝试把汉字「孢」的三个 UTF-8 字节（E5 AD A2）在不同位置拆成两次读取：',
@@ -752,20 +684,13 @@ export const verificationBandData: Record<
     boundaries: { heading: string; points: string[] }[];
     compareTitle: string;
     compareLead: string;
-    peers: {
-      friendKey: 'silk' | 'pip' | 'orbit' | 'ruler' | 'etch';
-      language: string;
-      focus: string;
-      summary: string;
-    }[];
+    compareLink: string;
     pathsTitle: string;
     paths: {
       title: string;
       detail: string;
       href: string;
     }[];
-    threadAlt: string;
-    threadCaption: string;
   }
 > = {
   en: {
@@ -813,46 +738,9 @@ export const verificationBandData: Record<
         ],
       },
     ],
-    compareTitle: 'Where Spore sits alongside neighboring languages',
-    compareLead:
-      'Look at the design trade-off represented by each S·P·O·R·E mascot compared to peers solving adjacent problems:',
-    peers: [
-      {
-        friendKey: 'silk',
-        language: 'Rust',
-        focus: 'Dependent return types',
-        summary:
-          'Closest syntax family (`fn`, braces), but Spore lets ordinary function parameters appear inside return types directly.',
-      },
-      {
-        friendKey: 'pip',
-        language: 'Blood',
-        focus: 'Services vs platforms',
-        summary:
-          'Blood lists required services on each function with `needs`. In Spore, the app selects a platform and imports its public API.',
-      },
-      {
-        friendKey: 'orbit',
-        language: 'Rattle',
-        focus: 'One surface vs two',
-        summary:
-          'Rattle separates executable Rattle code from AnTT proof specs; Spore writes programs, specifications, and proofs in one language.',
-      },
-      {
-        friendKey: 'ruler',
-        language: 'F*',
-        focus: 'Explicit evidence vs SMT',
-        summary:
-          'F* relies heavily on SMT automation; Spore reduces constants & scope evidence cleanly with explicit, predictable lemma calls.',
-      },
-      {
-        friendKey: 'etch',
-        language: 'Lean',
-        focus: 'Proofs in applications',
-        summary:
-          'Lean and Spore both express theorems as types. In Spore, you can prove a law about a pure function and use it in an app that gets I/O from a platform.',
-      },
-    ],
+    compareTitle: 'How Spore differs from nearby languages',
+    compareLead: 'Spore uses one language for programs, specifications and proofs. Rust, Lean, F*, Rattle and Blood each draw the line elsewhere.',
+    compareLink: 'Compare the languages',
     pathsTitle: 'Pick your path',
     paths: [
       {
@@ -876,8 +764,6 @@ export const verificationBandData: Record<
         href: 'https://docs.spore-lang.dev/reference/implementation-status/',
       },
     ],
-    threadAlt: 'Pip, Ruler, Orbit, Silk, and Etch standing side by side in smooth hand-inked 2D artwork.',
-    threadCaption: 'Pip · Ruler · Orbit · Silk · Etch — five companions across one unified language.',
   },
   'zh-CN': {
     verifyTitle: '从应用到宿主，追踪一次输出',
@@ -924,44 +810,9 @@ export const verificationBandData: Record<
         ],
       },
     ],
-    compareTitle: '在相近语言坐标系中的位置',
-    compareLead: '结合 S·P·O·R·E 五位伙伴代表的五项设计取舍，快速看清 Spore 与相邻语言的异同：',
-    peers: [
-      {
-        friendKey: 'silk',
-        language: 'Rust',
-        focus: '依值返回类型',
-        summary: '函数语法最相近（`fn`、花括号），但 Spore 允许返回类型直接引用普通形参的值。',
-      },
-      {
-        friendKey: 'pip',
-        language: 'Blood',
-        focus: '逐函数服务 vs 平台契约',
-        summary:
-          'Blood 在函数上用 `needs` 标明所需服务。Spore 应用在清单里选择平台，导入平台公开的接口。',
-      },
-      {
-        friendKey: 'orbit',
-        language: 'Rattle',
-        focus: '一门语言 vs 双表面语言',
-        summary:
-          'Rattle 用 Rattle 写程序、AnTT 写契约和证明；Spore 让程序、规格与证明共用同一种表面语言。',
-      },
-      {
-        friendKey: 'ruler',
-        language: 'F*',
-        focus: '可控证据推导 vs SMT 求解',
-        summary:
-          'F* 依赖外部 SMT 自动推导；Spore 自动归约常量并复用上下文证据，复杂引理显式可预测。',
-      },
-      {
-        friendKey: 'etch',
-        language: 'Lean',
-        focus: '应用里的证明',
-        summary:
-          'Lean 和 Spore 都能用类型表达定理。在 Spore 里，可以证明纯函数的性质，再把它用在通过平台读写数据的应用中。',
-      },
-    ],
+    compareTitle: 'Spore 和相近的语言有什么不同？',
+    compareLead: 'Spore 用同一种语言写程序、规格和证明。Rust、Lean、F*、Rattle 和 Blood 各有不同的取舍。',
+    compareLink: '查看语言对比',
     pathsTitle: '选择你的下一步',
     paths: [
       {
@@ -985,7 +836,5 @@ export const verificationBandData: Record<
         href: 'https://docs.spore-lang.dev/zh/reference/implementation-status/',
       },
     ],
-    threadAlt: '小邮、探探、小孢、阿织和墨尾并肩站在平滑手绘 2D 角色群像中。',
-    threadCaption: 'Pip · Ruler · Orbit · Silk · Etch — 共属同一门语言的五位伙伴。',
   },
 };

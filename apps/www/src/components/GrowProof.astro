@@ -62,7 +62,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
           />
         </svg>
       </button>
-      <!-- The code tour below provides the same four steps at the reader's pace. -->
+      <!-- The line below tells the same story at the reader's pace. -->
       <div class="lines" aria-hidden="true">
         <code class="function"><b>fn</b> <em>grow</em>(n: Int) -&gt; Int</code>
         <code class="function body">{'{ '}<span class="change"><span><mark>{'@{}'}</mark>{' }'}</span><span><em>n + <span class="amount">1</span></em>{' }'}</span></span></code>
@@ -112,8 +112,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
     step = index;
     paused = manual;
     const phase = growSteps[step];
-    const changed =
-      tour.querySelector('[value=proof]:checked') && tour.querySelector('.experiment :checked');
+    const changed = tour.querySelector('[value=wrong]:checked');
     frame.toggleAttribute('data-animated', !manual && !reduced.matches);
     speech.dataset.step = changed && phase === 'proof' ? 'conflict' : phase;
     orbit.dataset.pose = changed && phase !== 'signature' ? 'conflict' : phase;
@@ -139,11 +138,7 @@ const copy = homepageCopyByLocale[Astro.props.locale];
   });
   // Follow a reader's choices, but never autoplay the code they might be copying.
   tour.addEventListener('change', () => {
-    const choice = tour.querySelector<HTMLInputElement>('[name=step]:checked')!;
-    show(
-      growSteps.findIndex((id) => id === choice.value),
-      true,
-    );
+    show(tour.querySelector('[value=hole]:checked') ? 0 : growSteps.length - 1, true);
   });
   const start = () => show(reduced.matches ? growSteps.length - 1 : 0);
   reduced.addEventListener('change', () => (paused ? show(step, true) : start()));

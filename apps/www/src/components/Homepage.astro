@@ -5,12 +5,12 @@ import { release, version } from '../data/release.mjs';
 import SiteLayout from './SiteLayout.astro';
 import CopyButton from './CopyButton.astro';
 import EtchEqualityBand from './EtchEqualityBand.astro';
-import FactLedger from './FactLedger.astro';
 import GrowProof from './GrowProof.astro';
 import Icon from './Icon.astro';
 import Install from './Install.astro';
 import OrbitHolesBand from './OrbitHolesBand.astro';
 import PipPurityBand from './PipPurityBand.astro';
+import ProofLine from './ProofLine.astro';
 import RulerRefinementBand from './RulerRefinementBand.astro';
 import SilkSignatureBand from './SilkSignatureBand.astro';
 import VerificationAndPaths from './VerificationAndPaths.astro';
@@ -103,13 +103,30 @@ const copy = homepageCopyByLocale[locale];
       </div>
     </nav>
 
-    <FactLedger locale={locale} />
+    <ProofLine locale={locale} />
     <Install locale={locale} />
-    <SilkSignatureBand locale={locale} />
-    <PipPurityBand locale={locale} />
+
+    <section class="cast" aria-labelledby="cast-title">
+      <div class="wrap">
+        <h2 id="cast-title">{copy.castTitle}</h2>
+        <p>{copy.castLead}</p>
+        <img src="/friends-lineup.webp" alt={copy.castAlt} width="2172" height="724" loading="lazy" />
+      </div>
+    </section>
+
+    <div class="friend-pair">
+      <div class="wrap">
+        <SilkSignatureBand locale={locale} />
+        <PipPurityBand locale={locale} />
+      </div>
+    </div>
     <OrbitHolesBand locale={locale} />
-    <RulerRefinementBand locale={locale} />
-    <EtchEqualityBand locale={locale} />
+    <div class="friend-pair">
+      <div class="wrap">
+        <RulerRefinementBand locale={locale} />
+        <EtchEqualityBand locale={locale} />
+      </div>
+    </div>
     <VerificationAndPaths locale={locale} />
   </main>
 </SiteLayout>
@@ -212,9 +229,14 @@ const copy = homepageCopyByLocale[locale];
 
       let detectedId: string | null = null;
       if (firstTop <= probeY && lastBottom > probeY) {
+        let detectedTop = -Infinity;
         for (const section of sections) {
-          if (section.element.getBoundingClientRect().top <= probeY) {
+          const top = section.element.getBoundingClientRect().top;
+          if (top > probeY) continue;
+          // Side-by-side friends share a top: keep the one the reader chose, or the first.
+          if (top > detectedTop + 1 || section.id === currentId) {
             detectedId = section.id;
+            detectedTop = top;
           }
         }
       }
@@ -587,6 +609,64 @@ const copy = homepageCopyByLocale[locale];
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .cast {
+    /* The lineup is painted on this cream, so the section keeps it in both themes. */
+    background: #fef5e4;
+    color: #0f2e1f;
+    padding-top: clamp(3rem, 5vw, 4.5rem);
+    text-align: center;
+  }
+
+  .cast h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .cast h2:lang(zh) {
+    letter-spacing: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .cast p {
+    margin-top: 0.7rem;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: #244032;
+    text-wrap: balance;
+  }
+
+  .cast img {
+    display: block;
+    width: min(100%, 60rem);
+    height: auto;
+    margin: 0.5rem auto 0;
+  }
+
+  .friend-pair {
+    background: var(--paper);
+    padding-block: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .friend-pair > .wrap {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem clamp(2rem, 4vw, 3.5rem);
+  }
+
+  @media (max-width: 60rem) {
+    .friend-pair > .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .friend-pair > .wrap > :global(* + *) {
+      margin-top: 2.5rem;
+    }
   }
 
   @media (min-width: 48rem) and (max-width: 68rem) {

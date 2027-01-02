@@ -1,5 +1,6 @@
 ---
 import { Code } from 'astro:components';
+import FriendFeature from './FriendFeature.astro';
 import Icon from './Icon.astro';
 import InlineCode from './InlineCode.astro';
 import { friends } from '../data/friends';
@@ -17,278 +18,48 @@ const copy = friend[locale];
 const data = silkBandData[locale];
 ---
 
-<section id="silk" class="band-dark" aria-labelledby="silk-title">
-  <div id="subtyping" class="anchor-offset" aria-hidden="true"></div>
-  <div id="interpretation" class="anchor-offset" aria-hidden="true"></div>
-  <div class="wrap layout">
-    <div class="narrative">
-      <div class="mascot-lockup">
-        <div class="mascot-stage">
-          <img
-            class="mascot-img"
-            src={friend.portrait}
-            alt={copy.name}
-            width="512"
-            height="512"
-            loading="lazy"
+<FriendFeature locale={locale} friend={friend} title={data.title} lead={data.lead} aliases={['subtyping', 'interpretation']}>
+  <div class="bar">
+    <div class="tabs" role="radiogroup" aria-label={copy.feature}>
+      {data.tabs.map((tab, index) => (
+        <label>
+          <input
+            type="radio"
+            name="silk-tab"
+            value={tab.id}
+            checked={index === 0}
           />
-        </div>
-        <div class="mascot-meta">
-          <div class="mascot-line">
-            <span class="letter-badge">{friend.letter}</span>
-            <span class="mascot-name">{copy.name} · {friend.name}</span>
-            <span class="syntax-pill">{friend.syntax}</span>
-          </div>
-          <p class="mascot-quote">“{copy.quote}”</p>
-        </div>
-      </div>
-
-      <h2 id="silk-title">{data.title}</h2>
-      <p class="lead"><InlineCode text={data.lead} /></p>
-      <p class="story"><InlineCode text={copy.story} /></p>
-    </div>
-
-    <div class="workbench card-frame">
-      <div class="bar">
-        <div class="tabs" role="radiogroup" aria-label={copy.feature}>
-          {data.tabs.map((tab, index) => (
-            <label>
-              <input
-                type="radio"
-                name="silk-tab"
-                value={tab.id}
-                checked={index === 0}
-              />
-              <span>{tab.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div class="panels">
-        {data.tabs.map((tab) => (
-          <div class="panel" data-panel={tab.id}>
-            <div class="file-row">
-              <span>{tab.file}</span>
-              <span>Spore</span>
-            </div>
-            <div class="code-body scroll-area spore-code-dark">
-              <Code code={tab.code} lang={spore} theme="night-owl" wrap />
-            </div>
-            <div class="result-bar scroll-area">
-              <span class="status-tag">
-                <Icon name="ok" size={15} />
-                {tab.status}
-              </span>
-              <p><InlineCode text={tab.note} /></p>
-            </div>
-          </div>
-        ))}
-      </div>
+          <span>{tab.label}</span>
+        </label>
+      ))}
     </div>
   </div>
-</section>
+
+  <div class="panels">
+    {data.tabs.map((tab) => (
+      <div class="panel" data-panel={tab.id}>
+        <div class="file-row">
+          <span>{tab.file}</span>
+          <span>Spore</span>
+        </div>
+        <div class="code-body scroll-area spore-code-dark">
+          <Code code={tab.code} lang={spore} theme="night-owl" wrap />
+        </div>
+        <div class="result-bar scroll-area">
+          <span class="status-tag">
+            <Icon name="ok" size={15} />
+            {tab.status}
+          </span>
+          <p><InlineCode text={tab.note} /></p>
+        </div>
+      </div>
+    ))}
+  </div>
+</FriendFeature>
 
 <style>
-  .band-dark {
-    position: relative;
-    background: var(--forest);
-    color: var(--forest-ink);
-    padding-block: clamp(3.5rem, 6vw, 5.5rem);
-    border-bottom: 1px solid var(--forest-edge);
-  }
-
-  .anchor-offset {
-    position: relative;
-    top: -5rem;
-  }
-
-  .layout {
-    display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
-    align-items: start;
-    gap: clamp(2rem, 6vw, 5rem);
-  }
-
-  .mascot-lockup {
-    display: flex;
-    align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .mascot-stage {
-    position: relative;
-    width: 6.25rem;
-    height: 6.25rem;
-    flex: none;
-    display: grid;
-    place-items: end center;
-    background: radial-gradient(circle at 50% 60%, rgba(199, 222, 166, 0.14), var(--forest-deep) 78%);
-    border: 1px solid var(--forest-edge);
-    border-radius: 14px;
-    padding: 0.4rem;
-    overflow: hidden;
-  }
-
-  .mascot-stage img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .layout:has([value='subtyping']:checked) .mascot-stage img,
-  .layout:has([value='interpretation']:checked) .mascot-stage img {
-    transform: translateY(-2px) scale(1.04);
-  }
-
-  .mascot-meta {
-    min-width: 0;
-  }
-
-  .mascot-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
-    --tile-bg: var(--sprout-bright);
-    --tile-fg: #0f2e1f;
-    --tile-edge: #9ac066;
-  }
-
-  .mascot-name {
-    font-weight: 650;
-    font-size: 0.98rem;
-    color: var(--sprout-bright);
-  }
-
-  .syntax-pill {
-    color: var(--sprout);
-  }
-
-  .mascot-quote {
-    margin: 0.45rem 0 0;
-    font-size: 0.94rem;
-    color: var(--forest-ink-soft);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(1.7rem, 2.75vw, 2.3rem);
-    font-weight: 620;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-    color: var(--forest-ink);
-  }
-
-  h2:lang(zh) {
-    letter-spacing: 0;
-  }
-
-  .lead {
-    margin: 1rem 0 0;
-    font-size: 1.02rem;
-    line-height: 1.68;
-    color: var(--forest-ink-soft);
-    text-wrap: pretty;
-  }
-
-  .story {
-    margin: 0.85rem 0 0;
-    font-size: 0.93rem;
-    line-height: 1.65;
-    color: var(--sprout);
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--forest-edge);
-  }
-
-  .narrative :global(code),
-  .result-bar :global(code) {
-    color: var(--forest-ink);
-    background: var(--forest-deep);
-    padding: 0.08em 0.35em;
-    border: 1px solid var(--forest-edge);
-    border-radius: 5px;
-  }
-
-  .workbench {
-    display: flex;
-    flex-direction: column;
-    height: 26.5rem;
-    min-width: 0;
-    --frame-bg: var(--forest-deep);
-    --frame-edge: var(--forest-edge);
-    --frame-shadow: 0 16px 36px rgba(5, 13, 9, 0.45);
-  }
-
-  .bar {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--forest-edge);
-    background: var(--forest-panel);
-    padding: 0.3rem 0.95rem 0;
-  }
-
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-  }
-
-  .tabs label {
-    position: relative;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.6rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--forest-ink-soft);
-    padding-inline: 0.25rem;
-    border-bottom: 2.5px solid transparent;
-    margin-bottom: -1px;
-  }
-
-  .tabs input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-  }
-
-  .tabs label:has(:focus-visible) {
-    outline: 2px solid var(--sprout-bright);
-    outline-offset: -2px;
-  }
-
-  .tabs label:hover {
-    color: var(--forest-ink);
-  }
-
-  .tabs label:has(:checked) {
-    color: var(--sprout-bright);
-    border-bottom-color: var(--sprout-bright);
-  }
-
   .panels {
     display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .panel {
-    display: none;
-  }
-
-  .workbench:has([value='dependent']:checked) [data-panel='dependent'],
-  .workbench:has([value='subtyping']:checked) [data-panel='subtyping'],
-  .workbench:has([value='interpretation']:checked) [data-panel='interpretation'] {
-    display: flex;
-    flex-direction: column;
     flex: 1;
     min-height: 0;
   }
@@ -304,47 +75,15 @@ const data = silkBandData[locale];
     background: #0b1913;
   }
 
-  .code-body {
+  .panel {
+    display: none;
+  }
+
+  :global(.workbench):has([value='subtyping']:checked) [data-panel='subtyping'],
+  :global(.workbench):has([value='interpretation']:checked) [data-panel='interpretation'] {
+    display: flex;
+    flex-direction: column;
     flex: 1;
     min-height: 0;
-    padding: 1.1rem 1.25rem;
-    overflow: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .result-bar {
-    flex: none;
-    height: 6.4rem;
-    padding: 0.85rem 1.25rem 0.95rem;
-    border-top: 1px solid var(--forest-edge);
-    background: var(--forest-panel);
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .status-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font: 600 0.86rem/1.4 var(--font-code);
-    color: var(--sprout-bright);
-  }
-
-  .result-bar p {
-    margin: 0.4rem 0 0;
-    font-size: 0.9rem;
-    line-height: 1.58;
-    color: var(--forest-ink-soft);
-  }
-
-  @media (max-width: 56rem) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-    }
-
-    .workbench {
-      height: 25.5rem;
-    }
   }
 </style>

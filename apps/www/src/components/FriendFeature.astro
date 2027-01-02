@@ -1,0 +1,296 @@
+---
+import InlineCode from './InlineCode.astro';
+import type { friends } from '../data/friends';
+import type { HomepageLocale } from '../data/homepage-content';
+
+interface Props {
+  locale: HomepageLocale;
+  friend: (typeof friends)[number];
+  title: string;
+  lead: string;
+  /** Older links to a topic inside this feature. */
+  aliases?: string[];
+}
+
+const { locale, friend, title, lead, aliases = [] } = Astro.props;
+const copy = friend[locale];
+const titleId = `${friend.key}-title`;
+---
+
+<section id={friend.key} class="friend-feature" aria-labelledby={titleId}>
+  {aliases.map((id) => <div id={id} class="alias" aria-hidden="true"></div>)}
+  <div class="friend">
+    <img src={friend.portrait} alt={copy.name} width="512" height="512" loading="lazy" />
+    <div>
+      <p class="name">{copy.name}{copy.name !== friend.name && ` · ${friend.name}`} <span class="syntax-pill">{friend.syntax}</span></p>
+      <p class="quote">“{copy.quote}”</p>
+    </div>
+  </div>
+  <div class="intro">
+    <h2 id={titleId}><InlineCode text={title} /></h2>
+    <p class="lead"><InlineCode text={lead} /></p>
+  </div>
+  <div class="workbench card-frame"><slot /></div>
+</section>
+
+<style>
+  /* Two features share the rows of .friend-pair, which keeps their headings and code level. */
+  .friend-feature {
+    position: relative;
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    scroll-margin-top: 2rem;
+    color: var(--ink);
+  }
+
+  .alias {
+    position: absolute;
+    top: 0;
+    scroll-margin-top: 2rem;
+  }
+
+  .friend {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .friend img {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+    object-fit: contain;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.98rem;
+    font-weight: 650;
+  }
+
+  .syntax-pill {
+    color: var(--olive);
+  }
+
+  .quote {
+    margin-top: 0.3rem;
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+    font-weight: 620;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  h2:lang(zh) {
+    letter-spacing: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .lead {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .intro :global(code) {
+    color: var(--example);
+    background: var(--field);
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .workbench {
+    display: flex;
+    flex-direction: column;
+    height: var(--workbench-height, 30rem);
+    min-width: 0;
+    overflow: hidden;
+    --frame-bg: var(--forest-deep);
+    --frame-edge: var(--forest-edge);
+    color: var(--forest-ink);
+  }
+
+  /* Slotted panels: each feature chooses which one its checked radio reveals. */
+  .workbench :global(.bar) {
+    flex: none;
+    border-bottom: 1px solid var(--forest-edge);
+    background: var(--forest-panel);
+    padding: 0.3rem 0.95rem 0;
+  }
+
+  .workbench :global(.tabs) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+  }
+
+  .workbench :global(.tabs label) {
+    position: relative;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--forest-ink-soft);
+    padding-inline: 0.25rem;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .workbench :global(input) {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .workbench :global(label:has(:focus-visible)) {
+    outline: 2px solid var(--sprout-bright);
+    outline-offset: -2px;
+  }
+
+  .workbench :global(.tabs label:hover) {
+    color: var(--forest-ink);
+  }
+
+  .workbench :global(.tabs label:has(:checked)) {
+    color: var(--sprout-bright);
+    border-bottom-color: var(--sprout-bright);
+  }
+
+  .workbench :global(.subbar) {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 0.75rem;
+    padding: 0.65rem 1.25rem;
+    border-bottom: 1px solid #264233;
+    background: #0b1913;
+  }
+
+  .workbench :global(.subbar.stacked) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .workbench :global(.prompt) {
+    font-size: 0.86rem;
+    font-weight: 550;
+    color: var(--forest-ink-soft);
+  }
+
+  .workbench :global(.chips) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .workbench :global(.toggle-chip) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.1rem;
+    padding: 0.22rem 0.75rem;
+    border-radius: 999px;
+    font: 600 0.82rem/1.2 var(--font-code);
+    font-variant-numeric: tabular-nums;
+    color: var(--forest-ink-soft);
+    background: var(--forest-panel);
+    border: 1px solid var(--forest-edge);
+    cursor: pointer;
+    transition: background-color 140ms, border-color 140ms, color 140ms;
+  }
+
+  .workbench :global(.toggle-chip:has(:checked)) {
+    background: var(--sprout-bright);
+    border-color: var(--sprout-bright);
+    color: #0f2e1f;
+  }
+
+  .workbench :global(.toggle-chip.bad:has(:checked)) {
+    background: #ffba8b;
+    border-color: #ffba8b;
+    color: #24110b;
+  }
+
+  .workbench :global(.toggle-chip.warn:has(:checked)) {
+    background: #ffda81;
+    border-color: #ffda81;
+    color: #1f1705;
+  }
+
+  .workbench :global(.code-body) {
+    flex: 1;
+    min-height: 0;
+    padding: 1.05rem 1.25rem;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .workbench :global(.result-bar) {
+    flex: none;
+    height: 6.9rem;
+    padding: 0.8rem 1.25rem;
+    border-top: 1px solid var(--forest-edge);
+    background: var(--forest-panel);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .workbench :global(.result-bar.warn) {
+    background: #2b1814;
+    border-top-color: #8f4e37;
+  }
+
+  .workbench :global(.status-tag) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.35rem;
+    font: 600 0.86rem/1.4 var(--font-code);
+    color: var(--sprout-bright);
+  }
+
+  .workbench :global(.result-bar.warn .status-tag) {
+    color: #ffba8b;
+  }
+
+  .workbench :global(.result-bar p) {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.58;
+    color: var(--forest-ink-soft);
+  }
+
+  .workbench :global(.result-bar code) {
+    color: var(--forest-ink);
+    background: var(--forest-deep);
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--forest-edge);
+    border-radius: 5px;
+  }
+</style>
