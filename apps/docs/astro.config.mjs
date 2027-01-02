@@ -133,4 +133,9 @@ export default defineConfig({
       credits: false,
     }),
   ],
+  vite: {
+    optimizeDeps: {
+      exclude: ['@resvg/resvg-js'],
+    },
+  },
 });

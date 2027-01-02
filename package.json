@@ -30,10 +30,12 @@
     "versions:www": "pnpm exec wrangler versions upload --config apps/www/wrangler.jsonc",
     "versions:docs": "pnpm exec wrangler versions upload --config apps/docs/wrangler.jsonc",
     "versions:blog": "pnpm exec wrangler versions upload --config apps/blog/wrangler.jsonc",
-    "check": "pnpm check:brand && pnpm check:onboarding && pnpm check:installer && pnpm types && pnpm -r check",
+    "check": "pnpm check:brand && pnpm check:syntax && pnpm check:onboarding && pnpm check:installer && pnpm types && pnpm -r check",
     "check:brand": "node scripts/check-brand.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
     "check:onboarding": "node scripts/check-onboarding.mjs",
     "check:installer": "node scripts/check-installer.mjs",
+    "render:social": "node scripts/render-github-social.mjs",
     "check:workers": "pnpm -r exec wrangler deploy --dry-run --config wrangler.jsonc",
     "check:www": "pnpm types:www && pnpm --dir apps/www check",
     "check:docs": "pnpm types:docs && pnpm --dir apps/docs check",
@@ -44,7 +46,13 @@
     "pre-commit:uninstall": "mise exec -- prek uninstall"
   },
   "devDependencies": {
+    "@fontpkg/source-han-sans-sc": "2.5.0",
+    "@fontsource/iosevka": "5.2.5",
+    "@resvg/resvg-js": "2.6.2",
     "@types/node": "^25.6.0",
+    "satori": "0.18.4",
+    "shiki": "4.8.3",
+    "subset-font": "2.5.0",
     "wrangler": "^4.88.0"
   }
 }

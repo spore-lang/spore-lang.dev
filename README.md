@@ -26,7 +26,9 @@ The main site builds the [browser playground](apps/www/playground/README.md) wit
 - `pnpm dev:docs` - start `apps/docs`.
 - `pnpm dev:blog` - start `apps/blog`.
 - `pnpm types` - regenerate ignored Worker binding/runtime types for all apps.
-- `pnpm check` - check branding and onboarding, regenerate Worker types and run Astro static checks across all apps.
+- `pnpm check` - check branding, syntax highlighting, and onboarding, regenerate Worker types and run Astro static checks across all apps.
+- `pnpm check:syntax` - verify Spore/bash Shiki tokenization, OG card highlighting, and Astro `<pre><code>` usage.
+- `pnpm run render:social` - render the `1280x640` GitHub social preview PNG using the shared OG renderer.
 - `pnpm check:onboarding` - compare both getting started guides and agent prompts with the pinned installer and complete example.
 - `pnpm check:blog` - run static checks for `apps/blog`.
 - `pnpm build` - build all sites in the workspace.
@@ -89,7 +91,13 @@ Runtime webfonts are delivered from pinned jsDelivr package URLs so the sites ca
 
 The homepage and docs share `shared/preferences/fonts.css`. They use local fonts for Chinese and request only Latin UI and ASCII code subsets from the CDN. The blog also loads pre-split Chinese webfonts.
 
-`apps/blog` OG image generation no longer depends on host system fonts. It subsets vendored `Source Han Sans SC` OTF assets during build so CI and local builds render the same glyph set deterministically.
+`apps/blog`, `apps/www`, and `apps/docs` OG image generation no longer depends on host system fonts. They subset vendored `Source Han Sans SC` and `Iosevka` assets via `shared/og/fonts.mjs` during build so CI and local builds render identical glyphs and Shiki token colors deterministically.
+
+### Syntax highlighting and OG cards
+
+- Markdown and Astro `<Code>` blocks use `shared/syntax/shiki.mjs` (synced from `spore-lang/hypha`).
+- Satori OG cards and scripts use `shared/syntax/highlight.mjs` (`satoriCodeBlock`) and `shared/og/cards.mjs`, compiled into `og-en.png` and `og-zh.png` at build time for `www` and `docs`.
+- `pnpm check:syntax` enforces token-color diversity on Spore/bash snippets and rejects unhighlighted `<pre><code>` blocks in Astro templates.
 
 ## Repository standards
 
@@ -113,6 +121,6 @@ Keep installation, application and platform guides in both languages under `apps
 
 Run `node scripts/sync-stdlib.mjs /path/to/spore` with the verified release binary matching `apps/www/src/data/release.mjs`. This reads one bilingual `spore doc` export and rewrites the four module pages in each language under `reference/stdlib/`. Commit them together so the site builds without a compiler or network access to the release. Keep the hand-written overview in each `index.md`. Fix signatures, docstrings and translations in the [standard library](https://github.com/spore-lang/spore/tree/main/stdlib), not in generated Markdown.
 
-## Blog drafts
+## Blog posts
 
-The blog hosts the imported `vision`, `roadmap`, and `implementation` Spore draft series under `apps/blog/src/data/blog/zh/spore/`. Those blog drafts remain marked `draft: true`, so they stay private in production while remaining available for iterative writing in local development.
+Published bilingual blog essays live under `apps/blog/src/data/blog/` (`en`) and `apps/blog/src/data/blog/zh/` (`zh`). Mark work-in-progress posts `draft: true` while drafting locally so they remain hidden in production builds.
