@@ -23,10 +23,10 @@ The [streaming UTF-8 decoder](https://github.com/spore-lang/spore/blob/v0.0.1-al
 - [Architecture comparisons with Roc and other languages](/runtime-primitives/design-comparisons/): compare Spore's runtime boundary, stackless tasks, Platforms, and host ABI direction against Roc and peer languages.
 - [Implementation and verification](/reference/implementation-status/): distinguish the release, compiler and formal model.
 - [Subtype relations](/reference/subtype-relations/): read an inheritance declaration and follow a specialized method.
-- [Cyclic types and recursive graphs](/reference/cyclic-types/): declare explicit `cyclic type` data, construct safe graphs with `rec { ... }`, and reclaim cycles via SCC reference counting.
+- [Cyclic types and recursive graphs](/reference/cyclic-types/) describes a proposal for `cyclic type` and `rec { ... }`.
 - [Docstrings and translations](/reference/docstrings-i18n/): document a public definition and keep translations current.
 - [Early exit with guard and return](/reference/control-exit/): flatten precondition checks, return from control positions, and preserve proofs.
-- [Memory model and ByteArray](/reference/memory-and-bytes/): separate `Ref` and `HostHandle` effects from pure copy-on-write `ByteArray` and `bytes` codecs.
+- [Byte buffers, snapshots and binary output](/reference/memory-and-bytes/) shows how to patch a fixed-width field, preserve its old value and write raw bytes.
 - [Language specification](https://github.com/spore-lang/spore-spec): check the rule or conformance case that defines expected behavior.
 - [Language comparisons](https://github.com/spore-lang/spore#how-spore-compares): compare how seven languages express requirements.
 - [Design history](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md): follow changes in direction and the reasons behind them.

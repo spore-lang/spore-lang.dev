@@ -1,9 +1,11 @@
 ---
-title: Cyclic types and recursive graphs
-description: Declare explicit non-inductive cyclic types, construct recursive graphs safely with rec { ... }, and reclaim whole cycles deterministically via SCC reference counting.
+title: Proposal for cyclic types and recursive graphs
+description: Explore the proposed construction and reclamation rules for cyclic types and recursive graphs.
 sidebar:
   order: 8
 ---
+
+> This page describes the design in [compiler #374](https://github.com/spore-lang/spore/pull/374) and [specification #123](https://github.com/spore-lang/spore-spec/pull/123). Its examples and reclamation rules apply to that proposal. Spore `v0.0.1-alpha.6` does not support `cyclic type` or `rec { ... }`.
 
 Spore keeps ordinary `type` declarations strictly acyclic and inductive so values are reclaimed deterministically as soon as their reference count reaches zero. When a domain genuinely needs finite self-referential structures — such as circular buffers, state graphs, or closures tied to the nodes they inspect — Spore makes cyclicity explicit at both the type level (`cyclic type`) and construction site (`rec { ... }`).
 

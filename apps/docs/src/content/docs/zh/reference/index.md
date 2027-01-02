@@ -23,10 +23,10 @@ spore doc -f html -o stdlib.html
 - [架构对比：Spore、Roc 与其他语言](/zh/runtime-primitives/design-comparisons/)：对比 Spore 与 Roc（及 Rust、Go 等语言）在运行时、协程、Platform 与宿主 ABI 上的差异。
 - [实现与验证](/zh/reference/implementation-status/)：如何区分发行版、编译器实现和形式化模型？
 - [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
-- [可循环类型与递归图构造](/zh/reference/cyclic-types/)：如何声明 `cyclic type`、使用 `rec { ... }` 构建带环图并用 SCC 引用计数确定性回收？
+- [可循环类型与递归图提案](/zh/reference/cyclic-types/)介绍开发中的 `cyclic type` 和 `rec { ... }`。
 - [文档注释与翻译](/zh/reference/docstrings-i18n/)：如何为公开定义编写文档并同步译文？
 - [使用 guard 与 return 提前返回](/zh/reference/control-exit/)：如何用守卫语句展平前置检查、从控制位置提前返回并保留证明性质？
-- [内存模型与字节数组](/zh/reference/memory-and-bytes/)：为什么 `~>` 原语收敛为 `Ref` 与 `HostHandle`，以及纯函数 `ByteArray` 与 `bytes` 如何就地写时复制？
+- [字节缓冲区、快照与二进制输出](/zh/reference/memory-and-bytes/)演示如何修改一个定宽字段、保留旧值并输出原始字节。
 - [语言规范](https://github.com/spore-lang/spore-spec)：哪条规则或符合性案例规定了预期行为？
 - [语言对比](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md#与其他语言对比)：其他七门语言怎样表达同一类要求？
 - [设计演进](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md)：语言为什么改变设计方向？

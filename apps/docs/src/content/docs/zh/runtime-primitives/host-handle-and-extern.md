@@ -51,7 +51,7 @@ pub type HandleResult[A: Type] {
 
 1. **只能由宿主签发**：用户源码不能用记录语法伪造（`HostHandle {}` 会被类型检查静态拒绝）。
 2. **所有受句柄操作必须可失效**：接收 `HostHandle` 的私有宿主操作必须返回 `HandleResult[A]`（其中 `A` 是可跨界的普通数据）。即使宿主内部复用了同一个槽位编号，通过所有者、代次与存活检查，旧句柄再次调用时仍会安全返回 `HandleResult.StaleHandle`。
-3. **非 Kan 载体但无环**：`HostHandle` 被排除在 Kan 载体之外（`non_kan_carrier`），不能用作 `Path` 运输目标；但它本身无环且不含闭包，因此可以放入 `Ref[HostHandle]` 中以便跟踪当前有效租约。
+3. **在单元中保存句柄。** `HostHandle` 不能作为 `Path` 的载体。alpha.6 的 `Ref[HostHandle]` 可以记录当前租约。把句柄存入单元不会延长租约，使用时仍须通过宿主检查。
 
 保存、复制或转移 `HostHandle` 并不能保证日后一定可用；每一次读写都由宿主重新核验当前租约是否仍旧有效。
 

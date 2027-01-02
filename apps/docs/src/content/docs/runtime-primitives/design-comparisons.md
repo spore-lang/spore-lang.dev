@@ -10,7 +10,7 @@ Spore combines four architectural choices that rarely appear together:
 
 - A two-point static `Purity` boundary (`->` vs. `~>`) with embedded dependent types and cubical proofs.
 - Stackless pure inductive `Task` and `Machine` descriptions executed by a shared scheduler.
-- Deterministic reference-counted memory without a tracing garbage collector.
+- In `v0.0.1-alpha.6`, `Ref[A]` and `ByteBuffer` provide shared mutable state.
 - Capability-audited Platforms built around a closed host boundary.
 
 For side-by-side source code examples comparing Spore against Rust, Roc, Koka, Rattle, Bend, F*, MoonBit, Agda, and Lean 4, visit the [language comparisons index](https://spore-lang.dev/compare/). For the difference between overlapping I/O and splitting a pure computation across CPU cores or a GPU, see [parallel computing in Bend and Spore](https://spore-lang.dev/compare/bend/).
@@ -23,7 +23,7 @@ The table below contrasts how six language designs handle purity, async suspensi
 
 | Language / family | Effect & purity boundary | Coroutine / async model | Memory management | Host & FFI boundary |
 | --- | --- | --- | --- | --- |
-| **Spore** | Two-point `Purity` lattice (`->`, `~>`, `-[p]->`) with total `->` (`S-termination`) | Stackless pure inductive `Task` tree (`task { ... }` / `await`) + `Machine` + shared runtime scheduler | Deterministic RC + `RC == 1` COW + acyclic `Ref[A]` + SCC blocks for `cyclic type` / `rec` | Closed host data channel (`pub extern fn`), generation-checked `HostHandle`, `spore audit` |
+| **Spore** | Two-point `Purity` lattice (`->`, `~>`, `-[p]->`) with total `->` (`S-termination`) | Stackless pure inductive `Task` tree (`task { ... }` / `await`) + `Machine` + shared runtime scheduler | `Ref[A]` and `ByteBuffer` operations require `~>`. Snapshots are `List[Byte]` values | Closed host data channel (`pub extern fn`), generation-checked `HostHandle`, `spore audit` |
 | **Roc** | Platform-defined effects (`!`), total/pure functions without explicit proof terms | Scheduled by each Platform host rather than one language-wide `Task` tree | Reference counting + `RC == 1` opportunistic COW; host supplies `roc_alloc` / `roc_dealloc` | C ABI `RocOps` context, shared `RocStr`/`RocList` layouts, `roc glue`, surgical linker |
 | **Rust** | Ownership, lifetimes, and unsafe boundaries rather than pure-vs-effect function arrows | Compiler-generated flat `Future` state machines (`async fn`, stackless, multi-executor) | Compile-time ownership and affine borrowing (deterministic drops, zero GC) | Direct C ABI (`extern "C"`), arbitrary pointers inside `unsafe`, no capability audit graph |
 | **Go (and stackful runtimes)** | Side effects allowed everywhere; no type-level pure subset | Stackful green threads (`go` / goroutines) with growable stacks and preemption | Concurrent tracing garbage collector | Runtime-managed C FFI bridge with stack/scheduler coordination overhead and GC pinning rules |
@@ -43,7 +43,7 @@ Spore and [Roc](https://www.roc-lang.org/docs/stable/langref/platforms/) share c
 
 1. **Type system and embedded proofs**: Roc uses Hindley-Milner inference with structural records, tag unions, and abilities designed for ergonomic application code. Spore includes universe-polymorphic dependent types (`Type@<u>`), `when` refinements, propositional `Id` (`~=`), cubical `Path` (`~~`), and four hard isolation rules in [`S-purity`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-purity) that exclude `~>`, `Ref[A]`, and `HostHandle` from Kan transport and function extensionality.
 2. **Purity and termination contract**: Roc marks effectful functions with `!` and leaves termination unchecked at the type level. Spore's `Purity` lattice orders `Pure <= Runtime` with `[p: Purity]` polymorphism, enforces termination on every `->` function ([`S-termination`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-termination)), and keeps `~>` bodies out of compile-time reduction.
-3. **Mutable state and cyclic data**: Both languages optimize pure immutable values with `RC == 1` in-place updates. Rather than routing all mutable state through Platform host effects, Spore splits mutability and graphs explicitly: bulk byte buffers stay pure via copy-on-write `ByteArray` (`->`), shared in-process mutation lives inside statically acyclic `Ref[A]` (`~>`), and immutable cyclic graphs use `cyclic type` + `rec { ... }` reclaimed as strongly connected component (SCC) blocks.
+3. **State inside a process.** Spore alpha.6 uses `Ref[A]` to share one value and `ByteBuffer` to update a fixed-size region. Both require `~>`. A pure function can consume a [snapshot of the bytes](/reference/memory-and-bytes/).
 4. **Async scheduling and resource cleanup**: In Roc, each Platform decides whether I/O is blocking, callback-driven, or concurrent, and defines its own cancellation behavior. Spore builds one standard inductive vocabulary (`Task[Req, Reply, A]`, `Cleanup[Req, Reply]`, and `Machine[S, Event, Cmd]`) executed by one shared stackless scheduler (`task.run`, `Driver`, and `Ticket`) so [`S-task`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-task) and [`D-task`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#d-task) guarantee atomic `Bracket` cleanup (`CancelOutcome.AlreadyCompleted`) and scoped `Race`/`All` cancellation uniformly across hosts.
 
 ## Spore Platform vs. Roc Platform and host C ABI
@@ -66,7 +66,7 @@ Exposing `RocStr`, `RocList`, and user ADT memory layouts over the C ABI gives R
 
 - **Cross-FFI reference-count ownership errors**: Passing nested lists or strings between Roc and a foreign host requires the host side (`roc glue` / `roc_std`) to match every reference-count increment, decrement, and uniqueness check (`RC == 1` COW); mismatches trigger double-frees or silent leaks.
 - **Compiler representation coupling**: Changing an internal reference-count header, small-string flag, or tag discriminant breaks every precompiled platform binary and requires regenerating glue headers across all host languages.
-- **Loss of verification boundaries**: Exposing arbitrary aggregate heap pointers across FFI weakens static guarantees around acyclic `Ref`, `HostHandle` leases, and `spore audit` reachability.
+- **Resource permissions.** Raw heap pointers make it harder to check handle generations and permissions and to track external operations with `spore audit`.
 
 ### Spore's current ABI status and C ABI SDK direction
 
@@ -89,4 +89,4 @@ Spore's design achieves clean static reasoning, verified cancellation, and small
 
 - **Higher ergonomics overhead in async business logic**: Because every continuation inside `task { ... }` must be `->`, programs cannot trigger ad hoc `Ref` mutations or debug I/O mid-block without declaring protocol requests, and unbounded service loops must be written explicitly as `task.Machine` state machines.
 - **Per-step allocations in `task.run`**: Unlike Rust's inline `Future` state machines, `Task` trees and `next` closures allocate nodes on the heap per suspension point and use a shared runtime dispatcher, favoring coarse I/O orchestration over microsecond in-memory coroutines.
-- **Explicit data crossing instead of zero-copy C structs**: Keeping `Abi` / `DataValue` closed avoids cross-language RC corruption, at the cost of explicit encoding or byte-channel copying when integrating existing C/C++ libraries—a cost that pure COW `ByteArray` and length-delimited byte views help keep bounded.
+- **Transfer costs.** Encoding data for a C or C++ library and passing it through a byte channel can require copying. Batch small writes into one payload to reduce the number of host calls.
