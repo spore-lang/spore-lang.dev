@@ -1,11 +1,11 @@
 ---
-title: Ref acyclic mutable cells
-description: Understand Ref[A] signatures, left-to-right evaluation, why element types must be statically acyclic for deterministic reference counting, and when to prefer pure alternatives.
+title: Shared mutable cells with Ref
+description: Try aliases, evaluation order and nested references in Spore alpha.6, and choose between a cell, a buffer and a host handle.
 sidebar:
   order: 3
 ---
 
-`builtin.Ref[A]` is Spore's in-process mutable storage cell. Every operation on `Ref` uses the runtime arrow `~>` so shared state changes stay ordered and excluded from pure compile-time reasoning. See the [standard library entry](/reference/stdlib/builtin/) and [`D-ref`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#d-ref) for the full definitions.
+`builtin.Ref[A]` stores one value that several callers can read and update. Creating, reading and updating a cell all require the runtime arrow `~>`. See the [builtin reference](/reference/stdlib/builtin/).
 
 ## Primitive interface
 
@@ -19,17 +19,17 @@ pub primitive type@<u> Ref[A: Type@<u>] {
 }
 ```
 
-You cannot construct a `Ref` using record syntax (`Ref {}`) or declare your own `primitive` copy of it; all allocation, reads, and writes go through these three entry points.
+Create a cell with `Ref.new`. The compiler rejects a record literal such as `Ref {}`.
 
 ## Dynamic semantics
 
-Each operation follows strict left-to-right call-by-value order:
+All three operations evaluate their arguments from left to right.
 
 1. **`Ref.new(initial)`** evaluates `initial` once, allocates a fresh cell initialized with that value, and returns a handle to the cell. Two allocations are always isolated: writing to one never affects another.
 2. **`Ref.get(cell)`** evaluates `cell` once and returns the value currently stored in that cell.
 3. **`Ref.set(cell, value)`** evaluates `cell` first, evaluates `value` second, replaces the cell's contents with `value`, and returns `()`.
 
-When aliases to the same cell are passed across functions or captured in closures, every read and write observes mutations in actual execution order:
+Functions and closures that share a cell see the value of its most recent write.
 
 ```spore
 fn bump(cell: Ref[Int], delta: Int) ~> Int {
@@ -57,24 +57,25 @@ fn alias() ~> Int {
 
 Calling `isolated()` evaluates to `1520`, while `alias()` evaluates to `57` (`a` is `5` and `b` is `7`). Notice that creating the closure `step` captures `same` without running `bump` until `step()` is called.
 
-## Acyclic elements and deterministic reclamation
+## Nested references
 
-Spore manages memory deterministically by reference counting without a tracing garbage collector. If a mutable `Ref[A]` could store closures, another `Ref`, or cyclic data, writing a handle back into its own reachable heap could create an uncollectable cycle.
+In `v0.0.1-alpha.6` a cell can hold another reference. Save this as `cell.sp`.
 
-To prevent mutable reference cycles and allow unreachable cells and overwritten values to drop as soon as their last reference disappears, [`S-purity`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-purity) constrains `Ref[A]` elements to statically **acyclic data** (checked structurally through generic arguments and fields):
+```spore
+fn main() ~> Int {
+    let a = Ref.new(1);
+    let b = Ref.new(a);
+    Ref.set(Ref.get(b), 7);
+    Ref.get(a)
+}
+```
 
-| Status in `Ref[A]` | Types covered |
-| --- | --- |
-| **Allowed** (acyclic data) | Pure scalar and text primitives (`Int`, `Rat`, `Scalar`, `Str`, `numeric.*`), `ByteArray`, `HostHandle`, `Id`, `Type@<u>`, refinement types (`when (C)`), tuples and dependent pairs, and records or inductives whose reachable non-erased fields are acyclic (`erased field` values do not enter runtime storage) |
-| **Rejected** (can form cycles or non-Kan closures) | `Ref` itself (`Ref[Ref[Int]]`), any function arrow (`->`, `~>`, `-[p]->`), `Array[A]` (which carries a lookup function field), `Path` and dimension types, and `cyclic type` declarations or records reaching them |
+Run `spore run --script cell.sp` to get `7`. The reference returned by `Ref.get(b)` points to the same cell as `a`, so the write is visible through `a`.
 
-Because `Ref[A]` is excluded from Kan carriers (`non_kan_carrier`), you can prove propositional equality (`~=`) about equal cell references via `Id`, yet you cannot form a cubical `Path[Ref[Int], a, b]` or transport across mutable references.
+[Compiler #368](https://github.com/spore-lang/spore/pull/368) and [specification #119](https://github.com/spore-lang/spore-spec/pull/119) propose restricting cell contents to rule out reference cycles. Alpha.6 accepts nested references and function values. Avoid relying on a particular reclamation time.
 
-## Choosing between `Ref[A]` and alternatives
+## Choosing a representation
 
-Reach for `Ref[A]` only when multiple control paths or closures in a `~>` computation must share and observe updates to the same identity:
-
-- **Use pure state passing (`->`)** when state flows linearly from input to output, such as folds, parsers, and `task.Machine` transitions. Pure values work inside proofs and require no `~>` viral signatures.
-- **Use value-semantic `ByteArray` (`->`)** for binary protocols, serialization, and byte buffers; unique ownership (`RC == 1`) avoids copying without exposing mutable aliases.
-- **Use `HostHandle` (`~>`)** when the underlying state lives inside the embedding host (files, timers, sockets) rather than Spore memory.
-- **Use `Ref[A]` (`~>`)** for genuine shared in-process state such as counters, caches of acyclic data, or coordinator state shared across closures inside an imperative `~>` workflow.
+- Use `Ref[A]` when several callers need to observe changes to the same counter or other shared state.
+- Use [`ByteBuffer`](/reference/memory-and-bytes/) for updates at offsets in a fixed-size region. Take a snapshot to pass the result to a pure function.
+- Return a new value when state flows from input to output. Use [`HostHandle`](/runtime-primitives/host-handle-and-extern/) for a resource owned by the host.

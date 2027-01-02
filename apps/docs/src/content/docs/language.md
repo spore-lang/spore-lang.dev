@@ -222,5 +222,5 @@ Restore `~>`. Add a third call to `receive` with two full trays of three rows an
 - [Use the tools](/tooling/) to inspect diagnostics and format your file.
 - Look up `List.fold_left` and `Ref` in the [standard library](/reference/stdlib/).
 - Flatten precondition checks with [guard and return](/reference/control-exit/).
-- Read the [memory model and `ByteArray` reference](/reference/memory-and-bytes/) for `Ref`, `HostHandle`, and pure `bytes` codecs.
+- Try `ByteBuffer` in alpha.6 and send four bytes with `basic-cli` in [Byte buffers, snapshots and binary output](/reference/memory-and-bytes/).
 - [Build an application](/applications/) to take input from outside the program.

@@ -1,9 +1,11 @@
 ---
-title: 可循环类型与递归图构造
-description: 了解如何通过 cyclic type 显式声明非归纳可循环类型、使用 rec { ... } 安全构建带环图与闭包，以及运行时按 SCC 引用计数整块回收。
+title: 可循环类型与递归图提案
+description: 了解 cyclic type 与 rec 块提案中的递归图构造和回收规则。
 sidebar:
   order: 8
 ---
+
+> 本页介绍[编译器 #374](https://github.com/spore-lang/spore/pull/374) 与[规范 #123](https://github.com/spore-lang/spore-spec/pull/123) 中的设计。`v0.0.1-alpha.6` 尚不支持 `cyclic type` 和 `rec { ... }`。本页示例和回收规则仅适用于提案。
 
 Spore 的普通 `type` 严格保持无环与归纳结构，引用计数归零即可确定性释放，从而避免引入全局停顿的追踪式垃圾回收。当业务确实需要有限自引用图结构（如环形链表、带父子/邻接互指的图节点、或捕获所属节点的回调闭包）时，Spore 在类型声明（`cyclic type`）与构造边界（`rec { ... }`）两个层面将“成环”显式圈定。
 

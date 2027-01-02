@@ -51,7 +51,7 @@ pub type HandleResult[A: Type] {
 
 1. **Issued only by the host**: user code cannot construct one directly (`HostHandle {}` is rejected by type checking).
 2. **Every operation can go stale**: every private host operation accepting a `HostHandle` must return `HandleResult[A]`, where `A` is supported cross-boundary data. Even if the host reuses an internal slot index, checking the handle's owner, generation, and liveness ensures old copies return `HandleResult.StaleHandle` rather than reading the new resource.
-3. **Excluded from `Path`, allowed in `Ref`**: `HostHandle` is excluded from Kan carriers (`non_kan_carrier`), so it cannot be transported along `Path` dimensions. However, unlike closures or nested `Ref`, `HostHandle` is acyclic and permitted inside `Ref[HostHandle]` when an application needs mutable state holding a current lease.
+3. **Store the current handle in a cell.** `HostHandle` cannot serve as a `Path` carrier. In alpha.6, `Ref[HostHandle]` can track the current lease. Storing a handle in a cell leaves its lifetime unchanged. The host still checks the lease on use.
 
 Holding or duplicating a `HostHandle` never grants a guarantee that future calls will succeed; the host decides liveness on each operation.
 

@@ -10,7 +10,7 @@ Spore 把四项很少同时出现的设计拼在了一起：
 
 - 用二值静态类别 `Purity`（`->` 与 `~>`）隔离纯计算与运行时效应，同时内建依值类型与立方路径证明；
 - 用无栈纯归纳数据 `Task` / `Machine` 描述异步与状态机，并交由统一调度器执行；
-- 无追踪式 GC，采用确定性引用计数（纯值 + `RC == 1` 原地 COW `ByteArray` + 静态无环 `Ref[A]` + SCC 整块回收 `cyclic type` / `rec`）；
+- 在 `v0.0.1-alpha.6` 中，使用 `Ref[A]` 和 `ByteBuffer` 共享可变状态。
 - 采用可做静态能力审计的 Platform，并在宿主边界使用封闭数据类型通道。
 
 如果想看具体源码级并排对比（Rust、Roc、Koka、Rattle、F*、MoonBit、Agda、Lean 4），可访问主站的 [语言对比索引](https://spore-lang.dev/zh/compare/)。本页专门聚焦**运行时原语、协程/异步模型、Platform 架构与宿主 C ABI 设计**，重点对照直接启发过 Spore 的 [Roc](https://github.com/roc-lang/roc)。
@@ -21,7 +21,7 @@ Spore 把四项很少同时出现的设计拼在了一起：
 
 | 语言 / 流派 | 纯度与效应边界 | 协程 / 异步模型 | 内存管理模型 | 宿主与 FFI 边界 |
 | --- | --- | --- | --- | --- |
-| **Spore** | 二值 `Purity` 格（`->` / `~>` / `-[p]->`），纯函数强制可证终止（`S-termination`） | 无栈纯归纳 `Task` 树（`task { ... }` / `await`）+ `Machine` + 共享无栈调度器 | 确定性 RC + `RC == 1` COW + 无环 `Ref[A]` + SCC 整块回收 | 封闭跨界数据通道（`pub extern fn`）、`HostHandle` 代次租约、`spore audit` 审计 |
+| **Spore** | 二值 `Purity` 格（`->` / `~>` / `-[p]->`），纯函数强制可证终止（`S-termination`） | 无栈纯归纳 `Task` 树（`task { ... }` / `await`）+ `Machine` + 共享无栈调度器 | `Ref[A]` 和 `ByteBuffer` 的读写要求 `~>`，快照为 `List[Byte]` | 封闭跨界数据通道（`pub extern fn`）、`HostHandle` 代次租约、`spore audit` 审计 |
 | **Roc** | 平台定义效应（`!` 标记），无内嵌证明项与 `Path` 立方约束 | 由各个 Platform 宿主自行实现调度与事件循环，无统一 `Task` 树 | 引用计数 + `RC == 1` 原地 COW；分配器由宿主通过 `RocOps` 供给 | C ABI `RocOps` 上下文表、暴露 `RocStr`/`RocList` 内存布局、`roc glue`、外科手术式链接 |
 | **Rust** | 所有权、借用检查与 `unsafe` 边界，不区分编译期可证终止纯箭头 | 编译器生成扁平内联 `Future` 状态机（无栈协程，多执行器生态） | 编译期仿射所有权与借用检查（确定性析构，零 GC） | 直接裸指针 C ABI（`extern "C"`），`unsafe` 边界内无静态能力追踪图 |
 | **Go 等有栈运行时** | 所有函数皆可带副作用，无语言级纯核心子集 | 有栈绿色线程（goroutine），支持动态扩容栈与抢占调度 | 并发追踪式垃圾收集器 | 由运行时桥接 C FFI（如 cgo），跨边界有切栈与 GC pin 开销 |
@@ -41,7 +41,7 @@ Spore 在立项架构上明确吸收过 [Roc Platform](https://www.roc-lang.org/
 
 1. **类型系统与语言内证明**：Roc 采用面向日常应用开发的 Hindley-Milner 推导、结构化记录/标签联合与 Abilities；Spore 则把宇宙多态依值类型（`Type@<u>`）、精化类型（`when`）、同一类型 `Id`（`~=`）和立方路径 `Path`（`~~`）直接内置到编译器核心，并用 [`S-purity`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-purity) 四条隔离规则把 `~>`、`Ref[A]`、`HostHandle` 严格挡在 Kan 载体与函数外延性之外。
 2. **纯度格与终止性边界**：Roc 用 `!` 标记副作用函数，但不要求纯函数在类型层可证终止。Spore 用静态 `Purity` 半格（`Pure <= Runtime` 与 `[p: Purity]` 多态）配合 [`S-termination`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-termination)，要求所有 `->` 函数必须可证终止（结构递减或显式 `decreases`），而将未证终止递归和 I/O 一并收口到 `~>`。
-3. **可变状态与循环数据拆分**：两者都用 `RC == 1` 就地写时复制优化纯容器。Roc 倾向让可变性停留在宿主效应里；Spore 则显式划出三层分工：二进制字节序列收敛为纯值语义 `ByteArray`（`->` + COW）、进程内显式可变共享收敛为静态无环 `Ref[A]`（`~>`）、不可变图与闭环使用 `cyclic type` + `rec { ... }`（由 SCC 引用计数整块回收）。
+3. **进程内状态。** Spore alpha.6 用 `Ref[A]` 共享单个值，用 `ByteBuffer` 读写固定长度的字节区域。两者都要求 `~>`。要把数据交给纯函数，可以取[字节快照](/zh/reference/memory-and-bytes/)。
 4. **异步调度与清理契约**：Roc 将并发调度、阻塞或异步回调模型完全交由各个 Platform 自主实现；Spore 则在标准库与运行时内置一套统一的结构化归纳任务协议（`Task` / `Cleanup` / `Machine` + 共享执行器 `task.run` / `Driver` / `Ticket`），确保 [`S-task`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#s-task) 与 [`D-task`](https://github.com/spore-lang/spore-spec/blob/main/spec/semantics.md#d-task) 规定的 `Bracket` 原子清理（含 `CancelOutcome.AlreadyCompleted` 竞争窗口）和 `Race` / `All` 作用域取消在所有宿主上完全一致。
 
 ## 三、Spore Platform 与 Roc Platform 及宿主 C ABI 的区别
@@ -64,7 +64,7 @@ Roc 通过 `roc_std` 和 `roc glue` 把 `RocStr`、`RocList` 以及自定义 ADT
 
 - **跨语言 RC 所有权极易出错**：只要列表里嵌套字符串或记录，宿主侧手写或胶水生成的 C/Zig/Rust 代码就必须严丝合缝地配合每一次引用计数增减与 `RC == 1` 写时复制分离；一旦一端多减或漏加，立刻变成 double-free 或内存泄漏。
 - **编译器内部表示强耦合**：只要编译器调整小字符串标志位、RC 计数头结构或标签判别位布局，所有预编译平台二进制与各语言的 `glue` 模板就必须全部同步重建。
-- **破坏安全与审计边界**：把任意聚合堆指针直接交给外部 C 代码后，语言很难继续守住无环 `Ref`、`HostHandle` 租约安全以及 `spore audit` 的边界不变量。
+- **资源与权限。** 直接暴露堆指针会让宿主难以检查句柄的代次与权限，也会让 `spore audit` 难以追踪程序依赖的操作。
 
 ### Spore 当前 ABI 现状与未来通用 C ABI SDK 演进方向
 
@@ -87,4 +87,4 @@ Roc 通过 `roc_std` 和 `roc glue` 把 `RocStr`、`RocList` 以及自定义 ADT
 
 - **`task { ... }` 内的写法更约束**：由于续接回调强制要求 `->`，不能像在 Rust / Go 里那样在两个 `await` 中间顺手写 `Ref.set` 或打印调试日志；所有外部交互都必须显式写进 `(Req, Reply)` 协议，且跨模块组合不同协议需要写协议提升胶水，无限循环必须手动拆成 `task.Machine`。
 - **任务调度存在堆分配与调度常数成本**：与 Rust 编译期压扁成单个内联状态机的零分配 `async fn` 不同，Spore 的 `Task` 节点和续接闭包分配在堆上并由统一调度器驱动，更适合文件/网络/子进程等粗粒度 I/O 边界，而非微秒级高频内存内轻量协程。
-- **跨 FFI 边界无法直接零拷贝强转复杂结构体**：因为刻意拒绝把内部布局裸露给 C，与现有大型 C/C++ 库深度高频交互时，必须付出显式字节通道序列化或句柄转换的成本，需要靠纯 COW `ByteArray` 与批量字节接口把边界次数做粗。
+- **跨边界的成本。** 对接 C 或 C++ 库时，显式编码和传递字节可能需要复制。可以把多次小写入合成一段数据，通过平台的字节通道一次发送。
