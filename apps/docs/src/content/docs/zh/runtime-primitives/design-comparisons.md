@@ -13,7 +13,7 @@ Spore 把四项很少同时出现的设计拼在了一起：
 - 无追踪式 GC，采用确定性引用计数（纯值 + `RC == 1` 原地 COW `ByteArray` + 静态无环 `Ref[A]` + SCC 整块回收 `cyclic type` / `rec`）；
 - 采用可做静态能力审计的 Platform，并在宿主边界使用封闭数据类型通道。
 
-如果想看具体源码级并排对比（Rust、Lean 4、F*、Blood、Rattle），可访问主站的 [语言对比索引](https://spore-lang.dev/zh/compare/)。本页专门聚焦**运行时原语、协程/异步模型、Platform 架构与宿主 C ABI 设计**，重点对照直接启发过 Spore 的 [Roc](https://github.com/roc-lang/roc)。
+如果想看具体源码级并排对比（Rust、Roc、Koka、Rattle、F*、MoonBit、Agda、Lean 4），可访问主站的 [语言对比索引](https://spore-lang.dev/zh/compare/)。本页专门聚焦**运行时原语、协程/异步模型、Platform 架构与宿主 C ABI 设计**，重点对照直接启发过 Spore 的 [Roc](https://github.com/roc-lang/roc)。
 
 ## 一、与其他主流语言路线的横向总览
 
