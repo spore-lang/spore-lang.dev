@@ -49,7 +49,7 @@ spore audit app --host host.toml --json
 
 第一次审计报告有一个操作尚未绑定。应用能通过类型检查，但不能运行。选择提供者后，JSON 报告里的 `unresolved` 变成 `0`。从 `write-cli::native.write` 可以追踪到 `provider.provide.write`，再到 `stdout.write_some`，需要的能力是 `stdout.write`。
 
-`spore audit PATH` 可以检查单文件、脚本或项目，不执行应用或提供者。声明总数包括没用到的公设和外部函数。`logical` 追踪类型检查中的依赖，包括会被擦除的证明。`runtime` 追踪入口在运行时可能用到的操作。依赖路径不能预测某次运行实际会调用什么，也不能证明宿主行为正确。
+`spore audit PATH` 可以检查单文件、脚本或项目，不执行应用或提供者。声明总数包括没用到的公理和外部函数。`logical` 追踪类型检查中的依赖，包括会被擦除的证明。`runtime` 追踪入口在运行时可能用到的操作。依赖路径不能预测某次运行实际会调用什么，也不能证明宿主行为正确。
 
 ### 对照平台清单和宿主配置
 
