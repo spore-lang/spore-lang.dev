@@ -7,14 +7,19 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev --port 4321",
-    "start": "astro dev --port 4321",
-    "build": "astro build && node scripts/check-compare.mjs",
+    "dev": "node scripts/build-playground.mjs && astro dev --port 4321",
+    "start": "pnpm dev",
+    "build": "node scripts/build-playground.mjs && astro build && node scripts/check-playground.mjs && node scripts/check-compare.mjs",
     "preview": "astro preview --port 4321",
     "astro": "astro",
-    "check": "astro check"
+    "check": "node scripts/check-events.mjs && astro check"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
     "astro": "^6.4.8",
     "sharp": "^0.34.2"
   },

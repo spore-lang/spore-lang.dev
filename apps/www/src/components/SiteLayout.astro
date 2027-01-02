@@ -56,6 +56,9 @@ const canonicalUrl = new URL(links[locale], Astro.site);
         <a class="brand-home" href={path ? home : '#top'} aria-label="Spore">
           <img src="/spore-wordmark.svg" width="106" height="28" alt="" />
         </a>
+        <a class="playground-link" href={home + 'playground/'} aria-current={path === 'playground/' ? 'page' : undefined}>
+          {locale === 'zh-CN' ? '在线试写' : 'Playground'}
+        </a>
         <a href={copy.docsUrl}>{copy.docs}</a>
         <a href={blogUrls[locale]}>{copy.blog}</a>
         <a href={languageRepo} aria-label="GitHub" class="github">
@@ -74,6 +77,10 @@ const canonicalUrl = new URL(links[locale], Astro.site);
     </header>
 
     <slot />
+    <script>
+      import { campaign } from '../playground/attribution';
+      campaign();
+    </script>
 
     <footer class="wrap">
       <a href={path ? home : '#top'} aria-label={path ? 'Spore' : copy.home}>
@@ -237,6 +244,11 @@ const canonicalUrl = new URL(links[locale], Astro.site);
       margin-right: 0;
       flex: 1;
     }
+  }
+
+  @media (max-width: 32rem) {
+    /* The homepage hero keeps its Try online link on small screens. */
+    header nav .playground-link { display: none; }
   }
 
   @media (max-width: 22.5rem) {
