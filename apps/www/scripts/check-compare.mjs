@@ -11,7 +11,8 @@ const slugs = readdirSync(new URL('../examples/compare/', import.meta.url), { wi
 
 const groups = new Map([
   ['use-cases/platforms', { languages: ['Roc', 'Koka', 'Spore'], peers: ['roc', 'koka'] }],
-  ['use-cases/algorithms', { languages: ['Agda', 'Lean 4', 'F*', 'Bend', 'Spore'], peers: ['agda', 'lean', 'fstar', 'bend'] }],
+  ['use-cases/parallel', { languages: ['Bend', 'Rust', 'Spore'], peers: ['bend', 'rust'] }],
+  ['use-cases/algorithms', { languages: ['Agda', 'Lean 4', 'F*', 'Spore'], peers: ['agda', 'lean', 'fstar'] }],
   ['use-cases/compilers', { languages: ['Rust', 'MoonBit', 'Rattle', 'Spore'], peers: ['rust', 'moonbit', 'rattle'] }],
 ]);
 
@@ -57,6 +58,15 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
     for (const label of locale === 'en' ? ['In common', 'Key difference'] : ['共同点', '最大差异']) {
       assert.ok(summary.includes(label), 'Missing ' + label + ' on ' + path);
     }
+    if (slug === 'bend') {
+      assert.match(summary, /GPU/, path);
+      assert.match(html, /<mark\b[^>]*>\s*a b = invert\(l\) invert\(r\)<\/mark>/, path);
+      assert.match(html, /<mark\b[^>]*>\s*List\.parallel_map\[Tile, Tile\]\(paint, tiles\)<\/mark>/, path);
+      const plans = [...html.matchAll(/<svg class="(halves|single)"[^>]*>(.*?)<\/svg>/gs)];
+      assert.deepEqual(plans.map(([, name, tree]) => [
+        name, tree.match(/<circle\b/g)?.length, tree.match(/<circle\b[^>]*class="longest"/g)?.length,
+      ]), [['halves', 7, 3], ['single', 7, 7]], 'Wrong join tree on ' + path);
+    }
     const samples = html.match(/<pre[ >]/g)?.length;
     assert.equal(samples, ['rust', 'bend'].includes(slug) ? 4 : 2, 'Missing code pair on ' + path);
     assert.ok(html.includes('href="/compare/examples/' + slug + '.zip"'), path);
@@ -75,7 +85,7 @@ for (const slug of slugs) {
     assert.ok(archive[file]?.length, 'Missing source ' + slug + '/' + file);
     assert.equal(strFromU8(archive[file]), readFileSync(source, 'utf8'), file);
   }
-  if (slug === 'bend') assert.deepEqual(files, ['swap.bend', 'Swap.sp']);
+  if (slug === 'bend') assert.deepEqual(files, ['tiles.bend', 'Tiles.sp']);
 }
 
 console.log('Checked bilingual comparison pages and ' + slugs.length + ' example archives.');

@@ -1,0 +1,166 @@
+---
+import type { HomepageLocale } from '../data/homepage-content';
+
+interface Props { locale: HomepageLocale }
+
+const zh = Astro.props.locale === 'zh-CN';
+const pixels = [0, 32, 64, 96, 128, 160, 192, 255];
+const rows = [pixels, pixels.map(p => 255 - p)];
+
+type Point = { x: number; depth: number };
+function plan(halve: boolean) {
+  const joins: { left: Point; right: Point; parent: Point; longest: boolean }[] = [];
+  function split(start: number, end: number): Point {
+    const x = (start + end) * 30;
+    if (end - start === 1) return { x, depth: 0 };
+
+    const mid = halve ? Math.floor((start + end) / 2) : start + 1;
+    const left = split(start, mid);
+    const right = split(mid, end);
+    const parent = { x, depth: 1 + Math.max(left.depth, right.depth) };
+    // The rightmost tile is on a longest path in both plans.
+    joins.push({ left, right, parent, longest: end === pixels.length });
+    return parent;
+  }
+  const { depth } = split(0, pixels.length);
+  const y = (p: Point) => p.depth * 168 / depth;
+  const edge = (p: Point, parent: Point) => `M${p.x} ${y(p)}V${y(parent)}H${parent.x}`;
+  return { depth, joins, y, edge };
+}
+
+const plans = [
+  {
+    id: 'halves', label: zh ? '每次对半分' : 'Split in half',
+    detail: zh ? '先同时拼 4 对，再拼 2 对，最后合成一张图。'
+      : 'Four pairs can join at once, then two pairs, then one.',
+    ...plan(true),
+  },
+  {
+    id: 'single', label: zh ? '每次拆一块' : 'Split off one',
+    detail: zh ? '一边只有 1 块，要等另一边拼完 7 块。每次合并都得等上一次结束。'
+      : 'The first tile waits for the other seven. Each join depends on the previous one.',
+    ...plan(false),
+  },
+];
+---
+
+<fieldset>
+  <legend class="hidden">{zh ? '选择 Bend 的图块拆分方式' : 'Choose how Bend splits the image'}</legend>
+  <div class="demo">
+    <div class="controls">
+      {plans.map(({ id, label }, i) => (
+        <label>
+          <input type="radio" name="split" value={id} checked={i === 0} aria-describedby={'joins-' + id} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </div>
+    <div class="diagram">
+      <div class="key">{zh ? '上排为原图灰度，下排为反色结果' : 'Original grayscale above, inverted values below'}</div>
+      {rows.map(row => (
+        <div class="strip">
+          {row.map(p => <span style={{ background: `rgb(${p} ${p} ${p})`, color: p < 118 ? 'white' : 'black' }}>{p}</span>)}
+        </div>
+      ))}
+      <div class="switch" aria-hidden="true">
+        {plans.map(({ id, joins, edge, y }) => (
+          <svg class={id} viewBox="0 0 480 180" fill="none">
+            {joins.map(({ left, right, parent, longest }) => (
+              <>
+                <path d={edge(left, parent)} />
+                <path d={edge(right, parent)} class:list={{ longest }} />
+              </>
+            ))}
+            {joins.map(({ parent, longest }) => (
+              <circle cx={parent.x} cy={y(parent)} r="5" class:list={{ longest }} />
+            ))}
+          </svg>
+        ))}
+      </div>
+    </div>
+    <div class="readout">
+      <div class="switch" aria-live="polite" aria-atomic="true">
+        {plans.map(({ id, detail, depth, joins }) => (
+          <div class={id} id={'joins-' + id}>
+            <strong>{zh
+              ? `${joins.length} 次合并，最长 ${depth} 层`
+              : `${joins.length} joins, ${depth} levels deep`}</strong>
+            <p>{detail}</p>
+          </div>
+        ))}
+      </div>
+      <p class="key">{zh
+        ? '实心点标出一条最长的合并路径。层数只表示依赖关系，不能直接推算加速倍数。'
+        : 'Solid dots trace a longest chain of joins. Its depth measures dependencies. Actual speed also depends on the hardware and the work per tile.'}</p>
+    </div>
+  </div>
+</fieldset>
+
+<style>
+  fieldset {
+    min-width: 0;
+    margin: 1.6rem 0 0;
+    padding: clamp(1rem, 2.6vw, 2rem);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas: 'diagram controls' 'diagram readout';
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    row-gap: 1.25rem;
+  }
+  .hidden, input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .controls {
+    grid-area: controls;
+    align-self: end;
+    display: flex;
+    padding: 3px;
+    border-radius: 0.8rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  label { flex: 1; display: grid; cursor: pointer; }
+  label span {
+    display: grid;
+    place-items: center;
+    min-height: 2.65rem;
+    border-radius: 0.6rem;
+    font-weight: 580;
+    font-size: 0.94rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+  label:hover span { background: var(--ok-soft); }
+  input:checked + span { background: var(--ink); color: var(--paper); }
+  input:focus-visible + span { outline: 2px solid var(--example); outline-offset: 3px; }
+  .switch { display: grid; }
+  .switch > * { grid-area: 1 / 1; }
+  .demo:has([value="single"]:checked) .halves,
+  .demo:has([value="halves"]:checked) .single { visibility: hidden; }
+  .diagram { grid-area: diagram; align-self: center; }
+  .key { color: var(--olive); font-size: 0.9rem; line-height: 1.6; }
+  .diagram .key { margin-bottom: 0.7rem; }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    font: 560 clamp(0.75rem, 1.5vw, 0.96rem)/2.5 var(--font-code);
+  }
+  .strip + .strip { margin-top: 0.35rem; }
+  .strip span { margin-inline: 1px; text-align: center; border-radius: 0.3rem; }
+  svg { width: 100%; stroke: var(--olive); stroke-width: 1.6; stroke-linejoin: round; }
+  circle { fill: var(--paper-soft); }
+  path.longest { stroke-width: 4; stroke: var(--example); }
+  circle.longest { fill: var(--example); stroke: var(--example); }
+  .readout { grid-area: readout; }
+  strong { display: block; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.3; }
+  p { margin: 0.55rem 0 0; color: var(--ink-soft); text-wrap: pretty; }
+  .readout .key { margin-top: 1rem; }
+  @media (max-width: 49rem) {
+    .demo { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'controls' 'diagram' 'readout'; gap: 1rem; }
+    .diagram { width: min(100%, 28rem); justify-self: center; }
+    .readout .key { margin-top: 0.55rem; }
+  }
+</style>
