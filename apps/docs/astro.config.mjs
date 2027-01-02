@@ -63,6 +63,7 @@ export default defineConfig({
             'reference/subtype-relations',
             'reference/docstrings-i18n',
             'reference/control-exit',
+            'reference/memory-and-bytes',
           ],
         },
       ],
