@@ -68,8 +68,14 @@ const isActive = (path: string) => {
       href={localizePath("/", locale)}
       class="absolute flex items-center gap-2 py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
     >
-      <img src="/favicon.svg" width="30" height="30" alt="" />
-      {SITE.title}
+      <img
+        class="w-[92px] sm:w-[106px]"
+        src="/spore-wordmark.svg"
+        width="106"
+        height="28"
+        alt="Spore"
+      />
+      <span class="text-base sm:text-lg">{locale === "zh" ? "博客" : "Blog"}</span>
     </a>
     <nav
       id="nav-menu"

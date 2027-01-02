@@ -4,6 +4,13 @@ interface Props {
 }
 ---
 
+{/* The reversed wordmark is a static route, generated independently on each host. */}
+<style is:inline>
+  :root[data-theme="dark"] img[src="/spore-wordmark.svg"] {
+    content: url("/spore-wordmark-reversed.svg");
+  }
+</style>
+
 {/* Run before paint on all three sites, including the Starlight shell. */}
 <script is:inline data-detect={Astro.props.detectLanguage ? 'true' : undefined}>
   (() => {

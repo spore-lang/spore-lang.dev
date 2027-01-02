@@ -18,7 +18,7 @@
     "types:www": "pnpm exec wrangler types --config apps/www/wrangler.jsonc apps/www/worker-configuration.d.ts",
     "types:docs": "pnpm exec wrangler types --config apps/docs/wrangler.jsonc apps/docs/worker-configuration.d.ts",
     "types:blog": "pnpm exec wrangler types --config apps/blog/wrangler.jsonc apps/blog/worker-configuration.d.ts",
-    "build": "pnpm -r build",
+    "build": "pnpm -r build && node scripts/check-brand.mjs --built",
     "build:www": "pnpm --dir apps/www build",
     "build:docs": "pnpm --dir apps/docs build",
     "build:blog": "pnpm --dir apps/blog build",
