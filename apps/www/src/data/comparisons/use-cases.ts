@@ -1,5 +1,6 @@
 import { languageRepo } from '../release.mjs';
 import { agda, agdaCubical } from './agda';
+import { bend, bendLaws } from './bend';
 import { fstar, fstarRefinements } from './fstar';
 import { koka, kokaHandlers } from './koka';
 import { lean } from './lean';
@@ -73,11 +74,11 @@ export const useCases: UseCase[] = [
     slug: 'algorithms',
     title: text('Algorithms and proofs', '算法与证明'),
     question: text(
-      'How should a team balance manual proof terms, cubical paths, and automation?',
-      '分配与等价证明，在类型检查器与交互/自动证明之间怎么选？'),
+      'Who states a rule, and how does the team prove it?',
+      '算法得遵守哪些规则，团队怎么证明它们？'),
     problem: text(
-      'Suppose a quota check, switch identity, or function law needs machine verification. Different dependently typed languages split work differently between interactive proof assistants, SMT solvers, and uniform source functions.',
-      '遇到名额不超限、路径等价或函数定律需要机器验证时，不同依值类型语言把证明工作分配给了交互式编辑器、SMT 求解器或普通源码函数。'),
+      'A quota must stay within bounds. Swapping two columns twice must restore the row. A team may want a solver for routine checks, a library of theorems or a way to review rules separately from implementation changes.',
+      '分配名额要保证不超限，交换两次表格列要能还原。团队更需要自动核对算术、复用已有定理，还是在代码改动时单独审阅必须守住的规则？'),
     choices: [
       {
         language: agda.language,
@@ -104,6 +105,14 @@ export const useCases: UseCase[] = [
           '把范围约束写进精化类型里，交给 SMT 求解器自动推理加减后的边界成立。'),
       },
       {
+        language: bend.language,
+        priority: text('Review named laws separately from their proofs', '把定律和证明分开审阅'),
+        applications: text('Rules shared across changes to data transformations', '反复改动的表格变换、数据转换工具'),
+        approach: text(
+          'In Bend 2, `LAWS.bend` can specify the result of one swap and require that two swaps restore the row. The matching definitions in `PROOF.bend` must still prove both laws after each change.',
+          '在 Bend 2 的 `LAWS.bend` 里写清一次交换的结果，再约定交换两次要还原。每次修改实现，`PROOF.bend` 中的证明都要满足这两条定律。'),
+      },
+      {
         language: 'Spore',
         priority: text('Check identity and cubical paths inside unified `fn` syntax', '用统一 `fn` 语法在类型检查器内检验路径与证据'),
         applications: text('Self-contained engineering invariants without external SMT', '无外部求解器依赖的工程不变量'),
@@ -122,6 +131,7 @@ export const useCases: UseCase[] = [
       agdaCubical,
       [text('Lean · Finite sums in Mathlib', 'Lean · Mathlib 有限求和'), 'https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/BigOperators/Group/Finset/Basic.html'],
       fstarRefinements,
+      bendLaws,
       [text('Spore · Refinements and evidence', 'Spore · 精化与证据'), semantics + '#s-refinement'],
     ],
   },

@@ -11,7 +11,7 @@ const slugs = readdirSync(new URL('../examples/compare/', import.meta.url), { wi
 
 const groups = new Map([
   ['use-cases/platforms', { languages: ['Roc', 'Koka', 'Spore'], peers: ['roc', 'koka'] }],
-  ['use-cases/algorithms', { languages: ['Agda', 'Lean 4', 'F*', 'Spore'], peers: ['agda', 'lean', 'fstar'] }],
+  ['use-cases/algorithms', { languages: ['Agda', 'Lean 4', 'F*', 'Bend', 'Spore'], peers: ['agda', 'lean', 'fstar', 'bend'] }],
   ['use-cases/compilers', { languages: ['Rust', 'MoonBit', 'Rattle', 'Spore'], peers: ['rust', 'moonbit', 'rattle'] }],
 ]);
 
@@ -58,7 +58,7 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
       assert.ok(summary.includes(label), 'Missing ' + label + ' on ' + path);
     }
     const samples = html.match(/<pre[ >]/g)?.length;
-    assert.equal(samples, slug === 'rust' ? 4 : 2, 'Missing code pair on ' + path);
+    assert.equal(samples, ['rust', 'bend'].includes(slug) ? 4 : 2, 'Missing code pair on ' + path);
     assert.ok(html.includes('href="/compare/examples/' + slug + '.zip"'), path);
   }
 }
@@ -66,11 +66,16 @@ for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
 for (const slug of slugs) {
   const archive = unzipSync(readFileSync(new URL('compare/examples/' + slug + '.zip', dist)));
   const readme = strFromU8(archive['README.txt']);
-  const files = readme.split('\n').filter(line => /^[\w/.-]+\.(lean|fst|sp|toml|rs|roc|kk|mbt|agda)$/.test(line));
+  const files = readme.split('\n').filter(line => /^[\w/.-]+\.(lean|fst|sp|toml|rs|roc|kk|mbt|agda|bend)$/.test(line));
   assert.ok(files.length, 'Missing examples in ' + slug);
+  assert.deepEqual(files, [...new Set(files)], 'Duplicate entries in ' + slug);
   for (const file of files) {
+    const folder = file === 'Switch.sp' ? '' : slug + '/';
+    const source = new URL('../examples/compare/' + folder + file, import.meta.url);
     assert.ok(archive[file]?.length, 'Missing source ' + slug + '/' + file);
+    assert.equal(strFromU8(archive[file]), readFileSync(source, 'utf8'), file);
   }
+  if (slug === 'bend') assert.deepEqual(files, ['swap.bend', 'Swap.sp']);
 }
 
 console.log('Checked bilingual comparison pages and ' + slugs.length + ' example archives.');
