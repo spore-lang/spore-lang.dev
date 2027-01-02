@@ -1,0 +1,2 @@
+// moon test --target js
+// moon test --target wasm-gc

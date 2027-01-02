@@ -6,68 +6,74 @@ export const rust: Comparison = {
   slug: 'rust',
   language: 'Rust',
   portrait: 'silk',
-  topic: text('Dependent types', '依值类型'),
+  topic: text('Ownership and borrowing', '所有权与借用'),
   shared: text(
-    'Among these languages, Rust is the closest syntactic match for Spore’s function definitions. Both use fn, a return arrow and braces.',
-    '在这几门语言中，Rust 的函数语法和 Spore 最像。两者都用 fn、返回箭头和花括号。'),
+    'Spore looks familiar to a Rust programmer. Both use `fn`, pattern matching and `Option` for a value that might be missing.',
+    'Spore 的语法很像 Rust。两边都用 `fn` 定义函数，用模式匹配拆数据，用 `Option` 表示可能缺失的值。'),
   difference: text(
-    'Spore is dependently typed. A function’s return type can refer to the value of an ordinary parameter. Rust can use const generics in types, but an ordinary argument cannot play that role.',
-    'Spore 是依值类型语言，返回类型可以直接引用普通形参的值。Rust 的类型可以引用 const 泛型参数，普通形参的值则不能这样用。'),
+    'Rust tracks who owns a buffer and how long a reference can be used. Spore has dependent types. A function can return a proof that the byte it picked is the first byte of this particular input.',
+    'Rust 用所有权和借用规则检查谁能修改缓冲区、引用能用到什么时候。Spore 用依值类型把结果和具体输入联系起来，可以证明取出的字节就是这份数据的第一个字节。'),
   examples: [
     {
-      question: text('What does twice return?', '同样写 fn，twice 返回的是什么？'),
+      question: text('Can you clear the receive buffer before logging the packet type?', '记日志前，能先清空接收缓冲区吗？'),
       setup: text(
-        'The definitions of flip differ only in the spelling of the Boolean type. Now look at twice. The equation appears in the body of the Rust function and in the return type of the Spore function.',
-        '两个 flip 函数只差布尔类型名称的大小写。再看 twice 里的“翻转两次回到原值”这条等式，一边把它写在函数体里，另一边写在返回类型里。'),
+        'The first byte identifies a packet. For `[7, 9]` the logger needs `7`, even after the buffer is reused. The Rust example deliberately keeps a reference alive too long. The Spore function takes an immutable list and returns a value.',
+        '数据包的首字节表示包类型。收到 `[7, 9]`，复用缓冲区后还得把 `7` 写进日志。Rust 例子故意让引用用得太久，Spore 这边先把问题简化成从不可变列表里取一个值。'),
       pair: [
         {
-          language: 'Rust', file: 'switch.rs', excerpt: [1, 6],
+          language: 'Rust', file: 'borrow.rs', highlight: 8,
           explanation: text(
-            'The function takes a Boolean and returns a Boolean. In its body, `==` computes whether the equation holds for the supplied input. The signature permits either result.',
-            '`twice` 接受布尔值，也返回布尔值。函数体里的 `==` 判断等式对这次输入是否成立。签名允许返回真或假。'),
+            '`first` may hold a reference into `frame`. The later print keeps that borrow active across `clear`, which needs exclusive access. Rust rejects this call. Moving the print above it would end the borrow in time.',
+            '`first` 可能指向 `frame` 里的元素。后面的打印还要用它，`clear` 却要独占缓冲区，借用检查器会拒绝这一行。把打印挪到清空之前就可以。'),
         },
         {
-          language: 'Spore', file: 'Switch.sp',
+          language: 'Spore', file: 'Tag.sp', excerpt: [1, 7], highlight: 5,
           explanation: text(
-            'The value of `b` determines the exact proposition in the return type. The body must construct a proof of that proposition for every input. In each branch, the two flips reduce to the original value, so `refl` supplies the proof.',
-            '输入值 `b` 决定返回类型中的具体命题。函数体要对每个输入构造相应的证明。两个分支里的翻转表达式都能归约到原值，因此可用 `refl` 给出证明。'),
+            'An empty list gives `None`. A nonempty one gives `Some` containing a byte. This signature says what kind of value comes back. It still permits an implementation that always returns `None`.',
+            '空列表返回 `None`，非空列表返回装着一个字节的 `Some`。只看这个签名，函数就算永远返回 `None`，类型也对得上。'),
         },
       ],
     },
     {
-      question: text('Can two names share one mutable value?', '两个名字能共享同一个可变值吗？'),
+      question: text('What if the parser returns the second byte?', '如果解析器取成了第二个字节呢？'),
       setup: text(
-        'Consider one cell with two names. Writing through one name and reading through the other highlights two distinct design questions. Who may access the cell, and where may an effectful call appear?',
-        '同一份可变状态有两个名字。通过一个名字写入、另一个名字读取，涉及两个问题。谁可以访问这份状态？哪些函数可以调用读写操作？'),
+        'Keep the log after the clear. Copying one byte solves the lifetime problem. A separate question remains for code review. How do we know which byte was copied?',
+        '日志还得在清空之后写。复制一个字节就能解决引用的寿命问题。接下来做代码审查，还要确认复制的是哪一个字节。'),
       pair: [
         {
-          language: 'Rust', file: 'shared.rs',
+          language: 'Rust', file: 'owned.rs', highlight: 2,
           explanation: text(
-            'Both names are shared references to a single `Cell<i32>`. Its interior mutability API lets `set` replace the value and `get` copy it out. Neither operation hands out an exclusive reference to the contents.',
-            '两个名字都是指向同一个 `Cell<i32>` 的共享引用。利用内部可变性，`set` 替换值，`get` 复制出值。两次操作都没有把内部值的独占引用交给调用者。'),
+            '`copied` turns `Option<&u8>` into `Option<u8>`. This prints `Some(7)`. Changing `first()` to `get(1)` would be just as safe to borrow, but would log `9` for this packet.',
+            '`copied` 把 `Option<&u8>` 变成 `Option<u8>`，这里打印 `Some(7)`。若把 `first()` 改成 `get(1)`，借用依旧安全，这个包却会记成 `9`。'),
         },
         {
-          language: 'Spore', file: 'Ref.sp',
+          language: 'Spore', file: 'Tag.sp', excerpt: [9, 18], highlight: 11,
           explanation: text(
-            'The binding `b = a` gives a second name to the reference. The `~>` arrow permits the effectful calls to create, write and read the reference. The final read observes the update.',
-            '绑定 `b = a` 让两个名字指向同一引用。`~>` 允许在函数体中调用创建、写入和读取引用的非纯操作。最后一次读取能看到写入的值。'),
+            '`first` quantifies over every head `x` and tail `rest`. The implementation reduces to `Some(x)`, so reflexivity (`refl`) proves the equality. Selecting the second byte would break this proof.',
+            '`first` 要求对任意首字节 `x` 和任意剩余数据 `rest`，结果都等于 `Some(x)`。按定义计算后两边相同，`refl` 就能作证。改取第二个字节，这份证明就过不了。'),
         },
       ],
     },
   ],
   design: {
-    title: text('How an ordinary parameter differs from a const generic', '普通参数和常量泛型有什么区别？'),
+    title: text('Where does the guarantee end?', '两道检查各管到哪里？'),
     body: text(
-      'Rust can use a const generic `N` in the type `[u8; N]`. The caller fixes that constant as part of instantiating the generic function. In Spore, `b` in `twice` is an ordinary argument. Calling the function on a different value changes the proposition in its return type.',
-      'Rust 可以在数组类型 `[u8; N]` 中引用常量泛型参数 `N`，实例化泛型函数时就确定了这个常量。Spore 的 `twice` 直接引用普通参数 `b`。传入的值变了，返回类型里要证明的命题也随之改变。'),
+      'A parser can be memory-safe and still report the wrong tag. The Spore equality covers nonempty lists. It says nothing about how a driver fills the buffer, whether it can be shared across threads, or how empty packets should be handled. Those need their own contracts.',
+      '解析器可以既内存安全，又把包类型记错。这里的等式只覆盖非空列表。驱动有没有填对缓冲区、线程间能否共享、空包该怎样处理，都得另行约定。'),
   },
-  choosePeer: text('For systems work where ownership, lifetimes and exclusive access must be checked at compile time.', '系统编程中需要在编译期检查所有权、生命周期和独占访问。'),
-  chooseSpore: text('To express a property of an input in a function’s return type and have the compiler check its proof alongside the program.', '希望在返回类型中写出与输入值有关的性质，让编译器一起检查实现与证明。'),
+  choosePeer: text(
+    'Choose Rust for a network proxy or driver where slices share storage and the key decision is when each thread can read, mutate or recycle it.',
+    '写网络代理、驱动或零拷贝解析器，多处切片共享存储，最关心哪一刻可以读、写或回收这块内存。'),
+  chooseSpore: text(
+    'Choose Spore for the protocol rules when each parser change must preserve a relationship between an input and a result, such as always reading a tag at the specified position.',
+    '为协议写解析规则，想让每次重构都重新检查输入与输出的关系，例如包类型必须取自约定位置。'),
+  instructions: text(
+    '`rustc --edition 2024 borrow.rs` should fail with E0502. Run `rustc --edition 2024 owned.rs` then `./owned` to see Some(7). Use `spore check Tag.sp` to check the proof.',
+    '`rustc --edition 2024 borrow.rs` 预期报错 E0502。运行 `rustc --edition 2024 owned.rs`，再运行 `./owned`，会看到 Some(7)。用 `spore check Tag.sp` 检查证明。'),
   references: [
-    [text('Spore · Purity and references', 'Spore · 纯度与引用'), semantics + '#s-purity'],
-    [text('Rust · Functions', 'Rust · 函数'), 'https://doc.rust-lang.org/reference/items/functions.html'],
-    [text('Rust · Const generics', 'Rust · 常量泛型'), 'https://doc.rust-lang.org/reference/items/generics.html#const-generics'],
     rustBorrowing,
-    [text('Rust · Interior mutability with Cell', 'Rust · Cell 与内部可变性'), 'https://doc.rust-lang.org/std/cell/struct.Cell.html'],
+    [text('Rust · Reading a slice', 'Rust · 读取切片首元素'), 'https://doc.rust-lang.org/std/primitive.slice.html#method.first'],
+    [text('Rust · Copying a value out of Option', 'Rust · 从 Option 中复制值'), 'https://doc.rust-lang.org/std/option/enum.Option.html#method.copied'],
+    [text('Spore · Equality', 'Spore · 相等证明'), semantics + '#s-equality'],
   ],
 };

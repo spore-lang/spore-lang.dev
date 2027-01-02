@@ -96,6 +96,9 @@ export const bend: Comparison = {
   chooseSpore: text(
     'For a pipeline that transforms independent byte blocks, preserves their order and writes a file, Spore lets you state the relationship to a reference implementation in a function signature and isolate the file write behind a Platform. The same rule applies even when the runtime chooses a sequential loop.',
     '做批量图像转换、清洗定长记录，关心每块怎么变、顺序能否保留、谁可以写文件时，优先看 Spore。把输出应满足的关系写进函数签名，用顺序版约束纯转换，把写文件留给 Platform。即使运行时选择顺序执行，规则仍然适用。'),
+  instructions: text(
+    'Use Bend 2.0.41 with `bend tiles.bend --verdict` to check the laws. Use `spore check Tiles.sp` and `spore run Tiles.sp` to check the Spore proof and see the inverted tiles.',
+    '用 Bend 2.0.41 运行 `bend tiles.bend --verdict` 检查定律。运行 `spore check Tiles.sp` 和 `spore run Tiles.sp` 检查证明并查看反色结果。'),
   references: [
     bendParallel,
     bendGPU,

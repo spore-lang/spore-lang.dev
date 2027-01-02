@@ -28,14 +28,14 @@ const description = zh
       <div class="wrap">
         <h1>{title}</h1>
         <p>{zh
-          ? '什么时候适合用 Spore？从手头的问题出发，看看各门语言怎样划分任务、约束副作用、检查结果。也可以直接对照代码。'
-          : 'When is Spore a good fit? See how different languages split work, control side effects and check results. Start with a task or compare code in a language you know.'}</p>
+          ? '有些项目要让同一份代码跑在多个平台，有些项目要证明改写前后结果一致。从手头的问题出发，看看哪门语言更合适。'
+          : 'Do you need to ship one library to several platforms, or show that a rewrite keeps the same result? Start with a project or a language you know.'}</p>
       </div>
     </div>
     <section class="wrap" aria-labelledby="use-cases">
       <div class="heading">
         <h2 id="use-cases">{zh ? '按应用场景' : 'By use case'}</h2>
-        <a href="#languages">{zh ? '按语言看代码' : 'Compare code'} ↓</a>
+        <a href="#languages">{zh ? '按语言对比' : 'By language'} ↓</a>
       </div>
       <div class="groups">
         {useCases.map(item => (
@@ -48,7 +48,7 @@ const description = zh
       </div>
     </section>
     <section class="wrap directory" aria-labelledby="languages">
-      <h2 id="languages">{zh ? '按语言看代码' : 'Code by language'}</h2>
+      <h2 id="languages">{zh ? '按语言对比' : 'By language'}</h2>
       <ul>
         {comparisons.map(item => (
           <li>

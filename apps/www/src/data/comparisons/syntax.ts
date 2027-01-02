@@ -32,13 +32,13 @@ const languages = {
   kk: excerpt('koka', 'effect|fun|with|handler|var|val|ctl|fn', '//'),
   roc: excerpt('roc', 'app|platform|import|exposes|as', '#'),
   fst: excerpt('fstar', 'module|let|type|val|requires|ensures|if|then|else', '//'),
-  rattle: excerpt('rattle', 'pub|fn|ensures|requires|let', '//'),
+  rattle: excerpt('rattle', 'pub|fn|ensures|requires|let|result', '//'),
 } as const;
 
 const theme = 'night-owl';
 const highlighter = createHighlighter({ themes: [theme], langs: Object.values(languages) });
 
-export async function highlightSample(file: string, language: string, code: string, id: string, focus?: number) {
+export async function highlightSample(file: string, language: string, code: string, id: string, focus: number) {
   // The Rattle contract is quoted from its README.
   const ext = language === 'Rattle' ? 'rattle' : file.slice(file.lastIndexOf('.') + 1);
   if (!Object.hasOwn(languages, ext)) throw new Error('Missing syntax for ' + file);

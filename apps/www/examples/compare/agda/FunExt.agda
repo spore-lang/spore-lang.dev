@@ -1,6 +1,6 @@
 {-# OPTIONS --cubical #-}
 
-open import Cubical.Core.Primitives
+open import Agda.Builtin.Cubical.Path
 
 funExt : {A : Set} {B : A → Set} {f g : (x : A) → B x}
        → ((x : A) → f x ≡ g x)

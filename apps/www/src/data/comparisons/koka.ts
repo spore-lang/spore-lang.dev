@@ -1,5 +1,4 @@
-import { type Comparison, type Reference, exampleRevision, semantics, text } from './model';
-import { languageRepo } from '../release.mjs';
+import { type Comparison, type Reference, semantics, text } from './model';
 
 export const kokaHandlers: Reference = [
   text('Koka · Effect handlers', 'Koka · 代数效应处理器'),
@@ -10,53 +9,53 @@ export const koka: Comparison = {
   slug: 'koka',
   language: 'Koka',
   portrait: 'pip',
-  topic: text('Effects and purity', '效应与纯度'),
+  topic: text('Effect rows and handlers', '效应行与处理器'),
   shared: text(
-    'Both languages track side effects explicitly in function signatures while leaving pure functions pure by default.',
-    '两者都默认函数是纯的，并在函数签名里显式标注可能发生的副作用。'),
+    'Both can describe a higher-order function whose effects depend on the callback it receives.',
+    '两者都能用类型说明，高阶函数的副作用取决于传给它的回调。'),
   difference: text(
-    'Koka models arbitrary user effects with polymorphic rows and algebraic effect handlers; Spore settles on a two-tier purity lattice (`->` vs `~>`) with host drivers rather than general effect rows or resumable handlers.',
-    'Koka 用多态效应行和可恢复代数效应处理器抽象控制流与状态；Spore 刻意收敛为 `->` 纯计算与 `~>` 运行时两级纯度格，宿主交互交给结构化 `Task` 与平台，而不是用户自定义代数效应。'),
+    'Koka tracks named effects in a row and lets a local handler interpret an operation. Spore tracks whether a call is pure or can use runtime effects. It passes a particular implementation as a function.',
+    'Koka 用效应行列出需要哪些操作，局部处理器决定如何解释它们。Spore 通过箭头区分纯计算和允许运行时副作用的计算，具体行为可以用函数传入。'),
   examples: [
     {
-      question: text('How does a callback keep the caller’s purity open?', '高阶函数怎样根据传入回调决定自身纯度？'),
+      question: text('How do you replace a counter in a test?', '测试里，怎么把计数器换成固定值？'),
       setup: text(
-        'Passing a counter callback to `twice` runs it two times. Compare Koka’s extensible effect row variable `e` against Spore’s purity variable `[p: Purity]`.',
-        '高阶函数 `twice` 把传进来的计数器调用两次。对比 Koka 怎样用效应行变量 `e` 传出 `counter` 效应，以及 Spore 怎样用纯度参数 `p` 约束箭头。'),
+        'Start at 10. Calling `next` twice gives 11 and 12, so the sum is 23. In a test we want both calls to return 10 and the sum to be 20. Keep `twice` unchanged.',
+        '计数器从 10 开始，两次取号得到 11 和 12，加起来是 23。写测试时，希望两次都拿到 10，结果变成 20。保持 `twice` 不动，在哪里换？'),
       pair: [
         {
-          language: 'Koka',
-          file: 'counter.kk',
+          language: 'Koka', file: 'counter.kk', highlight: 12,
           explanation: text(
-            'In `twice`, the effect row `<counter|e>` names the `counter` operations plus any surrounding effects `e`. `run_counter` intercepts `next` inside a `with handler` block.',
-            '`twice` 在效应行 `<counter|e>` 里声明需要 `counter` 效应及外层其余效应 `e`；`run_counter` 用 `with handler` 在局部截获并实现 `next`。'),
+            '`e` stands for the effects of `tick`. Passing `next` brings in the `counter` effect. The enclosing handler interprets that operation. Replace its clause with `fun next() { 10 }` to change every call it handles.',
+            '`e` 代表回调的效应。传入 `next` 时引入 `counter`，由外层处理器接手。把高亮行改成 `fun next() { 10 }`，这个处理器接到的所有取号请求就都会返回 10。'),
         },
         {
-          language: 'Spore',
-          file: 'Tick.sp',
+          language: 'Spore', file: 'Tick.sp', highlight: 7,
           explanation: text(
-            'Here `twice` is polymorphic over one lattice value `p: Purity`: pure callers get `->`, while `main` instantiates `p` with runtime purity `~>` to mutate a `Ref`.',
-            '`twice` 只参数化一个纯度标签 `p: Purity`：纯回调对应纯箭头 `->`，而 `main` 传入操作 `Ref` 的闭包时实例化为运行时箭头 `~>`。'),
+            'The closure updates a `Ref`, so the call has runtime purity `~>`. Replace the whole call with `twice(() => 10)`. The callback is pure, and the purity parameter `p` lets `twice` stay pure too.',
+            '这里传入的闭包会修改 `Ref`，所以调用使用运行时箭头 `~>`。把整次调用换成 `twice(() => 10)`，回调就成了纯函数。纯度参数 `p` 让这次调用也能用纯箭头 `->`。'),
         },
       ],
     },
   ],
   design: {
-    title: text('Rich algebraic handlers or a compact purity lattice?', '完整的代数效应处理器，还是两级纯度格？'),
+    title: text('Can the type tell you why the sum is 23?', '能从类型看出答案一定是 23 吗？'),
     body: text(
-      'Early Spore proposals explored full algebraic effects and handlers inspired by Koka. As the language design settled on formal verification and platform-isolated concurrency, keeping purity to one lattice (`pure` and `runtime`) with explicit `Task`/`Cleanup` trees avoided effect-row polymorphism in proofs while preserving pure reduction.',
-      'Spore 早期提案曾参考 Koka 探索通用代数效应与处理器；后来为了同时兼顾依值类型归约与取消清理契约，设计收敛为单一的两级纯度格（`->` 与 `~>`），搭配显式的 `Task` 与平台驱动，不在核验路径里引入多态效应行或可恢复续延。'),
+      'The same `counter` operation can increment or return a constant. Likewise, a runtime function may update a reference or leave it alone. If the result must follow a sequence, specify the starting state and the transition rule as well.',
+      '同一个 `counter` 操作可以递增，也可以返回常数。允许运行时副作用的函数也可以完全不改状态。想保证拿到连续的号码，还得规定初始状态和每次取号后的变化。'),
   },
   choosePeer: text(
-    'When you want custom algebraic effect handlers, delimited continuations, and effect polymorphism for domain control flow.',
-    '希望在语言内自定义控制流与可恢复代数效应处理器，并依赖效应行多态编写抽象库。'),
+    'Choose Koka when a library needs to name operations such as asking for the time, emitting a log or choosing a branch, and callers must be able to handle each one in a different scope.',
+    '写工作流或解释器，深层函数要读时钟、记日志或选择分支，希望调用方能分层接管这些操作，按需替换其中一项。'),
   chooseSpore: text(
-    'When a binary split between reducible pure code (`->`) and platform/stateful runtime code (`~>`) keeps proofs and auditing predictable.',
-    '希望只用「可归约纯计算（`->`）」与「受审计运行时（`~>`）」两层来界定能力边界，并在此之上写证明。'),
+    'Choose Spore when isolating a pure state transition matters more than distinguishing effects by name. You can prove a property of the transition and keep mutable references at the runtime boundary.',
+    '做发号器或状态机，最关心把状态转移提取成可证明的纯函数，让读写可变引用的代码留在运行时边界。'),
+  instructions: text(
+    'Run `koka -e counter.kk` and `spore run Tick.sp`. Expect 23. Replacing both increments with a constant 10 gives 20.',
+    '运行 `koka -e counter.kk` 和 `spore run Tick.sp`，结果都是 23。换成每次都返回 10 的实现，结果就会变成 20。'),
   references: [
-    [text('Spore · Purity and references', 'Spore · 纯度与引用'), semantics + '#s-purity'],
     kokaHandlers,
     [text('Koka · The Koka book', 'Koka · 官方语言手册'), 'https://koka-lang.github.io/koka/doc/book.html'],
-    [text('Spore · Purity polymorphism example', 'Spore · 纯度多态示例'), languageRepo + '/blob/' + exampleRevision + '/examples/tick.sp'],
+    [text('Spore · Purity and references', 'Spore · 纯度与引用'), semantics + '#s-purity'],
   ],
 };

@@ -23,8 +23,10 @@ export interface Comparison {
     pair: [Sample, Sample];
   }[];
   design: { title: Text; body: Text };
+  playground?: Text;
   choosePeer: Text;
   chooseSpore: Text;
+  instructions: Text;
   references: Reference[];
 }
 
@@ -32,7 +34,7 @@ interface Sample {
   language: string;
   file: string;
   excerpt?: [number, number];
-  highlight?: number;
+  highlight: number;
   quotation?: string;
   explanation: Text;
   execution?: Text;

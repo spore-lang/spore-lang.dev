@@ -1,54 +1,68 @@
-import { type Comparison, semantics, text } from './model';
+import { type Comparison, type Reference, semantics, text } from './model';
+import { languageRepo } from '../release.mjs';
+
+export const leanFold: Reference = [
+  text('Lean · Folding over appended lists', 'Lean · 拼接列表上的左折叠'),
+  'https://lean-lang.org/doc/api/Init/Data/List/Lemmas.html#List.foldl_append',
+];
+export const sporeFold: Reference = [
+  text('Spore · List.fold_left_append', 'Spore · List.fold_left_append'),
+  languageRepo + '/blob/v0.0.1-alpha.6/stdlib/builtin.sp#L800-L813',
+];
 
 export const lean: Comparison = {
   slug: 'lean',
   language: 'Lean 4',
   portrait: 'etch',
-  topic: text('Proof syntax', '证明语法'),
+  topic: text('Interactive proofs and Mathlib', '交互式证明与 Mathlib'),
   shared: text(
-    'Lean 4 and Spore both use dependent types to express and prove equations about programs.',
-    'Lean 4 和 Spore 都用依值类型来表达和证明程序的性质。'),
+    'Both use dependent types. A theorem about a function can refer directly to its implementation, and a proof can reuse earlier results.',
+    '两者都用依值类型。定理可以直接引用函数实现，证明可以复用已有结论。'),
   difference: text(
-    'Lean uses def to define a function and theorem to state a theorem. Spore uses the same fn syntax for both, with the proposition as the return type of the proof.',
-    'Lean 用 def 定义函数，用 theorem 声明定理。Spore 用同一种 fn 语法写程序和证明，把命题写在证明函数的返回类型里。'),
+    'The biggest visible difference is syntax. Lean lets you state a `theorem` and work on goals with tactics inside `by`. Spore uses the same `fn`, braces and function calls for the program and its proof.',
+    '最直观的差异是语法。Lean 可以用 `theorem` 陈述定理，在 `by` 后用策略逐步解决目标。Spore 写程序和证明都沿用 `fn`、花括号和函数调用。'),
   examples: [
     {
-      question: text(
-        'How do you write a function and prove its law?',
-        '同一条翻转定律，两种语法怎么写？'),
+      question: text('Does resuming a batch give the same balance?', '流水分两批处理，余额还一样吗？'),
       setup: text(
-        'Flipping a switch twice should restore its original state for every Boolean input b. Compare the declaration of the flip with the declaration of its proof, then look at how each proof handles the two cases.',
-        '开关拨两次，应当回到原来的状态。对任意布尔值 b，都要求 flip(flip(b)) = b。先看翻转函数和定理各自的声明，再看两边怎样分情况证明。'),
+        'Start at 10. Apply +3 and −2, save 11, then apply +5 to get 16. Running all three at once also gives 16. Can we show this for every starting balance and every split, including an empty batch?',
+        '初始余额是 10。第一批加 3、减 2，存下余额 11。第二批再加 5，得到 16，和一次算完一样。换个初始余额、换个分批位置，甚至有一批为空，这个结论还成立吗？'),
       pair: [
         {
-          language: 'Lean 4', file: 'Switch.lean',
+          language: 'Lean 4', file: 'Resume.lean', highlight: 9,
           explanation: text(
-            'In `twice`, `cases` splits the goal and `rfl` closes both branches. The second theorem, `direct`, gives a proof term by pattern matching. Both establish the same proposition.',
-            '在 `twice` 中，`cases` 把目标分成两支，各用 `rfl` 完成证明。第二个定理 `direct` 直接用模式匹配写出证明项，两种写法证明同一个命题。'),
+            '`foldl` applies each change in order. The goal has exactly the shape of `List.foldl_append`, so the tactic `exact` supplies that theorem. Lean infers the arguments. This lemma ships with Lean itself.',
+            '`foldl` 按顺序把每笔变动计入余额。目标恰好符合 `List.foldl_append`，用 `exact` 交给 Lean 这条定理，它就能推断参数。该定理随 Lean 提供。'),
         },
         {
-          language: 'Spore', file: 'Switch.sp',
+          language: 'Spore', file: 'Resume.sp', highlight: 11,
           explanation: text(
-            'The result of `twice` is an identity proof (`~=`). In each branch the two flips reduce to the original value, so `refl` supplies the required evidence.',
-            '`twice` 返回相等证明，`~=` 表示恒等类型。在两个分支中，翻转两次的表达式都能归约到原值，因而可以用 `refl` 给出证明。'),
+            'Read `resume` as a function. Its inputs are the balance and both batches. Its return type states that processing the concatenation equals passing the first result into the second fold. One library call supplies the proof.',
+            '把 `resume` 当作普通函数读。参数是余额和两批流水，返回类型用 `~=` 写出“拼起来算等于接着算”。把更新函数、余额和两批流水传给标准库引理，就得到了证明。'),
         },
       ],
     },
   ],
   design: {
-    title: text('How the syntax guides the reader', '从哪里看出一段代码在做证明？'),
+    title: text('What if the last batch runs twice?', '最后一批重放了一次呢？'),
     body: text(
-      'In Lean, `theorem` signals a proof before you read the proposition. You can give a proof term directly or build one with tactics. In Spore, look to the right of `->`. A function returning `Bool` computes a value. One returning `flip(flip(b)) ~= b` supplies evidence for that equality. Both bodies can use the same pattern matching.',
-      '读 Lean 时，看到 `theorem` 就知道接下来是一条定理。作者可以直接给出证明项，也可以用策略构造它。读 Spore 时，先看 `->` 右边。返回 `Bool` 的函数计算布尔值，返回 `flip(flip(b)) ~= b` 的函数给出等式的证明。两种函数体都可以用同样的模式匹配。'),
+      'Both proofs preserve the order and multiplicity of entries. Replaying +5 gives 21, and neither proof excludes that. A recovery protocol must also specify which entries have been committed. Lean can use a direct proof term here as well. Tactics become useful when a larger goal needs several rewrites or cases.',
+      '两个证明都保留了流水的顺序和次数。最后一笔多加一次，余额就成了 21。要排除重放，还要规定恢复时哪些记录已经入账。Lean 也能直接写证明项，遇到需要多次改写、分类讨论的目标时，再用策略逐步处理。'),
   },
-  choosePeer: text('For a formal mathematics project that builds on Mathlib or depends on tactic-driven interactive proofs.', '形式化数学项目要复用 Mathlib 中的定理，或团队依赖交互式策略编写证明。'),
+  choosePeer: text(
+    'Choose Lean for a mathematical development such as proving a convergence bound. You can search Mathlib for existing results and inspect the remaining goals after each step.',
+    '要证明算法的收敛界，已有的分析学定理能省下大量基础工作。可以查 Mathlib，在编辑器里逐步查看还缺哪些条件。'),
   chooseSpore: text(
-    'When you want one function syntax for computations and proofs, with the return type stating what each definition provides.',
-    '希望用统一的函数语法组织计算和证明，直接从返回类型读出每个定义要给出什么。'),
+    'Choose Spore when maintaining an executable data pipeline and you want reviewers to read its invariants as function signatures alongside the code they change.',
+    '维护一条要实际运行的数据处理流程，希望审查更新函数的开发者也能沿着熟悉的函数签名，读懂并维护断点续算的保证。'),
+  instructions: text(
+    'Run `lean Resume.lean` and `spore run Resume.sp`. Both compute 16. The proofs quantify over any two lists.',
+    '运行 `lean Resume.lean` 和 `spore run Resume.sp`，结果都是 16。两份证明覆盖任意两批流水。'),
   references: [
-    [text('Spore · Equality', 'Spore · 相等证明'), semantics + '#s-equality'],
-    [text('Lean · Dependent type theory', 'Lean · 依值类型论'), 'https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/'],
+    leanFold,
+    sporeFold,
     [text('Lean · Tactics and proof terms', 'Lean · 策略与证明项'), 'https://lean-lang.org/theorem_proving_in_lean4/Tactics/'],
-    [text('Mathlib · Lean 4 mathematical library', 'Mathlib · Lean 4 数学库'), 'https://github.com/leanprover-community/mathlib4'],
+    [text('Mathlib · Lean 4 mathematics library', 'Mathlib · Lean 4 数学库'), 'https://github.com/leanprover-community/mathlib4'],
+    [text('Spore · Equality', 'Spore · 相等证明'), semantics + '#s-equality'],
   ],
 };
