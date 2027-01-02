@@ -112,6 +112,7 @@ No. The `->` in `grow` promises a pure computation. The contents of `box` can ch
 ## Next steps
 
 - [Learn the language](/language/) with complete programs you can change and check.
+- [Integers and rationals](/integers-and-rationals/) constructs `Z` and `Rat` from `Nat` and proves equivalence and group laws.
 - [Set up your editor and fix a failing proof](/tooling/) or [browse the standard library](/reference/stdlib/).
 - [Build an application](/applications/) with tests, a lockfile and a native executable.
 - [Build a platform](/platforms/) to provide I/O and inspect which host operations an application needs.

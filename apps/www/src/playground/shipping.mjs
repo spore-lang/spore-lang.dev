@@ -1,3 +1,5 @@
+import { rationals } from './rationals.mjs';
+
 // Amounts are integer fen. Keep the business rule separate from the code under test.
 export const initial = `fn free(n: Int) -> Bool {
     if n >= 10000 {
@@ -64,3 +66,8 @@ export const sandbox = `fn postage(n: Int) -> Int {
 fn main() -> Int { postage(7500) }
 
 fn test_threshold() -> Bool { postage(9900) == 0 }`;
+
+export const sandboxPresets = {
+  postage: { file: 'main.sp', code: sandbox },
+  rationals: { file: 'rationals.sp', code: rationals },
+};

@@ -54,6 +54,31 @@
 .pg-head h1 span { display: inline-block; }
 .pg-head p { font-size: 1.06rem; line-height: 1.7; margin-top: 0.7rem; color: var(--ink-soft); }
 .pg-head code { font: 600 1em var(--font-code); color: var(--example); }
+.pg-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--olive);
+}
+.playground .pg-presets button {
+  min-height: 2.1rem;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font: 560 0.88rem var(--font-ui);
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.playground .pg-presets button:hover { color: var(--ink); border-color: var(--ink); }
+.playground .pg-presets button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
 
 .pg-grid {
   display: grid;
@@ -101,6 +126,8 @@
 #editor { flex: 1; min-width: 0; }
 #editor pre { padding: 1rem; font: var(--code-size)/1.7 var(--font-code); white-space: pre-wrap; }
 #editor .cm-editor, #editor pre { height: 16.25rem; }
+.playground[data-mode="sandbox"] #editor .cm-editor,
+.playground[data-mode="sandbox"] #editor pre { height: 22rem; }
 #editor .cm-editor { color: var(--forest-ink); background: transparent; }
 #editor .cm-focused { outline: 2px solid var(--sprout); outline-offset: -2px; }
 #editor .cm-scroller {
@@ -270,6 +297,8 @@
   .pg-tools { min-height: 3.05rem; font-size: 0.84rem; }
   .pg-actions { padding-block: 0.6rem; font-size: 0.9rem; }
   #editor .cm-editor, #editor pre { height: 13.75rem; }
+  .playground[data-mode="sandbox"] #editor .cm-editor,
+  .playground[data-mode="sandbox"] #editor pre { height: 16rem; }
   #editor .cm-scroller { line-height: 1.6; }
   #editor .cm-lineNumbers .cm-gutterElement { padding-inline: 0.7rem 0.45rem; min-width: 1.8rem; }
   #editor .cm-content { padding-block: 1rem; }
