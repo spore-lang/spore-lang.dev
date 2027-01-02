@@ -117,4 +117,4 @@ For other targets, use the [Rust embedding API](https://github.com/spore-lang/sp
 - The [buffer and clock](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#combine-a-buffer-service-and-a-clock) reuse a slot. The host checks each handle’s generation so the old handle still returns `StaleHandle`.
 - The [Unix batch host](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/batch/README.md) combines child processes with CPU work and waits for cancelled workers before reporting completion.
 
-For the kernel rules behind `extern fn`, `HostHandle`, and the `~>` boundary, see [HostHandle and extern fn](/runtime-primitives/host-handle-and-extern/) and [Runtime primitives (~>)](/runtime-primitives/).
+For the kernel rules behind `extern fn`, `HostHandle`, and the `~>` boundary, see [HostHandle and extern fn](/runtime-primitives/host-handle-and-extern/) and [Runtime primitives (~>)](/runtime-primitives/). For how Spore's Platform and host ABI model compares with Roc, see [Architecture comparisons with Roc and other languages](/runtime-primitives/design-comparisons/).

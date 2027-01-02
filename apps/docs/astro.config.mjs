@@ -58,6 +58,7 @@ export default defineConfig({
             'runtime-primitives/ref',
             'runtime-primitives/host-handle-and-extern',
             'runtime-primitives/task-runtime',
+            'runtime-primitives/design-comparisons',
           ],
         },
         {

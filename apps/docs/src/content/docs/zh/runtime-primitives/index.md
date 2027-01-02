@@ -55,3 +55,4 @@ Spore 内核中所有依赖 `~>` 的原语和规则分别承担单一职责：
 2. 需要进程内显式共享可变状态时，查阅 [Ref[A]：无环共享可变单元](/zh/runtime-primitives/ref/)。
 3. 编写平台适配或嵌入宿主时，查阅 [HostHandle 与 extern fn](/zh/runtime-primitives/host-handle-and-extern/)。
 4. 对接事件驱动执行器或实现自定义 `Driver` 时，查阅 [Task 执行器与 Driver 边界](/zh/runtime-primitives/task-runtime/)。
+5. 需要从整体架构对照 Roc（包括 Platform 与宿主 ABI）、Rust、Go 及代数作用语言时，查阅 [架构对比：Spore、Roc 与其他语言](/zh/runtime-primitives/design-comparisons/)。

@@ -55,3 +55,4 @@ To check how your installed compiler aligns with the current specification and d
 2. Read [Ref acyclic mutable cells](/runtime-primitives/ref/) when you need shared mutable state inside a computation.
 3. Read [HostHandle and extern fn](/runtime-primitives/host-handle-and-extern/) when integrating a platform module or an embedding host.
 4. Read [Task execution and Driver](/runtime-primitives/task-runtime/) to connect pure `Task` trees to runtime cancellation and cleanup guarantees.
+5. Read [Architecture comparisons with Roc and other languages](/runtime-primitives/design-comparisons/) to compare Spore's effect boundary, stackless tasks, Platforms, and host ABI direction against peer languages.
