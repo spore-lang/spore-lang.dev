@@ -18,7 +18,12 @@ const groups = new Map([
 
 for (const [locale, prefix] of [['en', ''], ['zh-CN', '/zh']]) {
   const directory = prefix + '/compare/';
-  assert.ok(read(prefix + '/index.html').includes('href="' + directory + '"'), 'Missing homepage link to ' + directory);
+  const homepage = read(prefix + '/index.html');
+  const linkToDirectory = 'href="' + directory + '"';
+  const header = homepage.match(/<header\b.*?<\/header>/s)?.[0];
+  const footer = homepage.match(/<footer\b.*?<\/footer>/s)?.[0];
+  assert.ok(header && !header.includes(linkToDirectory), 'Unexpected header link to ' + directory);
+  assert.ok(footer?.includes(linkToDirectory), 'Missing footer link to ' + directory);
   const index = read(directory + 'index.html');
   for (const slug of ['', ...groups.keys(), ...slugs]) {
     const path = directory + (slug ? slug + '/' : '');

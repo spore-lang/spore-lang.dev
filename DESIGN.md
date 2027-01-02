@@ -304,11 +304,12 @@ Keep the pine letters (#0F2D20) and the lime dot (#B9D263) intact. The open
 no padding. Keep at least half the lowercase height clear on every side,
 or 500 / 4899 of the displayed width, including any neighboring border.
 
-Use the smooth vector sprout (`favicon.svg`) for browser tabs and compact header
-navigation across the three sites. The organization avatar uses the open **o** on
-pine. Keep the public site exports byte-identical in their own app directories so
-a preview can build independently. Update all matching copies together and run
-`pnpm check:brand`.
+Use the original wordmark in the main site header and its reversed export on
+dark backgrounds. Use the smooth vector sprout (`favicon.svg`) for browser tabs
+and the compact marks on Docs and Blog. The organization avatar uses the open
+**o** on pine. Keep the public site exports byte-identical in their own app
+directories so a preview can build independently. Update all matching copies
+together and run `pnpm check:brand`.
 
 ## Imagery and illustration
 
@@ -351,10 +352,11 @@ updating reference screenshots.
 
 ### Shared header
 
-Place site links (`Docs`, `Blog`, `GitHub`) followed by the language picker and
-appearance picker. Avoid placing in-page section `#anchors` in the sticky top bar
-so users always know top links navigate to real pages. On narrow screens, keep a
-44 px touch target discipline across header controls.
+On `apps/www`, keep the wordmark alone at the left. Group `Docs`, `Blog` and
+`GitHub` at the right, followed by the language and appearance pickers. Keep
+language comparisons in the footer resources. Avoid placing in-page section
+`#anchors` in the top bar. On narrow screens, keep all three destinations
+visible and touch targets at least 44 px tall.
 
 ### Homepage (`apps/www`)
 
