@@ -47,7 +47,7 @@ export const roc: Comparison = {
     title: text('Does a small interface make a host trustworthy?', '只开放一个模块，就能信任宿主吗？'),
     body: text(
       'A public interface tells you which calls application code may make. In Spore, `spore audit` also lists external declarations and dependencies for review. A host can still do work behind a single call. Check the provider and its operating system permissions before running it.',
-      '公开接口限定了应用能调用什么。Spore 还可以用 `spore audit` 查看外部声明及其依赖。至于宿主收到一次调用后实际做了什么，仍要审查提供方的实现和操作系统授予它的权限。'),
+      '公开接口限定了应用能调用什么。Spore 还可以用 `spore audit` 查看外部声明及其依赖。至于宿主收到一次调用后实际做了什么，仍要审查提供者和操作系统授予它的权限。'),
   },
   choosePeer: text(
     'Choose Roc when a team maintains the host for many CLI tools, web services or games and wants application authors to focus on the functions that platform asks for.',

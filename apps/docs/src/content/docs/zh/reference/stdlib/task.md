@@ -20,7 +20,7 @@ Spore `0.0.1-alpha.6` · [stdlib/task.sp](https://github.com/spore-lang/spore/bl
 
 [`pub type@<u, v> Cleanup[Req: Type@<u>, Reply: Req -> Type@<v>]`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/task.sp#L6)
 
-依赖请求应答协议上的良基不可中断清理序列。
+依值请求应答协议上的良基不可中断清理序列。
 即使正在展开已取消的任务，执行器也必须完整应答 `Cleanup` 的每一步且不得取消它。
 
 ### `task.Cleanup.Done`
@@ -69,7 +69,7 @@ Spore `0.0.1-alpha.6` · [stdlib/task.sp](https://github.com/spore-lang/spore/bl
 
 [`pub type@<u, v, w> Task[ Req: Type@<u>, Reply: Req -> Type@<v>, A: Type@<w>, ]`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/task.sp#L54)
 
-以请求 `Req` 与依赖应答 `Reply` 描述异步计算的纯良基数据结构。
+以请求 `Req` 与依值应答 `Reply` 描述异步计算的纯良基数据结构。
 构造和组合任务是纯操作（`->`），通过平台驱动执行则要求运行时箭头（`~>`）。
 
 ### `task.Task.Done`
@@ -88,7 +88,7 @@ Spore `0.0.1-alpha.6` · [stdlib/task.sp](https://github.com/spore-lang/spore/bl
 
 [`Suspend`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/task.sp#L70)
 
-挂起于单次平台请求，收到依赖应答后继续。
+挂起于单次平台请求，收到依值应答后继续。
 
 ### `task.Task.Suspend.request`
 
@@ -202,7 +202,7 @@ Spore `0.0.1-alpha.6` · [stdlib/task.sp](https://github.com/spore-lang/spore/bl
 
 [`pub fn@<i, j, k> request_then[R: Type@<i>, P: R -> Type@<j>, X: Type@<k>]( req: R, next: P(req) -> Task[R, P, X], ) -> Task[R, P, X]`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/task.sp#L120)
 
-暂停一次，将依赖应答传给 `next`。它产生的任务可以返回另一宇宙层级的值。
+暂停一次，将依值应答传给 `next`。它产生的任务可以返回另一宇宙层级的值。
 
 ### `task.Task.request`
 
@@ -323,7 +323,7 @@ Spore `0.0.1-alpha.6` · [stdlib/task.sp](https://github.com/spore-lang/spore/bl
 
 [`pub field reply: Reply(ticket.request)`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/task.sp#L307)
 
-与 `ticket.request` 对应的依赖应答。
+与 `ticket.request` 对应的依值应答。
 
 ### `task.Poll`
 
@@ -341,7 +341,7 @@ Spore `0.0.1-alpha.6` · [stdlib/task.sp](https://github.com/spore-lang/spore/bl
 
 [`Ready`](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/stdlib/task.sp#L316)
 
-至少有一个请求已完成并返回依赖应答。
+至少有一个请求已完成并返回依值应答。
 
 ### `task.Poll.Ready.completed`
 
