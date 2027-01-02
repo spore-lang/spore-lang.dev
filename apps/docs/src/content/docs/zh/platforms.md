@@ -116,3 +116,5 @@ spore run --allow-argv-read examples/utf8check -- README.md
 - [事件循环](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/crates/sporec-driver/examples/platform_events.rs)用唤醒令牌和类型匹配的应答恢复挂起的调用。宿主最终必须给出应答，包括确认取消已完成。
 - [缓冲区和时钟服务](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/platform/README.md#combine-a-buffer-service-and-a-clock)复用槽位。宿主每次都检查句柄的代次，即使槽位重新投入使用，旧句柄仍会得到 `StaleHandle`。
 - [Unix 批处理宿主](https://github.com/spore-lang/spore/blob/v0.0.1-alpha.6/examples/batch/README.md)把子进程和 CPU 计算组合在一起，等被取消的工作线程退出后再报告完成。
+
+关于 `extern fn`、`HostHandle` 与 `~>` 运行时边界的内核规则，请参阅 [HostHandle 与 extern fn](/zh/runtime-primitives/host-handle-and-extern/) 与 [~> 内核原语概览](/zh/runtime-primitives/)；关于 Spore Platform 与 Roc 平台及宿主 C ABI 的异同，请参阅 [架构对比：Spore、Roc 与其他语言](/zh/runtime-primitives/design-comparisons/)。
