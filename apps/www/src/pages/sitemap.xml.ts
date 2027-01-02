@@ -6,6 +6,7 @@ import { homepagePathByLocale } from '../data/homepage-content';
 export function GET({ site }: APIContext) {
   const pages = locales.flatMap(locale => [
     homepagePathByLocale[locale],
+    homepagePathByLocale[locale] + 'playground/',
     comparePath(locale),
     ...useCases.map(({ slug }) => homepagePathByLocale[locale] + useCaseRoute(slug)),
     ...comparisons.map(({ slug }) => comparePath(locale) + slug + '/'),

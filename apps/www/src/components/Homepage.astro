@@ -1,6 +1,6 @@
 ---
 import { friends } from '../data/friends';
-import { homepageCopyByLocale, type HomepageLocale } from '../data/homepage-content';
+import { homepageCopyByLocale, homepagePathByLocale, type HomepageLocale } from '../data/homepage-content';
 import { release, version } from '../data/release.mjs';
 import SiteLayout from './SiteLayout.astro';
 import CopyButton from './CopyButton.astro';
@@ -40,10 +40,16 @@ const copy = homepageCopyByLocale[locale];
       <div class="wrap hero-wrap">
         <div class="hero-copy">
           <h1><img src="/spore-wordmark.svg" width="4899" height="1295" alt="Spore" /></h1>
-          <a class="preview-pill" href={release}>
-            <span>v{version}</span>
-            <span>{copy.previewBadge}</span>
-          </a>
+          <div class="preview-links">
+            <a class="preview-pill" href={release}>
+              <span>v{version}</span>
+              <span>{copy.previewBadge}</span>
+            </a>
+            <a class="try-link" href={homepagePathByLocale[locale] + 'playground/'}>
+              {locale === 'zh-CN' ? '免安装试写' : 'Try online'}
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
           <p class="hero-lead">{copy.lead} <span>{copy.emphasis}</span></p>
           <p class="hero-sub">{copy.sublead}</p>
 
@@ -289,6 +295,27 @@ const copy = homepageCopyByLocale[locale];
   }
 
   .rail-item,
+  .preview-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-top: 0.9rem;
+  }
+
+  .try-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--example);
+    min-height: 2.75rem;
+    margin-block: -0.5rem;
+    font-weight: 620;
+    font-size: 0.92rem;
+  }
+
+  .try-link:hover { text-decoration: underline; text-underline-offset: 0.22em; }
+
   .preview-pill {
     color: inherit;
     text-decoration: none;
@@ -369,7 +396,6 @@ const copy = homepageCopyByLocale[locale];
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    margin-top: 0.9rem;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
@@ -664,7 +690,8 @@ const copy = homepageCopyByLocale[locale];
       font-size: clamp(1.18rem, 4.5vw, 1.45rem);
     }
 
-    .actions {
+    .actions,
+    .preview-links {
       justify-content: center;
     }
 

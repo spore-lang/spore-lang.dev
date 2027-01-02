@@ -1,0 +1,23 @@
+[package]
+name = "spore-playground"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json = "1"
+# Spore v0.0.1-alpha.6, the same release as the installer.
+sporec-interp = { git = "https://github.com/spore-lang/spore", rev = "a45d41a8d9cbb5e83772099528e140099461cd2d" }
+sporec-parser = { git = "https://github.com/spore-lang/spore", rev = "a45d41a8d9cbb5e83772099528e140099461cd2d" }
+sporec-typeck = { git = "https://github.com/spore-lang/spore", rev = "a45d41a8d9cbb5e83772099528e140099461cd2d" }
+
+[profile.release]
+opt-level = "s"
+strip = true
+lto = true
+panic = "abort"
+codegen-units = 1

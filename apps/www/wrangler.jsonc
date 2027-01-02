@@ -6,6 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": true,
+  "analytics_engine_datasets": [
+    { "binding": "PLAYGROUND_EVENTS", "dataset": "spore_playground" }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

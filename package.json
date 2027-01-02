@@ -11,6 +11,7 @@
     "dev": "pnpm -r --parallel --stream --if-present dev",
     "start": "pnpm -r --parallel --stream --if-present dev",
     "dev:www": "pnpm --dir apps/www dev",
+    "playground:report": "node apps/www/scripts/playground-report.mjs",
     "dev:docs": "pnpm --dir apps/docs dev",
     "dev:blog": "pnpm --dir apps/blog dev",
     "types": "pnpm types:www && pnpm types:docs && pnpm types:blog",

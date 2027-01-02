@@ -34,3 +34,6 @@ lcov.info
 
 # macOS-specific files
 .DS_Store
+
+# Browser compiler
+/apps/www/playground/target/

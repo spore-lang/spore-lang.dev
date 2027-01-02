@@ -18,8 +18,11 @@ Monorepo for the public Spore websites.
 
 ## Commands
 
+The main site builds the [browser playground](apps/www/playground/README.md) with Rust 1.95 or later. Run `rustup target add wasm32-unknown-unknown` once before building or developing `apps/www`. Visitors need only a browser.
+
 - `pnpm dev` - start all local app dev servers in parallel.
 - `pnpm dev:www` - start `apps/www`.
+- `pnpm playground:report --links organic` - print tagged links for each channel. See the playground guide for paid placements and conversion reports.
 - `pnpm dev:docs` - start `apps/docs`.
 - `pnpm dev:blog` - start `apps/blog`.
 - `pnpm types` - regenerate ignored Worker binding/runtime types for all apps.

@@ -1,0 +1,193 @@
+---
+import { Code } from 'astro:components';
+import SiteLayout from '../../../components/SiteLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { locales, localeParam } from '../../../data/comparisons';
+import { homepagePathByLocale, homepageCopyByLocale, type HomepageLocale } from '../../../data/homepage-content';
+import { release, version } from '../../../data/release.mjs';
+import { initial, checkout, examples, localProofs, policy } from '../../../playground/shipping.mjs';
+import spore from '../../../../../../shared/syntax/shiki.mjs';
+import '../../../styles/playground.css';
+
+export function getStaticPaths() {
+  return locales.map(locale => ({ params: { locale: localeParam(locale) }, props: { locale } }));
+}
+
+interface Props {
+  locale: HomepageLocale;
+}
+
+const { locale } = Astro.props;
+const zh = locale === 'zh-CN';
+const t = (cn: string, en: string) => zh ? cn : en;
+const title = t('在线试写 Spore · 满 99 元免邮', 'Spore Playground · Free shipping from ¥99');
+const description = t(
+  '100 元的订单怎么收了 108 元？在浏览器里修改 Spore 代码、运行测试、检查证明，全程无需安装。',
+  'Why does a ¥100 order cost ¥108? Edit Spore, run tests and check proofs in your browser. No installation required.',
+);
+const checks = [
+  { id: 'tests', name: t('边界测试', 'Boundary tests'), code: examples,
+    note: t('98.99 元应付 106.99 元，99.01 元应付 99.01 元。两笔都算对，也可能漏掉更大的订单。',
+      '¥98.99 should cost ¥106.99 and ¥99.01 should cost ¥99.01. Both can pass while larger orders fail.') },
+  { id: 'local', name: t('局部证明', 'Local proofs'), code: localProofs,
+    note: t('edge 检查恰好 99 元的订单。waived 证明只要免邮资格为真，就不会加运费。谁有资格仍由 free 决定。',
+      'edge checks exactly ¥99. waived proves shipping costs nothing when eligibility is true. The free function still decides who qualifies.') },
+  { id: 'policy', name: t('整单规则', 'All amounts'), code: policy,
+    note: t('expected 单独写出规则。policy 要求对任意整数 n，结算结果都与规则相等。refl 只在两边能化为相同表达式时成立。证明没通过，也可能需要另一种证法。',
+      'expected states the rule independently. policy requires the same total for every integer n. refl works when both sides reduce to the same expression. A rejection can also mean another proof is needed.') },
+];
+---
+
+<SiteLayout {locale} path="playground/" {title} {description}>
+  <main class="wrap playground" id="playground" data-mode="shipping">
+    <div class="pg-top">
+      <div class="pg-name">
+        <span>Spore Playground</span>
+        <a href={release}>v{version}</a>
+      </div>
+      <nav aria-label={t('编辑模式', 'Editor mode')}>
+        <button type="button" id="shipping" aria-pressed="true">{t('免邮挑战', 'Shipping challenge')}</button>
+        <button type="button" id="sandbox" aria-pressed="false">{t('自由编程', 'Sandbox')}</button>
+      </nav>
+    </div>
+    <div class="pg-head">
+      <div class="challenge">
+        <h1><span>{t('满 99 元免邮，', 'Free shipping from ¥99.')}</span>{!zh && ' '}<span>{t('怎么多收了 8 元？', 'Why the extra ¥8?')}</span></h1>
+        <p>{t('不满 99 元才收 8 元运费。改一改 ', 'Shipping costs ¥8 below ¥99. Edit ')}<code>free</code>{t('，让每笔订单都算对。', ' so every order adds up. Amounts are in fen (¥1 = 100 fen).')}</p>
+      </div>
+      <div class="own">
+        <h1>{t('换一条规则，写给 Spore 看。', 'Try a rule of your own.')}</h1>
+        <p>{t('比如把免邮门槛改成 69 元，再给新门槛写一条测试。也可以从空白文件开始。', 'Try a ¥69 threshold and write a test for it. Or replace the example with your own program.')}</p>
+      </div>
+    </div>
+
+    <noscript>{t('请开启 JavaScript，以便在本机加载 Spore 编译器。', 'Enable JavaScript to load the compiler in this browser.')}</noscript>
+    <div class="pg-grid">
+      <section class="pg-code card-frame" aria-labelledby="filename">
+        <div class="pg-tools">
+          <h2 id="filename"><Icon name="terminal" size={18} /><span id="file">shipping.sp</span></h2>
+          <span class="unit challenge">{t('单位为分', 'in fen')}</span>
+          <button type="button" id="download" title={t('下载完整的 .sp 文件', 'Download the complete .sp file')}>
+            <Icon name="download" size={16} />{t('下载', 'Save')}
+          </button>
+          <button type="button" id="reset">
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 4v5h5M3.5 9a6.6 6.6 0 1 1 1.7 5.6"/>
+            </svg>
+            {t('重置', 'Reset')}
+          </button>
+        </div>
+        <div id="editor" data-label={t('编辑 Spore 代码', 'Edit Spore code')}><pre>{initial}</pre></div>
+        <div class="pg-actions">
+          <button class="challenge" type="button" id="hint-button" aria-expanded="false" aria-controls="hint">
+            <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M7.8 14.5c0-3-3.5-3.6-3.5-7.2a5.7 5.7 0 0 1 11.4 0c0 3.6-3.5 4.2-3.5 7.2zM8.4 17.6h3.2"/>
+            </svg>
+            {t('看提示', 'Hint')}
+          </button>
+          <button type="button" id="check" class="own">{t('只检查', 'Check only')}</button>
+          <kbd id="shortcut" aria-hidden="true">Ctrl ↵</kbd>
+          <button class="btn" type="button" id="run" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3.5 2a1 1 0 0 1 1.5-.85L14 7a1.2 1.2 0 0 1 0 2l-9 5.85A1 1 0 0 1 3.5 14z"/></svg>
+            <span id="run-label">{t('运行并验证', 'Run & verify')}</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="pg-outcome card-frame" aria-label={t('执行结果', 'Results')} aria-busy="true">
+        <div class="challenge pg-receipt">
+          <div class="pg-row">
+            <label for="amount">{t('商品金额', 'Subtotal')}</label>
+            <span class="amount">
+              <select id="amount">
+                {[9899, 9900, 9901, 10000, 12000].map(value =>
+                  <option selected={value === 10000} value={value}>¥{(value / 100).toFixed(2)}</option>)}
+              </select>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+          <div class="pg-row"><span>{t('运费', 'Shipping')}</span><span id="freight">—</span></div>
+          <div class="pg-row pg-total">
+            <span>{t('应付合计', 'Total')}</span>
+            <span id="difference" hidden></span>
+            <strong id="total">—</strong>
+          </div>
+        </div>
+        <div class="challenge pg-checks">
+          {checks.map(({ id, name }) =>
+            <div class="pg-row">
+              <a href={'#about-' + id} data-explain={id}>{name}<Icon name="arrow-down" size={14} /></a>
+              <span id={'result-' + id}>
+                <Icon name="ok" /><Icon name="warning" /><span>—</span>
+              </span>
+            </div>
+          )}
+        </div>
+        <div class="own pg-console">
+          <h2>{t('程序输出', 'Output')}</h2>
+          <pre id="output">—</pre>
+          <h2>{t('类型检查', 'Type checking')}</h2>
+          <p id="checked">—</p>
+          <h2>{t('测试结果', 'Tests')}</h2>
+          <pre id="suite">—</pre>
+        </div>
+      </aside>
+      <div id="hint" class="challenge" hidden>
+        <p>{t('100 元在代码里是 10000 分。跟着这个数走一遍，第一个分支返回了什么？免邮有上限吗？',
+          '¥100 is 10000 fen. Which branch does it take? Is there an upper limit on free shipping?')}</p>
+        <button type="button" id="reveal">{t('填入参考写法', 'Insert a solution')}</button>
+      </div>
+    </div>
+    <div class="pg-feedback" data-tone="neutral" id="feedback">
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <strong id="verdict">{t('正在加载本地编译器…', 'Loading the compiler…')}</strong>
+        <span id="explanation"></span>
+      </div>
+      <button type="button" id="locate" hidden>{t('定位到代码', 'Go to code')} ↑</button>
+      <button type="button" id="next" hidden>{t('写自己的规则', 'Try your own rule')} →</button>
+      <details id="diagnostic" hidden>
+        <summary>{t('查看编译器原文', 'Compiler details')}</summary>
+        <pre id="message"></pre>
+      </details>
+    </div>
+
+    <label id="follow-up" hidden>
+      <input type="checkbox" id="consent" />
+      {t('允许在这台设备上记住本次完成，统计接下来 7 天内是否另一天回来运行自己写的程序。可随时取消。',
+        'Remember this completion on this device to count a return with your own program on another day in the next week. Uncheck to opt out.')}
+    </label>
+    <div class="pg-reference challenge">
+      <h2>{t('这几项分别检查了什么？', 'What does each check cover?')}</h2>
+      {[
+        { id: 'total', name: t('订单怎么算', 'The checkout'), code: checkout,
+          note: t('free 决定能否免邮，due 算出应付金额。修改商品金额会用新金额重新执行 total。', 'free decides eligibility. due calculates the charge. Changing the subtotal runs total again.') },
+        ...checks,
+      ].map(({ id, name, note, code }) =>
+        <details id={'about-' + id}>
+          <summary>{name}</summary>
+          <div class="pg-detail">
+            <p>{note}</p>
+            <div class="spore-code-dark"><Code lang={spore} theme="night-owl" wrap code={code} /></div>
+          </div>
+        </details>
+      )}
+    </div>
+    <div class="own pg-reference">
+      <h2>{t('从这份文件开始', 'Working with one file')}</h2>
+      <p>{t('运行时，解释器调用 main，并执行名字以 test_ 开头、返回 Bool 的无参测试函数。如果只想检查类型或证明，可以不写 main。', 'Run evaluates main and calls zero-argument test_ functions returning Bool. Use Check only to check types and proofs without main.')}</p>
+    </div>
+    <section class="pg-help" aria-labelledby="how">
+      <h2 id="how">{t('在浏览器里运行', 'Runs in your browser')}</h2>
+      <p id="editor-help">{t('用 Ctrl / ⌘ + Enter 运行，按 Esc 再按 Tab 离开编辑器。这里只支持单个文件和纯计算，不提供文件或网络权限。源码仅在本机处理，刷新会丢失修改，记得下载。', 'Press Ctrl / ⌘ + Enter to run. Press Esc then Tab to leave the editor. One file, pure computations, no file or network access. Your code stays here. Download edits before reloading.')}</p>
+      <p>{t('官网按渠道汇总试写进度，不收集源码、输出或报错。仅在你同意后统计跨日复用。', 'The website counts progress by channel without collecting code, output or diagnostics. Cross-day returns are opt-in.')}</p>
+      <div>
+        <a href={homepageCopyByLocale[locale].docsUrl}>{t('阅读入门指南', 'Getting started')} →</a>
+        <a id="install-link" href={homepagePathByLocale[locale] + '#install'}>{t('在本机安装 Spore', 'Install Spore locally')} →</a>
+      </div>
+    </section>
+  </main>
+</SiteLayout>
+
+<script>
+  import '../../../playground/client';
+</script>
