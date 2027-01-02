@@ -1,5 +1,6 @@
 import { languageRepo } from '../release.mjs';
 import { agda, agdaCubical } from './agda';
+import { bend, bendGPU, bendParallel, sporeChunks } from './bend';
 import { fstar, fstarRefinements } from './fstar';
 import { koka, kokaHandlers } from './koka';
 import { lean } from './lean';
@@ -67,6 +68,57 @@ export const useCases: UseCase[] = [
       kokaHandlers,
       [text('Spore · Platform contracts', 'Spore · 平台契约'), semantics + '#s-platform'],
       [text('Spore · Purity and references', 'Spore · 纯度与引用'), semantics + '#s-purity'],
+    ],
+  },
+  {
+    slug: 'parallel',
+    title: text('Parallel computing', '并行计算'),
+    question: text(
+      'How do you split a large image across cores without leaving seams?',
+      '分块处理一张大图，怎么避免接缝？'),
+    problem: text(
+      'Blur a scan by averaging each pixel with its left and right neighbors. In `0, 0 | 240, 240` the divider marks a tile boundary. Reading across it gives `80` and `160` for the two middle pixels. If each tile repeats its own edge instead, they stay at `0` and `240`, leaving a sharp seam.',
+      '给扫描件做模糊处理，把每个像素和左右邻居取平均值。看这一行 `0, 0 | 240, 240`，竖线是分块的位置。跨过竖线取邻居，中间两个像素应该变成 `80` 和 `160`。如果各块都用自己的边缘补齐邻居，结果还是 `0` 和 `240`，接缝就留了下来。'),
+    choices: [
+      {
+        language: bend.language,
+        priority: text('Shape the work for a CPU or GPU', '控制任务怎么拆、在哪儿算'),
+        applications: text('Shading tiles and updating particles', '分块渲染、逐帧更新粒子'),
+        approach: text(
+          'In Bend 2, fork two calls of similar cost and join the results. Use `!` to send a call and its parallel branches to the GPU in a native build. For a blur, give each branch enough pixels from the original image to compute its own edges.',
+          'Bend 2 让你把工作量接近的两次调用并行展开，再合并结果。原生版用 `!` 指定交给 GPU 的调用。做模糊时，给每个分支留足原图里的相邻像素。'),
+      },
+      {
+        language: rust.language,
+        priority: text('Write to disjoint regions of one buffer', '让多个线程写同一块缓冲区的不同位置'),
+        applications: text('CPU filters on an existing pixel buffer', '已有像素缓冲区上的多核 CPU 滤镜'),
+        approach: text(
+          'For a blur, read the original image and split the output into non-overlapping mutable slices with `par_chunks_mut` from the Rayon library. Each worker writes only its own slice. Idle workers can pick up queued work from another thread.',
+          '做模糊时，线程共享只读原图。用 Rayon 库的 `par_chunks_mut` 把输出切成互不重叠的可变切片，每个线程只写自己的部分。空闲线程可以从其他线程的队列领取待办任务。'),
+      },
+      {
+        language: 'Spore',
+        priority: text('Check the split against a reference filter', '核对分块前后的处理规则'),
+        applications: text('Reproducible scans and ordered byte conversions', '扫描件批处理、保序的字节转换'),
+        approach: text(
+          'Pack each tile and its neighbors into a byte block. A pure `List.parallel_map` callback emits only the center region. The list preserves order. You can specify separately that stitching these regions gives the same pixels as filtering the whole image.',
+          '把每块和所需的相邻像素一起打包，传给 `List.parallel_map`。让纯函数只输出中央区域，按原顺序拼回去。还可以单独规定拼接结果应与整图处理逐像素一致。'),
+      },
+    ],
+    when: text(
+      'Choose Spore when filter changes must preserve the output of a simple reference implementation. You can put that rule in a function signature and check a proof separately from how many workers the runtime uses.',
+      '如果换一种切法或改写滤镜后，仍要保证和整图处理逐像素一致，可以选 Spore。把这个要求写进函数签名，检查相应证明。运行时启用几个工作线程，不改变这条规则。'),
+    boundary: text(
+      'Replacing `map` with `parallel_map` preserves the results on the same blocks. You still need to justify how you chose the border pixels and stitched the blocks. A missing border can make both versions produce the same seam.',
+      '把 `map` 换成 `parallel_map`，只能保证同一批输入块得到相同结果。取多少邻接像素、如何拼回原图，还得另行证明。少取一圈像素，两版可能留下完全一样的接缝。'),
+    references: [
+      bendParallel,
+      bendGPU,
+      rustBorrowing,
+      [text('Rayon · Mutable parallel chunks', 'Rayon · 并行处理可变切片'), 'https://docs.rs/rayon/latest/rayon/slice/trait.ParallelSliceMut.html#method.par_chunks_mut'],
+      [text('Rayon · Work stealing', 'Rayon · 线程间的任务调度'), 'https://github.com/rayon-rs/rayon/blob/main/FAQ.md#how-does-rayon-balance-work-between-threads'],
+      sporeChunks,
+      [text('Spore · Cubical paths', 'Spore · 立方路径'), semantics + '#s-path'],
     ],
   },
   {

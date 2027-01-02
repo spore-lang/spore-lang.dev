@@ -24,7 +24,7 @@ export function GET({ props: { item } }: APIContext<{ item: Comparison }>) {
     item.difference['zh-CN'],
     '',
     'Featured source files / 正文示例',
-    ...examples,
+    ...new Set(examples),
     '',
     'References / 参考资料',
     ...item.references.map(([, url]) => url),

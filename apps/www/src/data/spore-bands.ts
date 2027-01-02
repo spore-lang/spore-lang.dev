@@ -739,7 +739,7 @@ export const verificationBandData: Record<
       },
     ],
     compareTitle: 'How Spore differs from nearby languages',
-    compareLead: 'Spore uses one language for programs, specifications and proofs. Rust, Roc, Koka, Rattle, F*, MoonBit, Agda and Lean 4 each draw the line elsewhere.',
+    compareLead: 'Compare Spore with Rust, Roc, Koka, Rattle, Bend, F*, MoonBit, Agda and Lean 4. See how each language handles host access, parallel computing, proofs and compiler design.',
     compareLink: 'Compare the languages',
     pathsTitle: 'Pick your path',
     paths: [
@@ -811,7 +811,7 @@ export const verificationBandData: Record<
       },
     ],
     compareTitle: 'Spore 和相近的语言有什么不同？',
-    compareLead: 'Spore 用同一种语言写程序、规格和证明。Rust、Roc、Koka、Rattle、F*、MoonBit、Agda 和 Lean 4 各有不同的取舍。',
+    compareLead: '从调用宿主能力、并行处理数据、证明算法性质到编写编译器，看看 Spore 和 Rust、Roc、Koka、Rattle、Bend、F*、MoonBit、Agda、Lean 4 各自的设计取舍。',
     compareLink: '查看语言对比',
     pathsTitle: '选择你的下一步',
     paths: [

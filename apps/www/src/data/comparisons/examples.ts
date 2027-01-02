@@ -1,5 +1,5 @@
 // Render and package the same source files. Keep build products out of the examples.
-const sources = import.meta.glob<string>('../../../examples/compare/**/*.{sp,lean,fst,rs,roc,kk,mbt,agda,toml}', {
+const sources = import.meta.glob<string>('../../../examples/compare/**/*.{sp,lean,fst,rs,roc,kk,mbt,agda,bend,toml}', {
   query: '?raw',
   import: 'default',
   eager: true,
