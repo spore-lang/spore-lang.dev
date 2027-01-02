@@ -62,6 +62,7 @@ export default defineConfig({
             'reference/implementation-status',
             'reference/subtype-relations',
             'reference/docstrings-i18n',
+            'reference/control-exit',
           ],
         },
       ],

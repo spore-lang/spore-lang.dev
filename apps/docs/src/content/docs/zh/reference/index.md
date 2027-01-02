@@ -22,6 +22,7 @@ spore doc -f html -o stdlib.html
 - [实现与验证](/zh/reference/implementation-status/)：如何区分发行版、编译器实现和形式化模型？
 - [子类型关系](/zh/reference/subtype-relations/)：如何阅读继承声明，理解特化后的方法？
 - [文档注释与翻译](/zh/reference/docstrings-i18n/)：如何为公开定义编写文档并同步译文？
+- [使用 guard 与 return 提前返回](/zh/reference/control-exit/)：如何用守卫语句展平前置检查、从控制位置提前返回并保留证明性质？
 - [语言规范](https://github.com/spore-lang/spore-spec)：哪条规则或符合性案例规定了预期行为？
 - [语言对比](https://github.com/spore-lang/spore/blob/main/README.zh-CN.md#与其他语言对比)：其他七门语言怎样表达同一类要求？
 - [设计演进](https://github.com/spore-lang/spore/blob/main/EVOLUTION.md)：语言为什么改变设计方向？
