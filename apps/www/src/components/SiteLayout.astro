@@ -56,11 +56,11 @@ const canonicalUrl = new URL(links[locale], Astro.site);
         <a class="brand-home" href={path ? home : '#top'} aria-label="Spore">
           <img src="/spore-wordmark.svg" width="106" height="28" alt="" />
         </a>
-        <a href={home + 'playground/'} aria-current={path === 'playground/' ? 'page' : undefined}>
+        <a class="playground-link" href={home + 'playground/'} aria-current={path === 'playground/' ? 'page' : undefined}>
           {locale === 'zh-CN' ? '在线试写' : 'Playground'}
         </a>
         <a href={copy.docsUrl}>{copy.docs}</a>
-        <a class="blog-link" href={blogUrls[locale]}>{copy.blog}</a>
+        <a href={blogUrls[locale]}>{copy.blog}</a>
         <a href={languageRepo} aria-label="GitHub" class="github">
           <svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true">
             <path
@@ -92,7 +92,6 @@ const canonicalUrl = new URL(links[locale], Astro.site);
           href={home + 'compare/'}
           aria-current={path === 'compare/' ? 'page' : path.startsWith('compare/') ? 'true' : undefined}
         >{copy.compare}</a>
-        <a class="blog-link" href={blogUrls[locale]}>{copy.blog}</a>
         <a href={languageRepo}>{copy.source}</a>
         <a href={evolutionRepo}>{copy.proposals}</a>
         <a href="https://pypi.org/project/spore-lang/">PyPI</a>
@@ -197,14 +196,6 @@ const canonicalUrl = new URL(links[locale], Astro.site);
     gap: inherit;
   }
 
-  footer .resources .blog-link { display: none; }
-
-  @media (max-width: 32rem) {
-    header nav .blog-link { display: none; }
-    footer .resources .blog-link { display: inline-flex; }
-    .resources { flex-wrap: wrap; }
-  }
-
   footer span {
     margin-right: auto;
     font-weight: 500;
@@ -255,12 +246,12 @@ const canonicalUrl = new URL(links[locale], Astro.site);
     }
   }
 
-  @media (max-width: 26.5rem) {
-    header nav .github { display: none; }
-    header nav :global(.preferences) { margin-left: auto; }
+  @media (max-width: 32rem) {
+    /* The homepage hero keeps its Try online link on small screens. */
+    header nav .playground-link { display: none; }
   }
 
-  @media (max-width: 23.5rem) {
+  @media (max-width: 22.5rem) {
     header nav {
       width: calc(100% - 1.5rem);
     }
